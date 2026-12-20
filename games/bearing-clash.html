@@ -1,0 +1,2909 @@
+<!doctype html>
+<!-- Bearing Clash page template. RECREATION (Nov 27 2026): the v2.0.2 template.html was never saved.
+     Rebuilt from the Nov 2 template (same ids, rows and guide text), with six CPU rungs (Practice added in 2.0.5), 25 bearings each, Party mode and levels 1 to 10 (2.0.6),
+     and the "← Game Room" claude.ai link left out so an app build can't open a browser.
+     Layout and styling were not checked in a browser. Build: node build.js -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides">
+<title>Bearing Clash</title>
+<!--BP:CSS--><style id="bp-ui-css">
+/* ==========================================================================
+   Blue Pickles UI kit — bp-ui.css  v1.2.2
+   The Workshop look: blueprint backgrounds, pegboard teal, sawdust tan,
+   pickle green. Tokens first, components second. No external fonts/assets.
+   ========================================================================== */
+
+/* ---------- 1. TOKENS ---------- */
+:root {
+  /* brand palette */
+  --bp-pickle: #5fa33b;
+  --bp-pickle-dark: #3e7a22;
+  --bp-pickle-light: #9bd36b;
+  --bp-teal: #2f8f9d;
+  --bp-teal-dark: #1f6a75;
+  --bp-blueprint: #1b3556;
+  --bp-blueprint-deep: #12233b;
+  --bp-sawdust: #e8d3a8;
+  --bp-wood: #b9824a;
+  --bp-wood-dark: #8a5a2b;
+  --bp-gold: #f2b632;
+  --bp-gold-dark: #b9851a;
+  --bp-danger: #d9534f;
+  --bp-danger-dark: #9c3330;
+  --bp-ink: #14202c;
+  --bp-paper: #fff8e7;
+
+  /* Pip the mascot is a BLUE pickle (studio name: Blue Pickles). The pickle-green
+     tokens above stay the brand accent for buttons; Pip uses his own tokens. */
+  --bp-pip: #3f9be6;
+  --bp-pip-dark: #1f62a8;
+  --bp-pip-light: #a6d6fa;
+
+  /* semantic (dark "night shift" is the default) */
+  --bp-bg: var(--bp-blueprint-deep);
+  --bp-bg2: var(--bp-blueprint);
+  --bp-surface: #243f66;
+  --bp-surface2: #2c4a77;
+  --bp-text: #f6f1e3;
+  --bp-muted: #a9b9cf;
+  --bp-line: rgba(255, 255, 255, .12);
+  --bp-grid: rgba(255, 255, 255, .045);
+  --bp-accent: var(--bp-pickle);
+  --bp-accent-dark: var(--bp-pickle-dark);
+  --bp-accent-ink: #0f2208;
+
+  /* shape + motion */
+  --bp-radius: 18px;
+  --bp-radius-sm: 12px;
+  --bp-shadow: 0 6px 0 rgba(0, 0, 0, .25), 0 12px 26px rgba(0, 0, 0, .25);
+  --bp-tap: 48px;
+  --bp-gap: 12px;
+
+  /* type: rounded system stacks, no downloads. Drop a base64 @font-face into
+     bp-fonts.css (optional) and the build script inlines it. */
+  --bp-font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --bp-font-display: "Baloo 2", "Arial Rounded MT Bold", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bp-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* safe areas (notches / Android gesture bar) */
+  --bp-safe-t: env(safe-area-inset-top, 0px);
+  --bp-safe-b: env(safe-area-inset-bottom, 0px);
+  --bp-safe-l: env(safe-area-inset-left, 0px);
+  --bp-safe-r: env(safe-area-inset-right, 0px);
+}
+
+/* light "daylight shop" theme */
+:root[data-bp-theme="light"] {
+  --bp-bg: var(--bp-paper);
+  --bp-bg2: #f3e6c4;
+  --bp-surface: #ffffff;
+  --bp-surface2: #fbf1d6;
+  --bp-text: var(--bp-ink);
+  --bp-muted: #5b6b7b;
+  --bp-line: rgba(20, 32, 44, .14);
+  --bp-grid: rgba(27, 53, 86, .07);
+  --bp-shadow: 0 6px 0 rgba(20, 32, 44, .16), 0 12px 22px rgba(20, 32, 44, .12);
+}
+
+/* ---------- 2. BASE ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html.bp-app, body.bp-app {
+  margin: 0;
+  height: 100%;
+  background: var(--bp-bg);
+  color: var(--bp-text);
+  font-family: var(--bp-font);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* the phone-shaped column; centers on tablets/desktop */
+.bp-shell {
+  position: relative;
+  max-width: 520px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--bp-safe-t) var(--bp-safe-r) var(--bp-safe-b) var(--bp-safe-l);
+  overflow: hidden;
+}
+
+/* backgrounds: blueprint grid (default) or pegboard dots */
+.bp-bg {
+  background-color: var(--bp-bg);
+  background-image:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.bp-bg--peg {
+  background-color: var(--bp-teal-dark);
+  background-image: radial-gradient(rgba(0, 0, 0, .28) 3px, transparent 3.5px);
+  background-size: 26px 26px;
+}
+.bp-bg--wood {
+  background-color: var(--bp-wood);
+  background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 38px),
+                    repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 9px);
+}
+
+/* ---------- 3. TYPE ---------- */
+.bp-h1, .bp-h2, .bp-h3, .bp-display {
+  font-family: var(--bp-font-display);
+  font-weight: 800;
+  letter-spacing: .2px;
+  margin: 0;
+  line-height: 1.1;
+}
+.bp-display { font-size: 44px; }
+.bp-h1 { font-size: 32px; }
+.bp-h2 { font-size: 24px; }
+.bp-h3 { font-size: 18px; }
+.bp-sub { color: var(--bp-muted); font-size: 14px; }
+.bp-small { font-size: 12px; color: var(--bp-muted); }
+.bp-num { font-family: var(--bp-font-display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.bp-mono { font-family: var(--bp-font-mono); }
+
+/* ---------- 4. LAYOUT HELPERS ---------- */
+.bp-row { display: flex; align-items: center; gap: var(--bp-gap); }
+.bp-col { display: flex; flex-direction: column; gap: var(--bp-gap); }
+.bp-center { display: flex; align-items: center; justify-content: center; }
+.bp-grow { flex: 1 1 auto; min-height: 0; }
+.bp-wrap { flex-wrap: wrap; }
+.bp-pad { padding: 16px; }
+.bp-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.bp-hide { display: none !important; }
+.bp-spacer { flex: 1; }
+
+/* ---------- 5. BUTTONS (chunky, pressable) ---------- */
+.bp-btn {
+  --_c: var(--bp-accent);
+  --_d: var(--bp-accent-dark);
+  --_t: var(--bp-accent-ink);
+  appearance: none;
+  border: 0;
+  min-height: var(--bp-tap);
+  padding: 0 22px;
+  border-radius: 14px;
+  background: var(--_c);
+  color: var(--_t);
+  font: 800 18px/1 var(--bp-font-display);
+  letter-spacing: .3px;
+  box-shadow: 0 5px 0 var(--_d), 0 8px 14px rgba(0, 0, 0, .2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform .06s ease, box-shadow .06s ease, filter .15s;
+}
+.bp-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--_d), 0 2px 6px rgba(0, 0, 0, .2); }
+.bp-btn:disabled, .bp-btn[aria-disabled="true"] { filter: grayscale(.8) brightness(.8); pointer-events: none; }
+.bp-btn:focus-visible { outline: 3px solid var(--bp-gold); outline-offset: 3px; }
+.bp-btn svg { width: 22px; height: 22px; flex: none; }
+
+.bp-btn--teal   { --_c: var(--bp-teal);   --_d: var(--bp-teal-dark);   --_t: #fff; }
+.bp-btn--wood   { --_c: var(--bp-wood);   --_d: var(--bp-wood-dark);   --_t: #2a1a08; }
+.bp-btn--gold   { --_c: var(--bp-gold);   --_d: var(--bp-gold-dark);   --_t: #3a2a05; }
+.bp-btn--danger { --_c: var(--bp-danger); --_d: var(--bp-danger-dark); --_t: #fff; }
+.bp-btn--ghost  { --_c: transparent; --_d: transparent; --_t: var(--bp-text); box-shadow: inset 0 0 0 2px var(--bp-line); }
+.bp-btn--ghost:active { transform: none; background: var(--bp-line); box-shadow: inset 0 0 0 2px var(--bp-line); }
+
+.bp-btn--lg    { min-height: 60px; padding: 0 30px; font-size: 22px; border-radius: 18px; }
+.bp-btn--sm    { min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
+.bp-btn--block { display: flex; width: 100%; }
+.bp-btn--icon  { width: var(--bp-tap); padding: 0; }
+
+/* "watch an ad" buttons: always gold + a play badge, so players learn the pattern */
+.bp-btn--reward::before {
+  content: "";
+  width: 18px; height: 18px; flex: none;
+  background: #3a2a05;
+  clip-path: polygon(20% 8%, 20% 92%, 92% 50%);
+}
+
+/* ---------- 6. CARDS, CHIPS, BARS ---------- */
+.bp-card {
+  background: var(--bp-surface);
+  border-radius: var(--bp-radius);
+  padding: 16px;
+  box-shadow: var(--bp-shadow);
+  border: 2px solid var(--bp-line);
+}
+.bp-card--wood { background: var(--bp-wood); color: #2a1a08; border-color: var(--bp-wood-dark); }
+.bp-card--paper { background: var(--bp-paper); color: var(--bp-ink); border-color: var(--bp-sawdust); }
+
+.bp-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px;
+  border-radius: 16px;
+  background: var(--bp-surface);
+  border: 2px solid var(--bp-line);
+  font: 800 14px/1 var(--bp-font-display);
+  white-space: nowrap;
+}
+.bp-chip svg { width: 16px; height: 16px; }
+.bp-chip--gold { background: var(--bp-gold); color: #3a2a05; border-color: var(--bp-gold-dark); }
+
+.bp-bar { height: 12px; border-radius: 6px; background: var(--bp-line); overflow: hidden; }
+.bp-bar > i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--bp-pickle-dark), var(--bp-pickle-light)); transition: width .35s ease; }
+
+/* ---------- 7. TOP BAR / HUD ---------- */
+.bp-topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  min-height: 60px;
+  background: linear-gradient(var(--bp-bg2), transparent);
+}
+.bp-topbar .bp-title { font: 800 20px/1 var(--bp-font-display); flex: 1; text-align: center; }
+.bp-hud { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 12px; }
+
+/* ---------- 8. STARS ---------- */
+.bp-stars { display: inline-flex; gap: 2px; vertical-align: middle; }
+.bp-stars svg { width: 22px; height: 22px; fill: var(--bp-line); stroke: rgba(0, 0, 0, .25); stroke-width: 1; stroke-linejoin: round; }
+.bp-stars svg.on { fill: var(--bp-gold); stroke: var(--bp-gold-dark); }
+.bp-stars--lg svg { width: 44px; height: 44px; }
+.bp-stars--sm svg { width: 14px; height: 14px; }
+.bp-stars--pop svg.on { animation: bp-star-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.bp-stars--pop svg.on:nth-child(2) { animation-delay: .18s; }
+.bp-stars--pop svg.on:nth-child(3) { animation-delay: .36s; }
+
+/* ---------- 9. LEVEL GRID ---------- */
+.bp-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px 16px 24px; }
+.bp-lv {
+  appearance: none; border: 0; cursor: pointer;
+  aspect-ratio: 1 / 1.08;
+  border-radius: 14px;
+  background: var(--bp-surface2);
+  color: var(--bp-text);
+  font: 800 22px/1 var(--bp-font-display);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .25);
+  transition: transform .06s, box-shadow .06s;
+}
+.bp-lv:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.bp-lv.done { background: var(--bp-teal); color: #fff; }
+.bp-lv.perfect { background: var(--bp-pickle); color: var(--bp-accent-ink); }
+.bp-lv.locked { background: var(--bp-surface); opacity: .55; pointer-events: none; }
+.bp-lv.locked svg.lock { width: 22px; height: 22px; fill: var(--bp-muted); }
+
+/* ---------- 10. SWITCH ---------- */
+.bp-switch { position: relative; width: 54px; height: 32px; flex: none; }
+.bp-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.bp-switch span { position: absolute; inset: 0; border-radius: 16px; background: var(--bp-line); transition: background .15s; pointer-events: none; }
+.bp-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, .2); transition: transform .15s; }
+.bp-switch input:checked + span { background: var(--bp-pickle); }
+.bp-switch input:checked + span::after { transform: translateX(22px); }
+
+/* ---------- 11. OVERLAYS: modal, toast, splash ---------- */
+.bp-overlay {
+  position: fixed; inset: 0; z-index: 900;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: rgba(8, 16, 28, .66);
+  animation: bp-fade .16s ease both;
+}
+.bp-overlay.bp-out { animation: bp-fade-out .16s ease both; pointer-events: none; }   /* a closing window takes no taps */
+.bp-modal {
+  position: relative;
+  width: min(100%, 360px);
+  margin-top: 40px;
+  padding: 52px 20px 20px;
+  background: var(--bp-surface);
+  border-radius: 22px;
+  border: 3px solid var(--bp-line);
+  box-shadow: var(--bp-shadow);
+  text-align: center;
+  animation: bp-pop-in .28s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.bp-modal-mascot { position: absolute; left: 50%; top: -58px; transform: translateX(-50%); }
+.bp-modal-body { margin: 10px 0 16px; color: var(--bp-muted); }
+.bp-modal-actions { display: flex; flex-direction: column; gap: 12px; }
+.bp-modal-actions .bp-btn { width: 100%; }
+.bp-modal--result .bp-stars { margin: 8px 0; }
+
+.bp-toast-wrap {
+  position: fixed; left: 0; right: 0; bottom: calc(24px + var(--bp-safe-b));
+  z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none;
+}
+.bp-toast {
+  max-width: 86%;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--bp-paper);
+  color: var(--bp-ink);
+  font: 800 15px/1.2 var(--bp-font-display);
+  box-shadow: var(--bp-shadow);
+  animation: bp-toast 2.4s ease both;
+}
+
+.bp-splash {
+  position: fixed; inset: 0; z-index: 1100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: var(--bp-blueprint-deep);
+  background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: #f6f1e3;
+  transition: opacity .35s ease;
+}
+.bp-splash.bp-out { opacity: 0; pointer-events: none; }
+.bp-splash .bp-mascot { animation: bp-hop .9s ease both; }
+
+/* ---------- 12. LOGO + MASCOT ---------- */
+.bp-logo { font: 800 20px/1 var(--bp-font-display); letter-spacing: .5px; text-transform: uppercase; }
+.bp-logo b { color: #6cc4d3; font-weight: 800; }
+.bp-logo i { color: var(--bp-pickle-light); font-style: normal; }
+.bp-mascot { display: block; overflow: visible; }
+.bp-mascot--cheer { animation: bp-wiggle .7s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.bp-mascot--idle  { animation: bp-float 2.6s ease-in-out infinite; }
+
+/* ---------- 12b. STUDIO: game tiles, shelf, feedback ---------- */
+.bp-icon-tile { border-radius: 22%; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); border: 2px solid rgba(255, 255, 255, .25); }
+.bp-icon-tile svg { width: 70%; height: 70%; }
+.bp-shelf { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 14px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.bp-shelf::-webkit-scrollbar { display: none; }
+.bp-tile { appearance: none; border: 0; background: var(--bp-surface); color: var(--bp-text); border-radius: var(--bp-radius-sm); padding: 12px 10px; width: 104px; flex: none; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, .22); }
+.bp-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .22); }
+.bp-tile-name { font: 800 13px/1.1 var(--bp-font-display); }
+.bp-tile-tag { font-size: 11px; color: var(--bp-muted); line-height: 1.15; }
+.bp-footer { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 20px; }
+.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 38px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
+.bp-pill.on { background: var(--bp-accent); color: var(--bp-accent-ink); border-color: var(--bp-accent-dark); }
+.bp-textarea { width: 100%; border-radius: var(--bp-radius-sm); border: 2px solid var(--bp-line); background: var(--bp-bg); color: var(--bp-text); font: 16px/1.35 var(--bp-font); padding: 10px 12px; resize: none; -webkit-user-select: text; user-select: text; }
+.bp-textarea:focus { outline: 3px solid var(--bp-gold); outline-offset: 1px; }
+
+/* ---------- 13. ANIMATION ---------- */
+@keyframes bp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bp-fade-out { to { opacity: 0; } }
+@keyframes bp-pop-in { from { transform: scale(.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bp-star-pop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes bp-toast { 0% { transform: translateY(16px); opacity: 0; } 10%, 85% { transform: none; opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
+@keyframes bp-wiggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes bp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes bp-hop { 0% { transform: translateY(40px) scale(.7); opacity: 0; } 60% { transform: translateY(-12px) scale(1.05); opacity: 1; } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+</style><!--/BP:CSS-->
+<style>
+  :root { --bg: #0c1a14; --ink: #eef6f0; --mut: #9fb8a8; --acc: #ffd166; --card: rgba(12, 26, 20, .94); --line: rgba(255, 255, 255, .14); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); display: flex; align-items: center; justify-content: center; }
+  #wrap { position: relative; }
+  #c { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #ov { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, .45); overflow-y: auto; }
+  #ov[hidden] { display: none; }
+  .card { width: 100%; max-width: 340px; max-height: 100%; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; }
+  #kick { margin: 0; color: var(--acc); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+  #ttl { margin: 0; font-size: 28px; line-height: 1.1; text-align: center; }
+  #lede { margin: 0; color: var(--mut); text-align: center; }
+  #opts { display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .row[hidden] { display: none; }
+  .row > span { color: var(--mut); font-size: 13px; flex: 0 0 auto; }
+  .seg { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+  .seg button { min-width: 40px; min-height: 34px; padding: 4px 9px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+  .seg button.on { background: var(--acc); border-color: var(--acc); color: #1b1300; font-weight: 600; }
+  .seg button:disabled { opacity: .35; }
+  .seg button[hidden] { display: none; }
+  .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .btns button { min-height: 46px; border-radius: 12px; border: 0; font: inherit; font-weight: 600; font-size: 16px; }
+  #go, #resume { background: var(--acc); color: #1b1300; }
+  #back { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btns button[hidden] { display: none; }
+  #guide { font-size: 13px; color: var(--mut); border-top: 1px solid var(--line); padding-top: 10px; }
+  #guide[hidden] { display: none; }
+  #guide p { margin: 0 0 6px; }
+  #guide h3 { margin: 8px 0 4px; font-size: 13px; color: var(--ink); }
+  #guide h3[hidden], #guide p[hidden] { display: none; }
+  .pw { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+  .pw[hidden], .pw li[hidden] { display: none; }
+  .pw b { color: var(--ink); }
+  .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mut); }
+  .link { background: none; border: 0; color: var(--acc); font: inherit; font-size: 13px; text-decoration: underline; padding: 4px; align-self: center; }
+  .link[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wrap">
+    <canvas id="c" width="360" height="840" aria-label="Bearing Clash table"></canvas>
+    <div id="ov">
+      <div class="card">
+        <p id="kick">Table soccer with steel balls</p>
+        <h1 id="ttl">Bearing Clash</h1>
+        <p id="lede">Knock either puck through the other goal.</p>
+        <div id="opts">
+          <div class="row"><span>Players</span>
+            <div class="seg" data-key="mode"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3" id="btnPuzzle">Puzzle</button><button data-v="4">Party</button></div>
+          </div>
+          <div class="row" id="rowLevel"><span>Level</span>
+            <div class="seg" data-key="level"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="10">10</button></div>
+          </div>
+          <div class="row" id="rowParty"><span>People</span>
+            <div class="seg" data-key="party"><button data-v="3">3</button><button data-v="4">4</button></div>
+          </div>
+          <div class="row" id="rowDiff"><span>CPU</span>
+            <div class="seg" data-key="diff"><button data-v="0">Practice</button><button data-v="1">Easy</button><button data-v="2">Medium</button><button data-v="3">Hard</button><button data-v="4">Expert</button><button data-v="5">Master</button></div>
+          </div>
+          <div class="row" id="rowTarget"><span>First to</span>
+            <div class="seg" data-key="target"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div>
+          </div>
+          <div class="row"><span>Aim line</span>
+            <div class="seg" data-key="guide"><button data-v="1">On</button><button data-v="0">Off</button></div>
+          </div>
+          <div class="row"><span>Sound</span>
+            <div class="seg" data-key="sound"><button data-v="1">On</button><button data-v="0">Off</button></div>
+          </div>
+        </div>
+        <div id="guide">
+          <p>Slide on AIM, hold FIRE. Each player has 25 bearings. Ones that land in a goal go to that player and reload no faster than you can shoot.</p>
+          <h3 id="powH">Power-ups</h3>
+          <p id="powP">Every <span id="hitsN">28</span> solid hits on a puck fill your POWER button. Tap it to use what you got.</p>
+          <ul class="pw">
+            <li data-power="rapid"><b>Rapid:</b> unlimited shots, fired 2.5 times faster, 6 s</li>
+            <li data-power="heavy"><b>Heavy:</b> your next 6 bearings hit harder</li>
+            <li data-power="shield"><b>Shield:</b> a bar closes your goal, 6 s</li>
+            <li data-power="jam"><b>Jam:</b> their gun can't fire, 3 s</li>
+          </ul>
+          <label class="chk"><input type="checkbox" id="hideGuide"> Don't show this on the menu</label>
+        </div>
+        <div class="btns">
+          <button id="go">Kick off</button>
+          <button id="resume" hidden>Resume</button>
+          <button id="back" hidden>Settings</button>
+        </div>
+        <button class="link" id="tipsToggle" hidden>How to play</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!--BP:JS--><script id="bp-ui-js">
+/* ==========================================================================
+   Blue Pickles UI kit — bp-ui.js  v1.2.2   (no dependencies, works offline)
+   Sections: palette · helpers · storage · flags · progress (wallet/xp/streak/
+   badges/daily) · sfx · icons · mascot · ui · ads · skins · theme
+   Game code talks to BP.*; BP never touches game rules.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var BP = root.BP = root.BP || {};
+  BP.version = '1.2.2';
+  BP.studio = 'Blue Pickles Game Studio';
+  BP.mascotName = 'Pip';                       // working name; rename freely
+  BP.currency = { name: 'Sawdust' };           // per-game for now (see README)
+
+  /* ---------- palette (mirror of the CSS tokens, for canvas drawing) ---------- */
+  BP.PALETTE = {
+    pickle: '#5fa33b', pickleDark: '#3e7a22', pickleLight: '#9bd36b',
+    pip: '#3f9be6', pipDark: '#1f62a8', pipLight: '#a6d6fa',
+    teal: '#2f8f9d', tealDark: '#1f6a75',
+    blueprint: '#1b3556', blueprintDeep: '#12233b',
+    sawdust: '#e8d3a8', wood: '#b9824a', woodDark: '#8a5a2b',
+    gold: '#f2b632', danger: '#d9534f', ink: '#14202c', paper: '#fff8e7', text: '#f6f1e3'
+  };
+  /* BP.color('pickleDark') -> live value of --bp-pickle-dark (follows skins/themes) */
+  BP.color = function (name) {
+    var css = '--bp-' + name.replace(/([A-Z])/g, '-$1').toLowerCase();
+    try {
+      var v = root.getComputedStyle(root.document.documentElement).getPropertyValue(css).trim();
+      if (v) return v;
+    } catch (e) { /* no DOM */ }
+    return BP.PALETTE[name] || '#000';
+  };
+
+  /* ---------- tiny DOM helper ---------- */
+  function h(tag, attrs, kids) {
+    var e = root.document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'html') e.innerHTML = v;           // trusted strings only
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) {
+      if (c == null) return;
+      e.appendChild(typeof c === 'string' ? root.document.createTextNode(c) : c);
+    });
+    return e;
+  }
+  BP.h = h;
+
+  /* ====================================================================
+     STORAGE — namespaced, JSON, safe when localStorage is blocked,
+     with versioned migrations so old saves keep working.
+     ==================================================================== */
+  BP.Store = function (gameId) {
+    var prefix = 'bp.' + gameId + '.', mem = {}, ls = null, warned = false;   // BP.onStorageFail(e) is called once if storage fills up
+    try { ls = root.localStorage; ls.setItem('__bp', '1'); ls.removeItem('__bp'); } catch (e) { ls = null; }
+    var api = {
+      get: function (k, d) {
+        try {
+          /* a value that could not be written to full storage lives in memory: read it first */
+          var raw = (prefix + k) in mem ? mem[prefix + k] : ls ? ls.getItem(prefix + k) : null;
+          return (raw == null) ? d : JSON.parse(raw);
+        } catch (e) { return d; }
+      },
+      set: function (k, v) {
+        var s = JSON.stringify(v);
+        try { if (ls) { ls.setItem(prefix + k, s); delete mem[prefix + k]; } else mem[prefix + k] = s; }
+        catch (e) { mem[prefix + k] = s; if (!warned) { warned = true; try { if (BP.onStorageFail) BP.onStorageFail(e); } catch (x) { } } }
+        return v;
+      },
+      remove: function (k) { try { if (ls) ls.removeItem(prefix + k); } catch (e) { } delete mem[prefix + k]; },
+      update: function (k, fn, d) { return api.set(k, fn(api.get(k, d))); },
+      /* steps = { 2: function(store){...}, 3: function(store){...} } — runs each once, in order */
+      migrate: function (steps) {
+        var cur = api.get('_schema', 1);
+        Object.keys(steps).map(Number).sort(function (a, b) { return a - b; }).forEach(function (v) {
+          if (v > cur) { steps[v](api); cur = v; api.set('_schema', cur); }
+        });
+        return cur;
+      }
+    };
+    return api;
+  };
+
+  /* ====================================================================
+     FEATURE FLAGS — every feature behind one switch (see CONFIG in a game).
+     Overrides persist only when you call set() (dev menu / remote config).
+     ==================================================================== */
+  BP.Flags = function (defaults, store) {
+    var f = {};
+    Object.keys(defaults).forEach(function (k) { f[k] = !!defaults[k]; });
+    var ov = store ? store.get('flagOverrides', {}) : {};
+    Object.keys(ov).forEach(function (k) { if (k in f) f[k] = !!ov[k]; });
+    return {
+      on: function (k) { return !!f[k]; },
+      set: function (k, v) {
+        f[k] = !!v;
+        if (store) { var o = store.get('flagOverrides', {}); o[k] = !!v; store.set('flagOverrides', o); }
+      },
+      all: function () { return Object.assign({}, f); }
+    };
+  };
+
+  /* ====================================================================
+     PROGRESS — Sawdust wallet, XP/levels, daily streak, badges, daily seed
+     ==================================================================== */
+  BP.rng = function (seed) {                   // mulberry32: same seed -> same sequence
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  };
+  BP.dayKey = function (d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  };
+  BP.dailySeed = function (d) { return parseInt(BP.dayKey(d).replace(/-/g, ''), 10); };
+
+  BP.Wallet = function (store) {
+    var subs = [];
+    function bal() { return store.get('sawdust', 0); }
+    function emit() { subs.forEach(function (f) { f(bal()); }); }
+    return {
+      balance: bal,
+      add: function (n) { store.set('sawdust', bal() + n); emit(); return bal(); },
+      spend: function (n) { if (bal() < n) return false; store.set('sawdust', bal() - n); emit(); return true; },
+      onChange: function (f) { subs.push(f); }
+    };
+  };
+
+  BP.XP = function (store) {
+    function need(l) { return 100 + (l - 1) * 50; }
+    function calc(total) {
+      var l = 1, left = total;
+      while (left >= need(l)) { left -= need(l); l++; }
+      return { level: l, into: left, need: need(l), total: total };
+    }
+    return {
+      get: function () { return calc(store.get('xp', 0)); },
+      add: function (n) {
+        var before = calc(store.get('xp', 0)), t = store.get('xp', 0) + n;
+        store.set('xp', t);
+        var after = calc(t);
+        after.leveledUp = after.level > before.level;
+        return after;
+      }
+    };
+  };
+
+  BP.Streak = function (store) {
+    var blank = { count: 0, best: 0, last: null };
+    return {
+      get: function () { return store.get('streak', blank); },
+      /* call once per app open or per daily-challenge completion */
+      touch: function () {
+        var s = store.get('streak', blank), today = BP.dayKey();
+        if (s.last === today) return { count: s.count, best: s.best, isNew: false };
+        var y = new Date(); y.setDate(y.getDate() - 1);
+        s.count = (s.last === BP.dayKey(y)) ? s.count + 1 : 1;
+        s.best = Math.max(s.best, s.count);
+        s.last = today;
+        store.set('streak', s);
+        return { count: s.count, best: s.best, isNew: true };
+      }
+    };
+  };
+
+  BP.Badges = function (store, defs) {          // defs: [{id, name, desc}]
+    return {
+      defs: defs,
+      has: function (id) { return store.get('badges', []).indexOf(id) >= 0; },
+      all: function () { return store.get('badges', []).slice(); },
+      award: function (id) {                    // true only the first time
+        var b = store.get('badges', []);
+        if (b.indexOf(id) >= 0) return false;
+        b.push(id); store.set('badges', b); return true;
+      }
+    };
+  };
+
+  /* ====================================================================
+     SFX — tiny WebAudio synth ("workshop kit"). No audio files.
+     Browsers need a user gesture first; the first tap unlocks it.
+     ==================================================================== */
+  BP.sfx = (function () {
+    var ctx = null, enabled = true, vol = 0.6;
+    function ensure() {
+      if (!ctx) { var C = root.AudioContext || root.webkitAudioContext; if (C) { try { ctx = new C(); } catch (e) { } } }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function tone(freq, at, dur, type, gain, slideTo) {
+      var c = ensure(); if (!c || !enabled) return;
+      var o = c.createOscillator(), g = c.createGain(), s = c.currentTime + at;
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, s);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, s + dur);
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime((gain || 0.3) * vol, s + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(s); o.stop(s + dur + 0.03);
+    }
+    var kit = {
+      tap:    function () { tone(520, 0, .06, 'triangle', .25); },
+      knock:  function () { tone(180, 0, .09, 'square', .22, 90); },                 // wood tap
+      pop:    function () { tone(300, 0, .12, 'sine', .35, 900); },                  // screw / bubble pop
+      drill:  function () { tone(140, 0, .25, 'sawtooth', .14, 260); },
+      coin:   function () { tone(880, 0, .07, 'square', .2); tone(1320, .07, .12, 'square', .2); },
+      unlock: function () { [523, 659, 784].forEach(function (f, i) { tone(f, i * .07, .14, 'triangle', .28); }); },
+      win:    function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .1, .2, 'triangle', .3); }); },
+      lose:   function () { tone(330, 0, .2, 'sawtooth', .2, 160); tone(220, .18, .3, 'sawtooth', .2, 110); },
+      error:  function () { tone(200, 0, .12, 'square', .2); tone(160, .1, .14, 'square', .2); },
+      star:   function () { tone(988, 0, .1, 'triangle', .3); tone(1319, .08, .16, 'triangle', .3); }
+    };
+    return {
+      play: function (n) { if (kit[n]) kit[n](); },
+      names: function () { return Object.keys(kit); },
+      enable: function (b) { enabled = !!b; },
+      isOn: function () { return enabled; },
+      volume: function (v) { vol = Math.max(0, Math.min(1, v)); },
+      unlock: ensure
+    };
+  })();
+
+  BP.haptic = function (ms) { try { if (root.navigator && root.navigator.vibrate) root.navigator.vibrate(ms || 15); } catch (e) { } };
+
+  /* ====================================================================
+     ICONS — inline SVG strings, all use currentColor / token fills
+     ==================================================================== */
+  BP.icons = {
+    star:    '<svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 16.5,14.5 18.5,22 12,18 5.5,22 7.5,14.5 2,9.5 9,9"/></svg>',
+    sawdust: '<svg viewBox="0 0 24 24"><path fill="#e8d3a8" stroke="#8a5a2b" stroke-width="1.5" stroke-linejoin="round" d="M3 19 L8 9 L12 14 L16 7 L21 19 Z"/></svg>',
+    heart:   '<svg viewBox="0 0 24 24"><path fill="#d9534f" d="M12 21 C5 15 2 11.5 2 8 A5 5 0 0 1 12 6.5 A5 5 0 0 1 22 8 C22 11.5 19 15 12 21Z"/></svg>',
+    lock:    '<svg class="lock" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5A1.5 1.5 0 0 1 20 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-8A1.5 1.5 0 0 1 5.5 10Zm2 0h6V8a3 3 0 0 0-6 0Z"/></svg>',
+    back:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 3.5 7 12l8.5 8.5 2-2L11 12l6.5-6.5z"/></svg>',
+    gear:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Zm8.4 5.2-1.7-.3a7 7 0 0 0-.6-1.4l1-1.4-1.9-1.9-1.4 1a7 7 0 0 0-1.4-.6L14 7.6h-2.7l-.3 1.5a7 7 0 0 0-1.4.6l-1.4-1-1.9 1.9 1 1.4c-.3.4-.5.9-.6 1.4l-1.7.3v2.7l1.7.3c.1.5.3 1 .6 1.4l-1 1.4 1.9 1.9 1.4-1c.4.3.9.5 1.4.6l.3 1.7H14l.3-1.7c.5-.1 1-.3 1.4-.6l1.4 1 1.9-1.9-1-1.4c.3-.4.5-.9.6-1.4l1.7-.3z"/></svg>',
+    sound:   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
+    mute:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9zm13 .6 1.4-1.4 2.1 2.1 2.1-2.1L23 9.6 20.9 11.7 23 13.8l-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg>',
+    play:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></svg>',
+    retry:   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg>',
+    hint:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20.5z"/></svg>',
+    chat:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>'
+  };
+
+  /* ====================================================================
+     MASCOT — Pip the pickle in safety goggles. Original art.
+     BP.mascot('happy'|'cheer'|'think'|'sad', {size, idle}) -> SVG string
+     ==================================================================== */
+  BP.mascot = function (mood, o) {
+    o = o || {}; mood = mood || 'happy';
+    var size = o.size || 96;
+    var G = 'var(--bp-pip,#3f9be6)', GD = 'var(--bp-pip-dark,#1f62a8)', GL = 'var(--bp-pip-light,#a6d6fa)';
+    var BL = 'var(--bp-blueprint,#1b3556)', INK = '#14202c';
+    var dx = 0, dy = 0;
+    if (mood === 'think') { dx = 3; dy = -2.5; } else if (mood === 'sad') { dy = 2.5; }
+    var armStyle = 'fill="none" stroke="' + GD + '" stroke-width="7" stroke-linecap="round"';
+    var arms = mood === 'cheer'
+      ? '<path ' + armStyle + ' d="M32 90 Q14 82 12 58"/><path ' + armStyle + ' d="M88 90 Q106 82 108 58"/>'
+      : mood === 'think'
+        ? '<path ' + armStyle + ' d="M32 92 Q20 104 24 120"/><path ' + armStyle + ' d="M88 94 Q98 84 84 78"/>'
+        : '<path ' + armStyle + ' d="M32 92 Q18 104 22 120"/><path ' + armStyle + ' d="M88 92 Q102 104 98 120"/>';
+    var mouth = {
+      happy: '<path d="M46 92 Q60 106 74 92" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>',
+      cheer: '<path d="M44 90 Q60 120 76 90 Z" fill="' + INK + '"/><ellipse cx="60" cy="104" rx="7" ry="4" fill="#e0707a"/>',
+      think: '<path d="M50 96 Q60 92 70 97" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>',
+      sad:   '<path d="M46 101 Q60 88 74 101" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>'
+    }[mood] || '';
+    var svg =
+      '<svg class="bp-mascot bp-mascot--' + (o.idle ? 'idle' : mood) + '" viewBox="0 0 120 156" width="' + size + '" height="' + Math.round(size * 1.3) + '" role="img" aria-label="' + BP.mascotName + ' the pickle">' +
+      '<ellipse cx="46" cy="142" rx="15" ry="7" fill="' + BL + '"/><ellipse cx="74" cy="142" rx="15" ry="7" fill="' + BL + '"/>' +
+      arms +
+      '<rect x="28" y="12" width="64" height="126" rx="32" fill="' + G + '" stroke="' + GD + '" stroke-width="3"/>' +
+      '<ellipse cx="60" cy="12" rx="8" ry="5" fill="' + GD + '"/>' +
+      '<rect x="36" y="26" width="7" height="68" rx="3.5" fill="' + GL + '" opacity=".55"/>' +
+      '<g fill="' + GD + '" opacity=".5"><circle cx="40" cy="34" r="2.5"/><circle cx="80" cy="28" r="2.5"/><circle cx="85" cy="76" r="2.5"/><circle cx="36" cy="112" r="2.5"/><circle cx="82" cy="114" r="2.5"/></g>' +
+      /* goggles */
+      '<rect x="22" y="50" width="76" height="9" rx="4.5" fill="' + BL + '"/><rect x="57" y="52" width="6" height="6" fill="' + BL + '"/>' +
+      '<circle cx="46" cy="55" r="14" fill="#d7f1f6" stroke="' + BL + '" stroke-width="5"/>' +
+      '<circle cx="74" cy="55" r="14" fill="#d7f1f6" stroke="' + BL + '" stroke-width="5"/>' +
+      '<circle cx="' + (46 + dx) + '" cy="' + (55 + dy) + '" r="4.8" fill="' + INK + '"/><circle cx="' + (74 + dx) + '" cy="' + (55 + dy) + '" r="4.8" fill="' + INK + '"/>' +
+      '<circle cx="' + (44 + dx) + '" cy="' + (53 + dy) + '" r="1.6" fill="#fff"/><circle cx="' + (72 + dx) + '" cy="' + (53 + dy) + '" r="1.6" fill="#fff"/>' +
+      mouth +
+      (mood === 'think' ? '<text x="98" y="40" font-size="20" font-weight="800" fill="var(--bp-gold,#f2b632)" font-family="sans-serif">?</text>' : '') +
+      (mood === 'sad' ? '<path d="M96 66 Q100 74 96 78 Q92 74 96 66Z" fill="#7fd3e6"/>' : '') +
+      '</svg>';
+    return svg;
+  };
+
+  BP.logo = function () {
+    return h('div', { class: 'bp-logo', html: '<b>Blue</b> <i>Pickles</i>' });
+  };
+
+  /* ====================================================================
+     UI — buttons, stars, toasts, modals, splash, level grid, results
+     ==================================================================== */
+  var ui = BP.ui = {};
+
+  ui.button = function (label, o) {
+    o = o || {};
+    var cls = 'bp-btn' + (o.kind && o.kind !== 'primary' ? ' bp-btn--' + o.kind : '') + (o.size ? ' bp-btn--' + o.size : '') + (o.block ? ' bp-btn--block' : '') + (o.icon && !label ? ' bp-btn--icon' : '');
+    var b = h('button', { class: cls, type: 'button', 'aria-label': o.aria || label || null });
+    if (o.icon) b.innerHTML = BP.icons[o.icon] || '';
+    if (label) b.appendChild(root.document.createTextNode(label));
+    b.addEventListener('click', function (e) {
+      BP.sfx.unlock(); BP.sfx.play('tap'); BP.haptic(8);
+      if (o.onClick) o.onClick(e);
+    });
+    return b;
+  };
+
+  ui.stars = function (n, o) {
+    o = o || {};
+    var max = o.max || 3, s = h('span', { class: 'bp-stars' + (o.size ? ' bp-stars--' + o.size : '') + (o.pop ? ' bp-stars--pop' : ''), 'aria-label': n + ' of ' + max + ' stars' });
+    for (var i = 0; i < max; i++) s.insertAdjacentHTML('beforeend', BP.icons.star.replace('<svg', '<svg class="' + (i < n ? 'on' : '') + '"'));
+    return s;
+  };
+
+  ui.chip = function (text, o) {
+    o = o || {};
+    var c = h('span', { class: 'bp-chip' + (o.gold ? ' bp-chip--gold' : '') });
+    if (o.icon) c.innerHTML = BP.icons[o.icon] || '';
+    var t = h('span', null, [String(text)]); c.appendChild(t);
+    c.setText = function (v) { v = String(v); if (t.textContent !== v) t.textContent = v; };   // skip no-op writes (cheaper redraws)
+    return c;
+  };
+
+  ui.toast = function (msg, ms) {
+    var wrap = root.document.querySelector('.bp-toast-wrap');
+    if (!wrap) { wrap = h('div', { class: 'bp-toast-wrap' }); root.document.body.appendChild(wrap); }
+    var t = h('div', { class: 'bp-toast', role: 'status' }, [msg]);
+    wrap.appendChild(t);
+    setTimeout(function () { t.remove(); }, ms || 2400);
+  };
+
+  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick}], dismissable, cls}) */
+  ui.modal = function (o) {
+    var ov = h('div', { class: 'bp-overlay' });
+    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true' });
+    if (o.mascot) card.appendChild(h('div', { class: 'bp-modal-mascot', html: BP.mascot(o.mascot, { size: 84 }) }));
+    if (o.title) card.appendChild(h('h2', { class: 'bp-h2' }, [o.title]));
+    if (o.body) {
+      var b = h('div', { class: 'bp-modal-body' });
+      if (typeof o.body === 'string') b.textContent = o.body; else b.appendChild(o.body);
+      card.appendChild(b);
+    }
+    var closed = false;
+    var api = {
+      el: card,
+      closed: function () { return closed; },
+      close: function () { if (closed) return; closed = true; ov.classList.add('bp-out'); setTimeout(function () { ov.remove(); }, 170); }
+    };
+    var row = h('div', { class: 'bp-modal-actions' });
+    (o.buttons || [{ label: 'OK' }]).forEach(function (bt) {
+      /* one press per window: a fast double tap must not run the action twice */
+      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { if (closed) return; api.close(); if (bt.onClick) bt.onClick(); } }));
+    });
+    card.appendChild(row);
+    ov.appendChild(card);
+    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov) api.close(); });
+    root.document.body.appendChild(ov);
+    return api;
+  };
+
+  /* end-of-level card. info: {win, stars, score, par, xp, sawdust, onNext, onRetry, onHome} */
+  ui.result = function (i) {
+    var body = h('div', null, [
+      ui.stars(i.win ? i.stars : 0, { size: 'lg', pop: true }),
+      h('div', { class: 'bp-num', style: 'font-size:20px;color:var(--bp-text)' }, [
+        (i.score != null ? 'Score ' + i.score : '') + (i.par != null ? '  ·  Par ' + i.par : '')
+      ]),
+      h('div', { class: 'bp-row bp-center', style: 'margin-top:10px' }, [
+        i.xp ? ui.chip('+' + i.xp + ' XP') : null,
+        i.sawdust ? ui.chip('+' + i.sawdust, { icon: 'sawdust', gold: true }) : null
+      ])
+    ]);
+    BP.sfx.play(i.win ? 'win' : 'lose');
+    var buttons = [];
+    if (i.win && i.onNext) buttons.push({ label: 'Next', kind: 'primary', size: 'lg', onClick: i.onNext });
+    if (i.onRetry) buttons.push({ label: 'Retry', kind: i.win ? 'teal' : 'primary', size: i.win ? null : 'lg', icon: 'retry', onClick: i.onRetry });
+    if (i.onHome) buttons.push({ label: 'Menu', kind: 'ghost', onClick: i.onHome });
+    return ui.modal({ title: i.win ? (i.stars === 3 ? BP.say('perfectTitle') : BP.say('winTitle')) : BP.say('loseTitle'), mascot: i.win ? 'cheer' : 'sad', body: body, buttons: buttons, cls: 'bp-modal--result' });
+  };
+
+  /* splash({title, tagline, ms, onDone}) — studio sting + game name */
+  ui.splash = function (o) {
+    o = o || {};
+    var s = h('div', { class: 'bp-splash' }, [
+      h('div', { html: BP.mascot('happy', { size: 110 }) }),
+      BP.logo(),
+      o.title ? h('div', { class: 'bp-display' }, [o.title]) : null,
+      o.tagline ? h('div', { class: 'bp-sub' }, [o.tagline]) : null
+    ]);
+    root.document.body.appendChild(s);
+    var done = false;
+    function end() {
+      if (done) return; done = true;
+      s.classList.add('bp-out');
+      setTimeout(function () { s.remove(); if (o.onDone) o.onDone(); }, 380);
+    }
+    s.addEventListener('click', function () { BP.sfx.unlock(); end(); });
+    setTimeout(end, o.ms || 1600);
+    return { close: end };
+  };
+
+  /* topbar({title, onBack, right:[Node]}) */
+  ui.topbar = function (o) {
+    var bar = h('div', { class: 'bp-topbar' });
+    if (o.onBack) bar.appendChild(ui.button('', { kind: 'ghost', icon: 'back', aria: 'Back', onClick: o.onBack }));
+    else bar.appendChild(h('div', { style: 'width:var(--bp-tap)' }));
+    bar.appendChild(h('div', { class: 'bp-title' }, [o.title || '']));
+    var right = h('div', { class: 'bp-row' }, o.right || []);
+    if (!(o.right && o.right.length)) right.style.width = 'var(--bp-tap)';
+    bar.appendChild(right);
+    return bar;
+  };
+
+  /* levelGrid(container, {count, state(i)->{stars,locked}, onPick(i)}) ; i is 0-based */
+  ui.levelGrid = function (container, o) {
+    var grid = h('div', { class: 'bp-levels' });
+    function draw() {
+      grid.innerHTML = '';
+      for (var i = 0; i < o.count; i++) (function (i) {
+        var st = o.state(i) || {};
+        var cls = 'bp-lv' + (st.locked ? ' locked' : st.stars >= 3 ? ' perfect' : st.stars > 0 ? ' done' : '');
+        var cell = h('button', { class: cls, type: 'button', 'aria-label': 'Level ' + (i + 1) + (st.locked ? ' locked' : '') });
+        if (st.locked) cell.innerHTML = BP.icons.lock; else cell.appendChild(root.document.createTextNode(String(i + 1)));
+        if (!st.locked) cell.appendChild(ui.stars(st.stars || 0, { size: 'sm' }));
+        cell.addEventListener('click', function () { BP.sfx.play('tap'); o.onPick(i); });
+        grid.appendChild(cell);
+      })(i);
+    }
+    draw(); container.appendChild(grid);
+    return { refresh: draw, el: grid };
+  };
+
+  /* switch({label, checked, onChange}) -> row with label + toggle */
+  ui.switchRow = function (o) {
+    var input = h('input', { type: 'checkbox', checked: o.checked ? true : null });
+    input.addEventListener('change', function () { BP.sfx.play('tap'); o.onChange(input.checked); });
+    return h('label', { class: 'bp-row', style: 'justify-content:space-between;padding:8px 0' }, [
+      h('span', { class: 'bp-h3' }, [o.label]),
+      h('span', { class: 'bp-switch' }, [input, h('span')])
+    ]);
+  };
+
+  /* rewardedButton({label, placement, onReward}) — gold "watch an ad" button */
+  ui.rewardedButton = function (o) {
+    var b = ui.button(o.label || 'Watch ad', { kind: 'gold', block: o.block !== false });
+    b.classList.add('bp-btn--reward');
+    var pending = false;                                    // one ad at a time, even on a double tap
+    b.addEventListener('click', function () {
+      if (pending) return; pending = true;
+      BP.ads.showRewarded(o.placement || 'generic', function (ok) {
+        pending = false;
+        if (ok) { BP.sfx.play('unlock'); o.onReward(); } else if (o.onFail) o.onFail(); else ui.toast('No ad available right now');
+      });
+    });
+    return b;
+  };
+
+  /* ====================================================================
+     ADS — rewarded only, always opt-in. There is deliberately no
+     interstitial API: gameplay is never blocked by a forced ad.
+     Plug in AdMob (or any SDK) with BP.ads.setProvider({showRewarded(placement, cb)}).
+     ==================================================================== */
+  BP.ads = {
+    provider: null,
+    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    setProvider: function (p) { this.provider = p; },
+    showRewarded: function (placement, cb) {
+      if (this.provider && this.provider.showRewarded) return this.provider.showRewarded(placement, function (ok) { cb(!!ok); });
+      if (!this.devFallback) return cb(false);                 // production with no SDK: never hand out free rewards
+      ui.modal({
+        title: 'Ad preview', mascot: 'think',
+        body: 'Dev stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
+        buttons: [
+          { label: 'Watch (skip)', kind: 'gold', onClick: function () { cb(true); } },
+          { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }
+        ]
+      });
+    }
+  };
+
+  /* ====================================================================
+     SKINS + THEME — cosmetics are just token overrides on :root, so one
+     purchase restyles every kit component (and canvas via BP.color()).
+     ==================================================================== */
+  BP.SKINS = [
+    { id: 'blueprint', name: 'Blueprint', price: 0, vars: {} },
+    { id: 'walnut',    name: 'Walnut Bench', price: 150, vars: { '--bp-bg': '#2b1b10', '--bp-bg2': '#3a2616', '--bp-surface': '#5a3a22', '--bp-surface2': '#6b4528', '--bp-grid': 'rgba(255,220,170,.05)', '--bp-accent': '#e0a75a', '--bp-accent-dark': '#9a6a2a', '--bp-accent-ink': '#2a1a08' } },
+    { id: 'maple',     name: 'Maple Top', price: 150, vars: { '--bp-bg': '#f4e3bf', '--bp-bg2': '#ead19a', '--bp-surface': '#fff3d6', '--bp-surface2': '#f0d9a6', '--bp-text': '#2a1a08', '--bp-muted': '#6b5a3c', '--bp-line': 'rgba(42,26,8,.16)', '--bp-grid': 'rgba(138,90,43,.1)' } },
+    { id: 'filament',  name: 'Filament Orange', price: 250, vars: { '--bp-bg': '#1a1410', '--bp-bg2': '#2a1d12', '--bp-surface': '#3b2a1a', '--bp-surface2': '#4a3520', '--bp-accent': '#ff7a1a', '--bp-accent-dark': '#b24d00', '--bp-accent-ink': '#2a1200' } },
+    { id: 'pegboard',  name: 'Pegboard', price: 200, vars: { '--bp-bg': '#1f6a75', '--bp-bg2': '#2f8f9d', '--bp-surface': '#2a7f8b', '--bp-surface2': '#33909c', '--bp-grid': 'rgba(0,0,0,.12)' } }
+  ];
+  BP.Skins = function (store, defs) {
+    defs = defs || BP.SKINS;
+    function find(id) { return defs.filter(function (s) { return s.id === id; })[0]; }
+    var api = {
+      list: function () { return defs; },
+      owned: function (id) { var s = find(id); return !!s && (s.price === 0 || store.get('skinsOwned', []).indexOf(id) >= 0); },
+      unlock: function (id) { var o = store.get('skinsOwned', []); if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
+      equipped: function () { return store.get('skin', 'blueprint'); },
+      equip: function (id) {
+        if (!api.owned(id)) return false;
+        store.set('skin', id); api.apply(id); return true;
+      },
+      apply: function (id) {
+        var s = find(id || api.equipped()) || defs[0], el = root.document.documentElement;
+        defs.forEach(function (d) { Object.keys(d.vars).forEach(function (k) { el.style.removeProperty(k); }); });
+        Object.keys(s.vars).forEach(function (k) { el.style.setProperty(k, s.vars[k]); });
+      }
+    };
+    return api;
+  };
+
+  BP.theme = {
+    set: function (name) { root.document.documentElement.setAttribute('data-bp-theme', name === 'light' ? 'light' : 'dark'); },
+    get: function () { return root.document.documentElement.getAttribute('data-bp-theme') || 'dark'; },
+    toggle: function () { var n = BP.theme.get() === 'dark' ? 'light' : 'dark'; BP.theme.set(n); return n; }
+  };
+
+  /* ====================================================================
+     STUDIO — house voice, game registry (cross-promo), feedback
+     Edit BP.studioInfo once; every game picks it up on the next build.
+     ==================================================================== */
+  BP.studioInfo = {
+    feedbackEmail: 'bluepicklesgamestudio@gmail.com',                        // <- set to the studio account address (empty = copy-to-clipboard fallback)
+    storeUrl: 'market://details?id=',          // + game package; iOS later: itms-apps://...
+    webStoreUrl: 'https://play.google.com/store/apps/details?id='
+  };
+
+  /* Shared language: same voice in every game. Use BP.say('key', {n: 3}).
+     Defaults are studio-neutral. Plank Pop's workshop voice is a copy skin: BP.useCopySkin('workshop'). */
+  BP.copy = {
+    tagline:       'Small games, made with care.',
+    madeBy:        'Made by Blue Pickles Game Studio',
+    winTitle:      ['Nice work!', 'Well played!', 'Nailed it!'],
+    perfectTitle:  'Perfect!',
+    loseTitle:     'So close!',
+    hintAsk:       'Need a hand? Tap Hint to see the next move.',
+    hintAd:        'Watch a short ad for a hint',
+    reviveAd:      'Watch a short ad for an extra life',
+    unlockAd:      'Watch a short ad to unlock',
+    adFail:        'No ad available right now. Try again soon.',
+    streak:        '{n} day streak',
+    streakLost:    'Streak reset. Fresh start!',
+    levelUp:       'Level up! You are now level {n}.',
+    comingSoon:    'Coming soon!',
+    moreTitle:     'More from Blue Pickles',
+    feedbackTitle: 'Tell us what you think',
+    feedbackBody:  'Found a bug? Got an idea? We read every note.',
+    feedbackThanks:'Thanks! Your note is on its way.',
+    rateAsk:       'Enjoying it? A quick rating helps a small studio a lot.',
+    noForcedAds:   'Ads are always optional here.',
+    /* ads + purchases: free to play, supported by optional ads, buy to skip the wait */
+    freeWithAds:   'Free to play, supported by optional ads.',
+    adsExplain:    'Watching an ad is always your choice. Ads never interrupt a level.',
+    unlockTitle:   'Unlock {item}',
+    unlockChoose:  'Watch a short ad or buy it to keep it forever.',
+    unlockOr:      'or',
+    buyUnlock:     'Buy for {price}',
+    adUnlock:      'Watch ad to unlock',
+    adProgress:    'Ad {n} of {total}',
+    owned:         'Unlocked!',
+    supportAsk:    'Buying supports a small studio and removes the wait.',
+    removeAds:     'Remove ads',
+    removeAdsBody: 'One purchase turns off the optional ad offers and unlocks everything ad-gated.',
+    unlockAll:     'Unlock everything',
+    restore:       'Restore purchases',
+    restoreDone:   'Purchases restored.',
+    restoreNone:   'No purchases found on this account.',
+    buyFail:       'Purchase did not go through. You were not charged.',
+    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.'
+  };
+  /* Copy skins: a game's own voice, layered over the neutral defaults (like token skins for colours). */
+  BP.COPY_SKINS = {
+    workshop: {                                   // Plank Pop only
+      tagline:       'Small games, built with sawdust.',
+      winTitle:      ['Nice work!', 'Smooth cut!', 'Nailed it!'],
+      perfectTitle:  'Perfect cut!',
+      hintAsk:       'Need a hand? Pip can show the next move.',
+      streakLost:    'Streak reset. Fresh sawdust, fresh start!',
+      comingSoon:    'Coming soon to the workshop!',
+      moreTitle:     'More from the Workshop',
+      feedbackTitle: 'Tell Pip what you think',
+      feedbackThanks:'Thanks! Your note is on the workbench.'
+    }
+  };
+  BP.useCopySkin = function (name) {
+    var sk = BP.COPY_SKINS[name]; if (!sk) return false;
+    Object.keys(sk).forEach(function (k) { BP.copy[k] = sk[k]; });
+    return true;
+  };
+  BP.say = function (key, vars) {
+    var v = BP.copy[key];
+    if (Array.isArray(v)) v = v[Math.floor(Math.random() * v.length)];
+    v = String(v == null ? key : v);
+    Object.keys(vars || {}).forEach(function (k) { v = v.split('{' + k + '}').join(vars[k]); });
+    return v;
+  };
+
+  /* Studio catalog. promo:false = never shown on the shelf (name/theme not store-safe yet). */
+  BP.glyphs = {
+    blocks: '<rect x="8" y="26" width="14" height="14" rx="2"/><rect x="26" y="18" width="14" height="22" rx="2"/><circle cx="15" cy="16" r="5"/>',
+    plank:  '<rect x="6" y="19" width="36" height="12" rx="3"/><circle cx="16" cy="25" r="3.5" fill="none"/><circle cx="32" cy="25" r="3.5" fill="none"/><path d="M13.5 25h5M32 22.5v5" fill="none"/>',
+    arrow:  '<path d="M10 24h24M26 14l10 10-10 10" fill="none"/>',
+    puck:   '<ellipse cx="24" cy="24" rx="17" ry="8" fill="none" transform="rotate(-25 24 24)"/><circle cx="24" cy="24" r="6"/>',
+    gate:   '<circle cx="24" cy="24" r="14" fill="none"/><circle cx="24" cy="24" r="6" fill="none"/><circle cx="10" cy="10" r="2.5"/><circle cx="38" cy="38" r="2.5"/>',
+    bearing:'<circle cx="14" cy="24" r="6"/><circle cx="34" cy="24" r="6"/><path d="M21 24h6" fill="none" stroke-dasharray="2 3"/>',
+    dots:   '<circle cx="12" cy="12" r="3"/><circle cx="36" cy="12" r="3"/><circle cx="12" cy="36" r="3"/><circle cx="36" cy="36" r="3"/><path d="M12 12h24v24" fill="none"/>',
+    four:   '<circle cx="9" cy="24" r="4.5"/><circle cx="20" cy="24" r="4.5"/><circle cx="31" cy="24" r="4.5"/><circle cx="42" cy="24" r="4.5"/>',
+    chess:  '<circle cx="24" cy="13" r="5.5"/><path d="M18 22h12l3 14H15z"/><rect x="12" y="37" width="24" height="5" rx="2"/>',
+    sum:    '<text x="24" y="33" font-size="26" font-weight="800" text-anchor="middle" font-family="sans-serif" stroke="none">22</text>',
+    nom:    '<circle cx="24" cy="25" r="16"/><path d="M14 27 Q24 36 34 27" fill="none" stroke="#14202c"/><circle cx="18" cy="20" r="2.5" fill="#14202c" stroke="none"/><circle cx="30" cy="20" r="2.5" fill="#14202c" stroke="none"/>',
+    generic:'<circle cx="24" cy="24" r="12" fill="none"/>'
+  };
+  BP.GAMES = [
+    { id: 'plank-pop',     name: 'Plank Pop',          tagline: 'Unscrew the fun',          color: '#b9824a', glyph: 'plank',   status: 'soon', pkg: '' },
+    { id: 'arrow-escape',  name: 'Arrow Escape',       tagline: 'Slide every arrow free',   color: '#2f8f9d', glyph: 'arrow',   status: 'soon', pkg: '' },
+    { id: 'orbit-puck',    name: 'Orbit Puck',         tagline: 'Space air hockey',         color: '#5b4fc4', glyph: 'puck',    status: 'soon', pkg: '' },
+    { id: 'drift-gate',    name: 'Drift Gate',         tagline: 'Zero-g team battles',      color: '#1b3556', glyph: 'gate',    status: 'soon', pkg: '' },
+    { id: 'bearing-clash', name: 'Bearing Clash',      tagline: 'Fire. Bounce. Score.',     color: '#8a8f98', glyph: 'bearing', status: 'soon', pkg: '' },
+    { id: 'dot-claim',     name: 'Dot Claim',          tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
+    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
+    { id: 'chess-trainer', name: 'Chess Trainer',      tagline: 'Learn openings by playing', color: '#3e7a22', glyph: 'chess',  status: 'soon', pkg: '' },
+    { id: 'nom-grid',      name: 'Nom Grid',           tagline: 'Munch the right numbers',  color: '#2f8f9d', glyph: 'nom',     status: 'soon', pkg: '' },
+    /* held back from the shelf until renamed / store-checked */
+    { id: 'block-dude',    name: 'Block Dude clone',   tagline: '', color: '#2f8f9d', glyph: 'blocks',  status: 'soon', pkg: '', promo: false },
+    { id: 'double-sum',    name: 'Double Sum 2048',    tagline: '', color: '#e0a75a', glyph: 'sum',     status: 'soon', pkg: '', promo: false },
+    { id: 'drug-warz',     name: 'Drug Warz',          tagline: '', color: '#444',    glyph: 'generic', status: 'soon', pkg: '', promo: false }
+  ];
+
+  /* ---------- purchases (IAP) ----------
+     BP.iap.setProvider({ purchase(sku, cb), restore(cb), price(sku) }) with the Capacitor billing plugin.
+     owned() is cached in the game's Store so the UI works offline; the provider stays the source of truth.
+     Same safety rule as ads: native build + no provider = nothing is granted. */
+  BP.iap = {
+    provider: null, store: null,
+    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    setProvider: function (p) { this.provider = p; },
+    attach: function (store) { this.store = store; },
+    owned: function (sku) { return !!this.store && this.store.get('iap', []).indexOf(sku) >= 0 || (sku !== 'remove_ads' && this.owned('remove_ads') && sku.indexOf('adgated:') === 0); },
+    grant: function (sku) { if (!this.store) return; var o = this.store.get('iap', []); if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
+    price: function (sku, fallback) { try { return (this.provider && this.provider.price && this.provider.price(sku)) || fallback || ''; } catch (e) { return fallback || ''; } },
+    purchase: function (sku, cb) {
+      var self = this;
+      function done(ok) { if (ok) self.grant(sku); cb(!!ok); }
+      if (this.provider && this.provider.purchase) return this.provider.purchase(sku, done);
+      if (!this.devFallback) return cb(false);
+      ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
+        buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+    },
+    restore: function (cb) {
+      var self = this;
+      if (this.provider && this.provider.restore) return this.provider.restore(function (skus) { (skus || []).forEach(function (s) { self.grant(s); }); cb((skus || []).length); });
+      cb(0);
+    }
+  };
+
+  /* The unlock prompt: ad path AND buy path side by side. Ad-free owners skip straight through.
+     BP.ui.unlockChoice({ sku, item:'Walnut Bench', price:'$1.99', placement, onUnlock }) */
+  ui.unlockChoice = function (o) {
+    if (BP.iap.owned(o.sku)) { o.onUnlock('owned'); return; }
+    var buying = false;
+    var body = h('div', { class: 'bp-col' }, [
+      h('div', null, [BP.say('unlockChoose')]),
+      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
+      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
+      ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
+        if (buying) return; buying = true;                  // one purchase flow at a time
+        BP.iap.purchase(o.sku, function (ok) { buying = false; if (ok) { modal.close(); BP.sfx.play('unlock'); ui.toast(BP.say('owned')); o.onUnlock('buy'); } else ui.toast(BP.say('buyFail')); });
+      } }),
+      h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')])
+    ]);
+    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: 'happy', body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
+    return modal;
+  };
+
+  /* Store/settings rows: "Remove ads" + "Restore purchases" + disclosure line */
+  ui.storeRows = function (container, o) {
+    o = o || {};
+    var wrap = h('div', { class: 'bp-col' });
+    if (!BP.iap.owned('remove_ads')) {
+      wrap.appendChild(h('div', { class: 'bp-card' }, [
+        h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
+        h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
+        ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
+          BP.iap.purchase('remove_ads', function (ok) { ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
+        } })
+      ]));
+    }
+    wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
+      BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
+    } }));
+    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
+    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('adsDisclosure')]));
+    if (container) container.appendChild(wrap);
+    return wrap;
+  };
+
+  /* app icon tile: BP.ui.gameIcon(game, size) -> Node */
+  ui.gameIcon = function (g, size) {
+    size = size || 64;
+    return h('div', {
+      class: 'bp-icon-tile', style: 'width:' + size + 'px;height:' + size + 'px;background:' + g.color,
+      html: '<svg viewBox="0 0 48 48" fill="#fff" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + (BP.glyphs[g.glyph] || BP.glyphs.generic) + '</svg>'
+    });
+  };
+
+  BP.openUrl = function (url) {
+    try { if (root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()) { root.open(url, '_system'); return; } } catch (e) { }
+    root.open(url, '_blank');
+  };
+
+  /* "More from the Workshop" shelf. Skips the current game and promo:false entries. */
+  ui.moreGames = function (container, o) {
+    o = o || {};
+    var cur = o.current || (BP.current && BP.current.id);
+    var wrap = h('div', { class: 'bp-shelf-wrap' }, [h('div', { class: 'bp-h3', style: 'padding:0 16px 8px' }, [BP.say('moreTitle')])]);
+    var shelf = h('div', { class: 'bp-shelf' });
+    BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }).forEach(function (g) {
+      var live = g.status === 'live' && g.pkg;
+      var tile = h('button', { class: 'bp-tile', type: 'button', 'aria-label': g.name + (live ? '' : ', coming soon') }, [
+        ui.gameIcon(g, 64),
+        h('div', { class: 'bp-tile-name' }, [g.name]),
+        h('div', { class: 'bp-tile-tag' }, [live ? g.tagline : 'Coming soon'])
+      ]);
+      tile.addEventListener('click', function () {
+        BP.sfx.play('tap');
+        if (live) BP.openUrl(BP.studioInfo.storeUrl + g.pkg); else ui.toast(BP.say('comingSoon'));
+      });
+      shelf.appendChild(tile);
+    });
+    wrap.appendChild(shelf);
+    if (container) container.appendChild(wrap);
+    return wrap;
+  };
+
+  /* Feedback: category + note -> email (or clipboard if no address is set yet). */
+  ui.feedback = function () {
+    var cat = 'idea', cats = [['bug', 'Bug'], ['idea', 'Idea'], ['love', 'Love it']];
+    var row = h('div', { class: 'bp-row bp-center bp-wrap' });
+    var pills = cats.map(function (c) {
+      var p = h('button', { class: 'bp-pill' + (c[0] === cat ? ' on' : ''), type: 'button' }, [c[1]]);
+      p.addEventListener('click', function () { cat = c[0]; pills.forEach(function (x) { x.classList.remove('on'); }); p.classList.add('on'); BP.sfx.play('tap'); });
+      row.appendChild(p); return p;
+    });
+    var ta = h('textarea', { class: 'bp-textarea', rows: '5', maxlength: '1200', placeholder: 'What happened, or what would make it better?' });
+    var body = h('div', { class: 'bp-col' }, [h('div', null, [BP.say('feedbackBody')]), row, ta]);
+    ui.modal({
+      title: BP.say('feedbackTitle'), mascot: 'happy', body: body, dismissable: true,
+      buttons: [
+        { label: 'Send', kind: 'primary', onClick: function () { BP.sendFeedback(cat, ta.value); } },
+        { label: 'Cancel', kind: 'ghost' }
+      ]
+    });
+  };
+  BP.sendFeedback = function (cat, text) {
+    text = (text || '').trim();
+    if (!text) { ui.toast('Write a quick note first'); return; }
+    var c = BP.current || {}, subject = '[' + (c.name || 'Blue Pickles') + '] ' + cat + ' feedback';
+    var info = '\n\n---\n' + (c.name || '') + ' v' + (c.version || '?') + ' · kit ' + BP.version + ' · ' + ((root.navigator && root.navigator.userAgent) || '').slice(0, 110);
+    var full = text + info, to = BP.studioInfo.feedbackEmail;
+    if (to) {
+      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full));
+      ui.toast(BP.say('feedbackThanks'));
+    } else {
+      try { root.navigator.clipboard.writeText(subject + '\n\n' + full); ui.toast('Copied. Set BP.studioInfo.feedbackEmail to send directly.'); }
+      catch (e) { ui.toast('Set BP.studioInfo.feedbackEmail to enable sending'); }
+    }
+  };
+  /* small ghost button for menus/settings; ui.feedbackButton() */
+  ui.feedbackButton = function (o) {
+    o = o || {};
+    return ui.button(o.label || 'Feedback', { kind: 'ghost', size: o.size || 'sm', icon: 'chat', onClick: ui.feedback });
+  };
+  ui.rateButton = function () {
+    return ui.button('Rate', { kind: 'ghost', size: 'sm', icon: 'star', onClick: function () {
+      var p = BP.current && BP.current.pkg;
+      if (p) BP.openUrl(BP.studioInfo.storeUrl + p); else ui.toast('Rating opens once the game is on Google Play');
+    } });
+  };
+
+  /* Standard menu footer: feedback, rate, studio line, optional shelf. */
+  ui.menuFooter = function (container, o) {
+    o = o || {};
+    var f = h('div', { class: 'bp-footer' });
+    if (o.shelf !== false) ui.moreGames(f);
+    f.appendChild(h('div', { class: 'bp-row bp-center' }, [ui.feedbackButton(), ui.rateButton()]));
+    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + ' · ' + BP.say('noForcedAds')]));
+    if (container) container.appendChild(f);
+    return f;
+  };
+
+  /* call once at startup: adds .bp-app, applies theme/skin, records which game this is.
+     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'}) */
+  BP.init = function (store, info) {
+    var d = root.document;
+    BP.current = info || BP.current || {};
+    if (store) BP.iap.attach(store);
+    d.documentElement.classList.add('bp-app'); d.body.classList.add('bp-app');
+    if (store) { BP.theme.set(store.get('theme', 'dark')); BP.Skins(store).apply(); }
+    root.addEventListener('pointerdown', function () { BP.sfx.unlock(); }, { once: true });
+  };
+
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><!--/BP:JS-->
+<script>// Bearing Clash core: physics, scoring, CPU and power-ups. No DOM.
+//
+// RECREATION (Nov 27 2026). The real v2.0.2 core.js was never saved. This file was rebuilt from:
+//   - what ui.js v2.0.2 reads from Core (names, fields, events),
+//   - the Oct 20 core.js (physics and CPU aiming are carried over from it),
+//   - HANDOFF.md and the Nov 2 page text (25 bearings each, reload tray, 28 hits fill POWER,
+//     Rapid 6 s at 2.5x, Heavy next 6, Shield 6 s, Jam 3 s, five CPU rungs).
+// Numbers marked GUESS were not in any surviving file. See RECREATION.md.
+var Core = (function () {
+  'use strict';
+
+  // Logical board units. The canvas is LH = 840 tall and 360..520 wide (setWidth); the pitch sits in the middle.
+  var LW = 360, LH = 840;
+  var F = { L: 30, R: 330, T: 160, B: 680, W: 300, H: 520 };
+  var CX = 180, CY = 420, GW = 140, GX0 = CX - GW / 2, GX1 = CX + GW / 2;
+  var BR = 5.5, PR = 21, BM = 1, PM = 5, HEAVY_M = 3;          // HEAVY_M: GUESS
+  var BALL_V = 560, AMMO0 = 25, TOTAL = 50, DRIFT = 110, STEPS = 4;
+  var MAXOFF = 0.87, BARREL = 42, PIVOT_OFF = 26;               // gun pivot sits 26 behind each end line
+  var E_BB = 0.9, E_BP = 0.55, E_PP = 0.8, E_BW = 0.85, E_PW = 0.6, WTH = 3;
+  var HUMAN_CD = 0.22;
+  var RELOAD_T = 0.22;      // one bearing from the tray every 0.22 s: "no faster than you can shoot"
+  var HITS = 28, HIT_V = 140;                                     // HIT_V (what counts as a solid hit): GUESS
+  var RAPID_T = 6, RAPID_MULT = 2.5, HEAVY_N = 6, SHIELD_T = 6, JAM_T = 3;
+
+  var FEATURES = { powerups: true, rapid: true, heavy: true, shield: true, jam: true, puzzle: true };
+  var POWERS = ['rapid', 'heavy', 'shield', 'jam'].filter(function (k) { return FEATURES[k]; });
+  // Trick-shot puzzles (2.0.6, new: the v2.0.2 levels were lost). x is measured from the pitch centre, so a level
+  // looks the same at any width; y is board units (top goal line 160). shots = bearings you get, par = 3 stars.
+  // Every level was checked with tools/trickshots.js: a par solution exists and replays exactly (no aim jitter here).
+  var LEVELS = /*LEVELS*/[
+    {"name":"First shot","pucks":[[0,300]],"pegs":[],"par":1,"shots":4,"tip":"Aim straight up and fire.","solution":[-0.75]},
+    {"name":"Behind the post","pucks":[[0,240]],"pegs":[[0,330,16]],"par":1,"shots":4,"tip":"Go around the post.","solution":[-0.675]},
+    {"name":"Peg wall","pucks":[[0,255]],"pegs":[[-34,410,15],[0,410,15],[34,410,15]],"par":1,"shots":4,"tip":"Bounce off a side wall.","solution":[-0.7]},
+    {"name":"Off centre","pucks":[[-95,330]],"pegs":[],"par":1,"shots":5,"tip":"","solution":[-0.55]},
+    {"name":"Side door","pucks":[[110,260]],"pegs":[[60,330,14]],"par":1,"shots":5,"tip":"","solution":[-0.95]},
+    {"name":"Stack","pucks":[[0,250],[0,340]],"pegs":[],"par":2,"shots":6,"tip":"Hit the near puck into the far one.","solution":[0,-0.7]},
+    {"name":"Double","pucks":[[-45,320],[45,320]],"pegs":[],"par":2,"shots":5,"tip":"","solution":[-0.675,-0.875]},
+    {"name":"Corners","pucks":[[-125,215],[125,215]],"pegs":[],"par":2,"shots":6,"tip":"","solution":[-0.8,0.8]},
+    {"name":"Gate","pucks":[[-60,300],[60,300]],"pegs":[[0,240,18],[-110,420,14],[110,420,14]],"par":2,"shots":8,"tip":"","solution":[-0.875,-0.525]},
+    {"name":"Slalom","pucks":[[-55,250],[55,250],[0,360]],"pegs":[[-95,460,14],[95,460,14]],"par":2,"shots":8,"tip":"","solution":[-0.15,0.125]}
+  ];
+
+  // CPU rungs. lead = how far ahead the CPU aims at a moving puck; rate = seconds between CPU shots;
+  // pow = seconds a CPU holds a power-up before using it.
+  // Ladder fix: v2.0.2 had lead 0.9 / 1.0 / 1.1 for Hard / Expert / Master, which overshot and made the top
+  // rungs weaker than Hard. They are now 0.7 / 0.8 / 0.9 (the HANDOFF proposal).
+  // In this recreated physics that alone was not enough: a CPU that fires fast hands its bearings to the
+  // other gun and runs dry, so the upper rungs also fire more patiently. Tuned with tools/ladder.js.
+  // Easy and Medium are the Oct 20 values. Hard keeps its Oct 20 aim but fires slower (rate 0.24 -> 0.40)
+  // and aims a thinner cut (aimq 1.0 -> 0.75), because the Oct 20 Hard lost to Medium. Expert, Master: GUESS.
+  // Practice (Nov 28, Ryan: "Fix the beginner spikes"): a rung below Easy for new players. It turns and thinks
+  // slowly and aims very loosely, but fires often: a CPU that fires seldom keeps the bearings a beginner
+  // misses in its tray, and the beginner sits empty. Tuned with simulated beginners. Easy..Master unchanged.
+  var DIFF = [
+    { name: 'Practice', turn: 0.5, tol: 0.14, rate: 0.35, err: 0.50, lead: 0.0, think: 0.50, aimq: 0.2, pow: 8.0 },
+    { name: 'Easy',   turn: 1.1, tol: 0.10,  rate: 0.62, err: 0.11,  lead: 0.0, think: 0.30, aimq: 0.4,  pow: 3.0 },
+    { name: 'Medium', turn: 1.9, tol: 0.05,  rate: 0.36, err: 0.05,  lead: 0.6, think: 0.18, aimq: 0.75, pow: 1.5 },
+    { name: 'Hard',   turn: 3.2, tol: 0.025, rate: 0.40, err: 0.018, lead: 0.7, think: 0.10, aimq: 0.75, pow: 0.8 },
+    { name: 'Expert', turn: 4.5, tol: 0.025, rate: 0.46, err: 0.015, lead: 0.8, think: 0.08, aimq: 0.75, pow: 0.5 },
+    { name: 'Master', turn: 7.0, tol: 0.025, rate: 0.55, err: 0.010, lead: 0.9, think: 0.05, aimq: 0.75, pow: 0.3 }
+  ];
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function wrap(a) {
+    while (a > Math.PI) a -= 2 * Math.PI;
+    while (a < -Math.PI) a += 2 * Math.PI;
+    return a;
+  }
+  // Small seeded generator, so tests (and a future puzzle checker) can replay a game exactly.
+  function seeded(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function mkPlayer(i, human) {
+    var bottom = i === 0;
+    var base = bottom ? -Math.PI / 2 : Math.PI / 2;
+    return {
+      i: i, bottom: bottom, human: human,
+      px: CX, py: bottom ? F.B + PIVOT_OFF : F.T - PIVOT_OFF,
+      // s: 1 for both guns, so the top player's aim follows their finger from their own seat (ui.js mirrors
+      // the top player's touches into their frame). It was -1 for the top gun, which turned it the wrong way.
+      base: base, s: 1,
+      ang: base, off: 0, cd: 0, ammo: AMMO0, tray: 0, reload: 0, fire: false, kick: 0,
+      charge: 0, power: null, fx: { rapid: 0, heavy: 0, shield: 0, jam: 0 },
+      ai: { timer: 0, err: 0, desired: base, pk: null, powT: 0 }
+    };
+  }
+
+  function resetPucks(G) {
+    // New puck objects: drop each CPU's old target so it doesn't keep aiming at a puck that's gone.
+    if (G.players) G.players.forEach(function (p) { p.ai.pk = null; p.ai.timer = 0; });
+    G.pucks = [
+      { x: CX - 62, y: CY, vx: 0, vy: 0, r: PR, m: PM, rot: 0 },
+      { x: CX + 62, y: CY, vx: 0, vy: 0, r: PR, m: PM, rot: 1.7 }
+    ];
+  }
+
+  // o: { mode: 1|2, diff, diffTop, target, demo, seed (optional) }
+  function newGame(o) {
+    var G = {
+      mode: o.mode, diff: clamp(o.diff | 0, 0, DIFF.length - 1),
+      diffTop: clamp((o.diffTop == null ? o.diff : o.diffTop) | 0, 0, DIFF.length - 1),
+      target: o.target, demo: !!o.demo, puzzle: false, level: null, pegs: [],
+      state: 'play', timer: 0, scores: [0, 0], balls: [], pucks: [], events: [],
+      t: 0, winner: -1, lastScorer: -1,
+      rng: o.seed == null ? Math.random : seeded(o.seed)
+    };
+    G.players = [mkPlayer(0, !o.demo), mkPlayer(1, o.mode === 2)];
+    resetPucks(G);
+    if (o.puzzle && LEVELS[(o.level | 0) - 1]) setupPuzzle(G, LEVELS[(o.level | 0) - 1], o.level | 0);
+    return G;
+  }
+
+  // Puzzle: one gun (bottom), no CPU, no power-ups, a fixed number of bearings that don't come back.
+  // Pucks that go in stay out; a puck in your own goal, or running out with pucks left, ends the try.
+  function setupPuzzle(G, L, n) {
+    G.puzzle = true; G.mode = 3; G.used = 0; G.rest = 0; G.ownGoal = false;
+    G.level = { n: n, name: L.name, par: L.par, shots: L.shots, tip: L.tip || '' };
+    G.target = L.pucks.length;
+    G.pucks = L.pucks.map(function (q, i) { return { x: CX + q[0], y: q[1], vx: 0, vy: 0, r: PR, m: PM, rot: i * 1.7 }; });
+    G.pegs = (L.pegs || []).map(function (k) { return { x: CX + k[0], y: k[1], r: k[2] || 14 }; });
+    G.players[0].ammo = L.shots;
+    G.players[1].ammo = 0; G.players[1].human = false;
+  }
+
+  function diffFor(G, p) { return DIFF[p.bottom ? G.diff : G.diffTop]; }
+
+  // Fire one bearing. Rapid: no bearing used, 2.5x the rate; those shots are "extra" and vanish when they
+  // leave the pitch, so the 50 real bearings are never multiplied. Jam: can't fire at all.
+  function fire(G, p) {
+    if (p.fx.jam > 0 || p.cd > 0) return false;
+    var rapid = p.fx.rapid > 0;
+    if (!rapid && p.ammo <= 0) return false;
+    if (!rapid) p.ammo--;
+    p.cd = (p.human ? HUMAN_CD : diffFor(G, p).rate) / (rapid ? RAPID_MULT : 1);
+    p.kick = 1;
+    var heavy = p.fx.heavy > 0;
+    if (heavy) p.fx.heavy--;
+    // A little aim jitter in matches; none in puzzles, so a trick shot always replays the same.
+    var a = G.puzzle ? p.ang : p.ang + (G.rng() - 0.5) * 0.02;
+    if (G.puzzle) G.used++;
+    G.balls.push({
+      x: p.px + Math.cos(p.ang) * BARREL, y: p.py + Math.sin(p.ang) * BARREL,
+      vx: Math.cos(a) * BALL_V, vy: Math.sin(a) * BALL_V,
+      r: BR, m: heavy ? HEAVY_M : BM, heavy: heavy, extra: rapid, inField: false, owner: p.i
+    });
+    G.events.push({ t: 'fire', i: p.i });
+    return true;
+  }
+
+  function usePower(G, p) {
+    if (!p || !p.power || G.state !== 'play') return false;
+    var type = p.power, other = G.players[1 - p.i];
+    if (type === 'rapid') p.fx.rapid = RAPID_T;
+    else if (type === 'heavy') p.fx.heavy = HEAVY_N;
+    else if (type === 'shield') p.fx.shield = SHIELD_T;
+    else if (type === 'jam') { other.fx.jam = JAM_T; other.fire = false; }
+    p.power = null; p.charge = 0; p.ai.powT = 0;
+    G.events.push({ t: 'power', i: p.i, type: type });
+    return true;
+  }
+
+  // A solid hit on a puck fills the owner's POWER ring. Rapid's extra shots don't count.
+  function creditHit(G, b, v) {
+    if (G.puzzle || !FEATURES.powerups || !POWERS.length || b.extra || v < HIT_V) return;
+    var p = G.players[b.owner];
+    if (p.power) return;
+    if (++p.charge >= HITS) {
+      p.charge = 0;
+      p.power = POWERS[Math.floor(G.rng() * POWERS.length) % POWERS.length];
+      p.ai.powT = 0;
+      G.events.push({ t: 'earn', i: p.i, type: p.power });
+    }
+  }
+
+  // Angle that sends a ball into the puck so the puck is pushed toward the opposing goal.
+  function aimAt(p, pk, d) {
+    var tt = Math.hypot(pk.x - p.px, pk.y - p.py) / BALL_V;
+    var px = pk.x + pk.vx * tt * d.lead, py = pk.y + pk.vy * tt * d.lead;
+    var wx = px - p.px, wy = py - p.py, wl = Math.hypot(wx, wy) || 1;
+    wx /= wl; wy /= wl;
+    var gy = p.bottom ? F.T : F.B;
+    var ux = CX - px, uy = gy - py, ul = Math.hypot(ux, uy) || 1;
+    ux /= ul; uy /= ul;
+    var qx = -wy, qy = wx, R = PR + BR;
+    var h = clamp(-R * (ux * qx + uy * qy) * d.aimq, -R * 0.8, R * 0.8);
+    return Math.atan2((py + qy * h) - p.py, (px + qx * h) - p.px);
+  }
+
+  // A puck moving toward p's goal on p's half of the pitch.
+  function threat(G, p) {
+    return G.pucks.some(function (pk) {
+      var toward = p.bottom ? pk.vy > 40 : pk.vy < -40;
+      var near = p.bottom ? pk.y > CY + 60 : pk.y < CY - 60;
+      return toward && near && pk.x > GX0 - 30 && pk.x < GX1 + 30;
+    });
+  }
+
+  // When to spend a held power-up. Shield waits for a threat (or 4x the hold time); the rest go after the hold time.
+  function aiPower(G, p, d, dt) {
+    if (!p.power) return;
+    var a = p.ai;
+    a.powT += dt;
+    if (a.powT < d.pow) return;
+    var other = G.players[1 - p.i];
+    if (p.power === 'shield') {
+      if (!threat(G, p) && a.powT < d.pow * 4) return;
+    } else if (p.power === 'jam') {
+      if (other.ammo + other.tray <= 0 && a.powT < d.pow * 4) return;
+    }
+    usePower(G, p);
+  }
+
+  function aiThink(G, p, dt) {
+    var d = diffFor(G, p), a = p.ai;
+    aiPower(G, p, d, dt);
+    a.timer -= dt;
+    if (a.timer <= 0) {
+      a.timer = d.think * (0.7 + G.rng() * 0.6);
+      a.err = (G.rng() * 2 - 1) * d.err;
+      var best = null, bs = -1e9;
+      for (var i = 0; i < G.pucks.length; i++) {
+        var pk = G.pucks[i];
+        var rel = wrap(aimAt(p, pk, d) - p.base);
+        var out = Math.max(0, Math.abs(rel) - MAXOFF);
+        var own = p.bottom ? (F.B - pk.y) : (pk.y - F.T);
+        var toward = p.bottom ? pk.vy : -pk.vy;
+        // A puck the gun can't reach is only a target when neither can be reached (it used to be picked
+        // when it sat near the CPU's own goal, and the CPU then never fired again).
+        var sc = -own + toward * 0.6 - (out > 0 ? 1e5 + out * 400 : 0);
+        if (sc > bs) { bs = sc; best = pk; }
+      }
+      a.pk = best;
+    }
+    if (!a.pk) { p.fire = false; return; }
+    a.desired = aimAt(p, a.pk, d);
+    var relT = wrap(a.desired + a.err - p.base);
+    var reach = Math.abs(relT) <= MAXOFF + 0.04;
+    var relC = clamp(relT, -MAXOFF, MAXOFF);
+    p.off = relC * p.s / MAXOFF;
+    var targetAng = p.base + relC;
+    p.fire = reach && (p.ammo > 0 || p.fx.rapid > 0) && Math.abs(p.ang - targetAng) < d.tol;
+  }
+
+  // Circle-circle contact. Returns the closing speed of a new impact, or 0.
+  function circ(G, a, b, e, kind) {
+    var dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy;
+    if (d2 >= rr * rr) return 0;
+    var d = Math.sqrt(d2), nx, ny;
+    if (d < 1e-6) { nx = 0; ny = 1; d = 0; } else { nx = dx / d; ny = dy / d; }
+    var im1 = 1 / a.m, im2 = 1 / b.m, tot = im1 + im2, ov = rr - d;
+    a.x -= nx * ov * im1 / tot; a.y -= ny * ov * im1 / tot;
+    b.x += nx * ov * im2 / tot; b.y += ny * ov * im2 / tot;
+    var vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+    if (vn < 0) {
+      var j = -(1 + e) * vn / tot;
+      a.vx -= j * nx * im1; a.vy -= j * ny * im1;
+      b.vx += j * nx * im2; b.vy += j * ny * im2;
+      if (-vn > 60) G.events.push({ t: kind, v: -vn });
+      return -vn;
+    }
+    return 0;
+  }
+
+  // Horizontal wall segment from ax..bx at height y, thickness WTH. Ends act as round posts.
+  function segHit(o, ax, bx, y, e) {
+    var px = Math.max(ax, Math.min(bx, o.x));
+    var dx = o.x - px, dy = o.y - y, d2 = dx * dx + dy * dy, md = o.r + WTH;
+    if (d2 >= md * md) return false;
+    var d = Math.sqrt(d2), nx, ny;
+    if (d < 1e-6) { nx = 0; ny = y < CY ? 1 : -1; d = 0; } else { nx = dx / d; ny = dy / d; }
+    o.x += nx * (md - d); o.y += ny * (md - d);
+    var vn = o.vx * nx + o.vy * ny;
+    if (vn < 0) { o.vx -= (1 + e) * vn * nx; o.vy -= (1 + e) * vn * ny; }
+    return true;
+  }
+
+  // A bearing leaves play into a player's tray. Rapid's extra shots just vanish.
+  function collect(G, i, owner) {
+    var b = G.balls[i];
+    G.balls.splice(i, 1);
+    if (b.extra || G.puzzle) return;   // puzzle bearings are spent once they leave the pitch
+    G.players[owner].tray++;
+    G.events.push({ t: 'collect', i: owner });
+  }
+
+  function puzzleGoal(G, k, scorer) {
+    G.pucks.splice(k, 1);
+    if (scorer === 1) { G.ownGoal = true; G.winner = 1; G.state = 'over'; G.events.push({ t: 'owngoal' }); return; }
+    G.scores[0]++; G.lastScorer = 0;
+    G.events.push({ t: 'goal', who: 0 });
+    if (G.scores[0] >= G.target) { G.winner = 0; G.state = 'goal'; G.timer = 1.2; }
+  }
+
+  // Pegs: fixed round posts that bearings and pucks bounce off.
+  function pegHit(o, k, e) {
+    var dx = o.x - k.x, dy = o.y - k.y, m = o.r + k.r, d2 = dx * dx + dy * dy;
+    if (d2 >= m * m) return;
+    var d = Math.sqrt(d2), nx, ny;
+    if (d < 1e-6) { nx = 0; ny = 1; } else { nx = dx / d; ny = dy / d; }
+    o.x = k.x + nx * m; o.y = k.y + ny * m;
+    var vn = o.vx * nx + o.vy * ny;
+    if (vn < 0) { o.vx -= (1 + e) * vn * nx; o.vy -= (1 + e) * vn * ny; }
+  }
+
+  function goal(G, scorer) {
+    G.scores[scorer]++;
+    G.lastScorer = scorer;
+    G.state = 'goal';
+    G.timer = 1.6;
+    if (G.scores[scorer] >= G.target) G.winner = scorer;
+    // Every bearing still on the pitch rolls into the nearer tray.
+    for (var i = G.balls.length - 1; i >= 0; i--) collect(G, i, G.balls[i].y > CY ? 0 : 1);
+    for (var k = 0; k < G.players.length; k++) G.players[k].fire = false;
+    G.events.push({ t: 'goal', who: scorer });
+  }
+
+  function step(G, h) {
+    var balls = G.balls, pucks = G.pucks, i, j, b, pk, v;
+    var fd = Math.exp(-0.12 * h), pd = Math.exp(-0.30 * h);
+
+    for (i = 0; i < balls.length; i++) {
+      b = balls[i];
+      var d = b.y - CY, sg = d >= 0 ? 1 : -1;
+      b.vy += sg * DRIFT * (0.35 + 0.65 * Math.min(1, Math.abs(d) / (F.H / 2))) * h;
+      b.vx *= fd; b.vy *= fd;
+      var sp = Math.hypot(b.vx, b.vy);
+      if (sp > 700) { b.vx *= 700 / sp; b.vy *= 700 / sp; }
+      b.x += b.vx * h; b.y += b.vy * h;
+    }
+    for (i = 0; i < pucks.length; i++) {
+      pk = pucks[i];
+      pk.vx *= pd; pk.vy *= pd;
+      pk.x += pk.vx * h; pk.y += pk.vy * h;
+      pk.rot += Math.hypot(pk.vx, pk.vy) * h * 0.04;
+    }
+
+    for (i = 0; i < balls.length; i++)
+      for (j = i + 1; j < balls.length; j++) circ(G, balls[i], balls[j], E_BB, 'bb');
+    for (i = 0; i < balls.length; i++)
+      for (j = 0; j < pucks.length; j++) {
+        v = circ(G, balls[i], pucks[j], E_BP, 'bp');
+        if (v) creditHit(G, balls[i], v);
+      }
+    for (i = 0; i < pucks.length; i++)
+      for (j = i + 1; j < pucks.length; j++) circ(G, pucks[i], pucks[j], E_PP, 'pp');
+    for (j = 0; j < G.pegs.length; j++) {
+      for (i = 0; i < balls.length; i++) pegHit(balls[i], G.pegs[j], E_BW);
+      for (i = 0; i < pucks.length; i++) pegHit(pucks[i], G.pegs[j], E_PW);
+    }
+
+    for (i = 0; i < pucks.length; i++) {
+      pk = pucks[i];
+      if (pk.x - pk.r < F.L) { pk.x = F.L + pk.r; if (pk.vx < 0) { if (-pk.vx > 50) G.events.push({ t: 'wall', v: -pk.vx }); pk.vx = -pk.vx * E_PW; } }
+      if (pk.x + pk.r > F.R) { pk.x = F.R - pk.r; if (pk.vx > 0) { if (pk.vx > 50) G.events.push({ t: 'wall', v: pk.vx }); pk.vx = -pk.vx * E_PW; } }
+      segHit(pk, F.L, GX0, F.T, E_PW); segHit(pk, GX1, F.R, F.T, E_PW);
+      segHit(pk, F.L, GX0, F.B, E_PW); segHit(pk, GX1, F.R, F.B, E_PW);
+      // Shield: a bar across the shielding player's own goal mouth.
+      if (G.players[0].fx.shield > 0) segHit(pk, GX0, GX1, F.B, E_PW);
+      if (G.players[1].fx.shield > 0) segHit(pk, GX0, GX1, F.T, E_PW);
+    }
+
+    for (i = balls.length - 1; i >= 0; i--) {
+      b = balls[i];
+      // Off the canvas, whatever happened: back to the tray on that side.
+      if (b.x < -BR || b.x > LW + BR || b.y < -BR || b.y > LH + BR) { collect(G, i, b.y > CY ? 0 : 1); continue; }
+      if (!b.inField) {
+        if (b.y > F.T + b.r + 2 && b.y < F.B - b.r - 2) b.inField = true;
+        else {
+          // Fix: a bearing knocked back before it reached the pitch used to fly off behind the gun and
+          // stay "in play" forever. Once it is further back than the gun pivot, it drops into that tray.
+          if (b.y > F.B + PIVOT_OFF + 6) collect(G, i, 0);
+          else if (b.y < F.T - PIVOT_OFF - 6) collect(G, i, 1);
+          continue;
+        }
+      }
+      if (b.x - b.r < F.L) { b.x = F.L + b.r; if (b.vx < 0) b.vx = -b.vx * E_BW; }
+      if (b.x + b.r > F.R) { b.x = F.R - b.r; if (b.vx > 0) b.vx = -b.vx * E_BW; }
+      var owner = -1;
+      if (segHit(b, F.L, GX0, F.T, 0) || segHit(b, GX1, F.R, F.T, 0)) owner = 1;
+      else if (segHit(b, F.L, GX0, F.B, 0) || segHit(b, GX1, F.R, F.B, 0)) owner = 0;
+      else if (b.y < F.T - b.r) owner = 1;
+      else if (b.y > F.B + b.r) owner = 0;
+      if (owner >= 0) collect(G, i, owner);
+    }
+
+    for (i = 0; i < pucks.length; i++) {
+      pk = pucks[i];
+      if (pk.x > GX0 && pk.x < GX1) {
+        if (pk.y < F.T + 2) { if (G.puzzle) { puzzleGoal(G, i, 0); if (G.state !== 'play') return; i--; continue; } goal(G, 0); return; }
+        if (pk.y > F.B - 2) { if (G.puzzle) { puzzleGoal(G, i, 1); return; } goal(G, 1); return; }
+      }
+    }
+  }
+
+  function update(G, dt) {
+    var i, p;
+    G.t += dt;
+    for (i = 0; i < G.players.length; i++) {
+      p = G.players[i];
+      p.kick = Math.max(0, p.kick - dt * 8);
+      p.cd = Math.max(0, p.cd - dt);
+      // Reload: one bearing from the tray at a time.
+      p.reload -= dt;
+      if (p.tray > 0 && p.reload <= 0) { p.tray--; p.ammo++; p.reload = RELOAD_T; }
+      if (p.reload < 0) p.reload = 0;
+    }
+    if (G.state === 'goal') {
+      G.timer -= dt;
+      if (G.timer <= 0) {
+        if (G.winner >= 0 || G.puzzle) G.state = 'over';
+        else { resetPucks(G); G.state = 'play'; }
+      }
+      return;
+    }
+    if (G.state !== 'play') return;
+
+    for (i = 0; i < G.players.length; i++) {
+      p = G.players[i];
+      p.fx.rapid = Math.max(0, p.fx.rapid - dt);
+      p.fx.shield = Math.max(0, p.fx.shield - dt);
+      p.fx.jam = Math.max(0, p.fx.jam - dt);
+      if (G.puzzle && i === 1) { p.fire = false; continue; }
+      if (!p.human) aiThink(G, p, dt);
+      var rate = p.human ? 7 : diffFor(G, p).turn;
+      var ta = p.base + p.s * p.off * MAXOFF;
+      p.ang += clamp(ta - p.ang, -rate * dt, rate * dt);
+      if (p.fire) fire(G, p);
+    }
+    var h = dt / STEPS;
+    for (i = 0; i < STEPS; i++) {
+      step(G, h);
+      if (G.state !== 'play') break;
+    }
+    if (G.puzzle && G.state === 'play') {
+      // Out of bearings, none on the pitch and the pucks have stopped: the try is over.
+      var still = G.pucks.every(function (pk) { return Math.hypot(pk.vx, pk.vy) < 4; });
+      if (G.players[0].ammo <= 0 && !G.balls.length && still) { G.rest += dt; if (G.rest > 0.5) { G.winner = 1; G.state = 'over'; } }
+      else G.rest = 0;
+    }
+  }
+
+  // Wider screens get a wider canvas and pitch (360..520). Only call between matches.
+  function setWidth(w) {
+    w = clamp(Math.round(w), 360, 520);
+    LW = w; CX = w / 2;
+    F.L = 30; F.R = w - 30; F.W = F.R - F.L;
+    GX0 = CX - GW / 2; GX1 = CX + GW / 2;
+    api.LW = LW; api.CX = CX; api.GX0 = GX0; api.GX1 = GX1;
+  }
+
+  var api = {
+    LW: LW, LH: LH, F: F, CX: CX, CY: CY, GW: GW, GX0: GX0, GX1: GX1,
+    BR: BR, PR: PR, BARREL: BARREL, MAXOFF: MAXOFF, TOTAL: TOTAL, AMMO0: AMMO0, WTH: WTH, DIFF: DIFF,
+    HITS: HITS, RAPID_T: RAPID_T, HEAVY_N: HEAVY_N, SHIELD_T: SHIELD_T, JAM_T: JAM_T, RELOAD_T: RELOAD_T,
+    FEATURES: FEATURES, POWERS: POWERS, LEVELS: LEVELS, RECREATED: true,
+    newGame: newGame, update: update, fire: fire, resetPucks: resetPucks, usePower: usePower, setWidth: setWidth
+  };
+  return api;
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+</script>
+<script>(function () {
+  'use strict';
+  var C = Core, FEAT = C.FEATURES, LW = C.LW, LH = C.LH, F = C.F, CX = C.CX, CY = C.CY, GX0 = C.GX0, GX1 = C.GX1;
+  function $(id) { return document.getElementById(id); }
+  var canvas = $('c'), ctx = canvas.getContext('2d'), wrapEl = $('wrap'), stage = $('stage'), ov = $('ov');
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  var COL = {
+    bg: '#06120d', rail: '#e8e1cb', railDk: '#b9b196', felt: '#14573b', felt2: '#124e36', line: 'rgba(226,245,232,.6)',
+    tray: '#0a1b13', net: 'rgba(255,255,255,.075)', red: '#ff5a4d', blue: '#4da3ff', amber: '#f4b83a', ink: '#06120d', steel: '#c4ccd3'
+  };
+  // Looks (cosmetics): 4 table and 4 bearing finishes. Each unlocks at an XP level, or with one ad, or by purchase.
+  var LOOKS = {
+    board: [
+      { id: 'pitch', name: 'Pitch green', lvl: 1, felt: '#14573b', felt2: '#124e36', rail: '#e8e1cb', railDk: '#b9b196' },
+      { id: 'night', name: 'Night blue', lvl: 2, felt: '#1d3f5e', felt2: '#183650', rail: '#c9d6e6', railDk: '#9fb0c4' },
+      { id: 'clay', name: 'Clay red', lvl: 4, felt: '#6b3b2e', felt2: '#5c3226', rail: '#efd9c4', railDk: '#c4a88f' },
+      { id: 'slate', name: 'Slate grey', lvl: 6, felt: '#3a4650', felt2: '#323d46', rail: '#d7dde2', railDk: '#a7b0b8' },
+      { id: 'sand', name: 'Sand', lvl: 8, felt: '#8a7a4f', felt2: '#7d6f47', rail: '#f4ead2', railDk: '#c9b98f' }
+    ],
+    ball: [
+      { id: 'steel', name: 'Steel', lvl: 1, hi: '#ffffff', mid: '#c4ccd3', lo: '#4b565e' },
+      { id: 'brass', name: 'Brass', lvl: 3, hi: '#fff4cf', mid: '#d9a441', lo: '#6b4a12' },
+      { id: 'copper', name: 'Copper', lvl: 5, hi: '#ffe2cc', mid: '#c46a3a', lo: '#5a2a12' },
+      { id: 'ice', name: 'Ice', lvl: 7, hi: '#ffffff', mid: '#9fd8ef', lo: '#2c5f74' },
+      { id: 'jade', name: 'Jade', lvl: 9, hi: '#e6fff0', mid: '#4fbf7f', lo: '#1b5a36' }
+    ]
+  };
+  var BOARD_DEFAULT = LOOKS.board[0];
+  var BALL_DEFAULT = LOOKS.ball[0];
+  var ballTint = { hi: BALL_DEFAULT.hi, mid: BALL_DEFAULT.mid, lo: BALL_DEFAULT.lo };
+  var looksModal = null;
+
+  // Canvas fonts follow the kit's font tokens (read once from the page's CSS).
+  function kitVar(name, fallback) {
+    try { var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v || fallback; } catch (e) { return fallback; }
+  }
+  var FD = kitVar('--bp-font-display', 'Impact, sans-serif');
+  var FB = kitVar('--bp-font', 'system-ui, sans-serif');
+
+  // ---------- Blue Pickles kit ----------
+  // Kit v1.2.2: BP.copy defaults are studio-neutral, so no wording overrides are needed here.
+  // Only the game's own names are set. The workshop voice is Plank Pop's copy skin, not ours.
+  var BPK = window.BP;
+  // One-press guard for buttons this game builds itself (the kit's modal and reward buttons already have one).
+  function once(fn) {
+    var busy = false;
+    return function (e) {
+      if (busy) return;
+      busy = true; setTimeout(function () { busy = false; }, 600);
+      fn(e);
+    };
+  }
+  // Feature switches for the kit parts. Turn things on as they are ready; purchases stay off until release.
+  var FLAG_DEFAULTS = { menuFooter: true, freeLine: true, purchases: false, doubleXp: true, aimHint: true,
+    dailyChallenge: false, cosmetics: true, unlockAllVisible: false };
+  // Economy: XP per match is multiplied by this. Measured on CPU-vs-CPU games (avg 53 XP per match):
+  // level 9 takes about 42 matches at 1 and about 21 at 2. Human play will differ.
+  // Saved XP totals are untouched, so existing saves keep their XP (and reach levels sooner). Needs playtesting.
+  var XP_SCALE = 2;
+  var kitStore = null, flags = null, kitMenuEls = [], hintNext = false, aimHintMatch = false;
+  function flagOn(k) { return !!(flags && flags.on(k)); }
+  if (BPK) {
+    BPK.mascotName = 'Ratchet';                      // working name
+    BPK.currency = { name: 'Brass' };                // working name for the in-game currency
+    BPK.mascot = function () { return ''; };        // the kit's pickle character is Plank Pop's; no mascot here
+    BPK.onStorageFail = function () {                // kit calls this once when phone storage is full
+      BPK.ui.toast('Phone storage is full. Progress may not be saved after you close the game.');
+    };
+    kitStore = new BPK.Store('bearing-clash');
+    flags = new BPK.Flags(FLAG_DEFAULTS, kitStore);
+    BPK.init(kitStore, { id: 'bearing-clash', name: 'Bearing Clash', version: '2.0.6', pkg: '' });
+  }
+
+  // ---------- settings ----------
+  // diff 0 is Practice (2.0.5), so new players start there. cfgV marks saves that count rungs from Practice.
+  // mode: 1 vs CPU, 2 two players, 3 trick-shot puzzles, 4 party ("winner stays on", 2.0.6). party = people (3 or 4).
+  var cfg = { mode: 1, diff: 0, target: 3, guide: 1, sound: 1, level: 1, unlocked: 1, party: 3, cfgV: 2 };
+  var LEVEL_NS = C.LEVELS.length ? C.LEVELS.map(function (l, i) { return i + 1; }) : [1];
+  // Saved settings are untrusted: each field must be one of the values the menu offers,
+  // otherwise the default stays. Keeps old saves working and stops bad data from crashing play.
+  var CFG_OK = {
+    // diff follows the CPU rungs core.js actually has, so a saved rung the build lacks can't crash the HUD.
+    mode: [1, 2, 3, 4], diff: C.DIFF.map(function (d, i) { return i; }), target: [3, 5, 7], guide: [0, 1], sound: [0, 1],
+    level: LEVEL_NS, unlocked: LEVEL_NS, party: [3, 4]
+  };
+  function cfgClean(saved) {
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+    for (var key in CFG_OK) {
+      if (!Object.prototype.hasOwnProperty.call(saved, key)) continue;
+      var v = saved[key];
+      if (typeof v === 'number' && CFG_OK[key].indexOf(v) >= 0) cfg[key] = v;
+    }
+  }
+  // Saves from before 2.0.5 count CPU rungs from Easy (0..4). Practice is now rung 0, so those move up one,
+  // and the save is rewritten once so it isn't moved again. An Easy player stays on Easy.
+  function cfgMigrate(saved) {
+    var d = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved.diff : null;
+    if (saved && saved.cfgV !== 2 && typeof d === 'number' && d >= 0 && d <= 4 && d === Math.floor(d)) { saved.diff = d + 1; return true; }
+    return false;
+  }
+  try {
+    var savedCfg = JSON.parse(localStorage.getItem('bearing-clash-cfg') || 'null');
+    var moved = cfgMigrate(savedCfg);
+    cfgClean(savedCfg);
+    if (moved) saveCfg();
+  } catch (e) {}
+  function saveCfg() { try { localStorage.setItem('bearing-clash-cfg', JSON.stringify(cfg)); } catch (e) {} }
+
+  // ---------- state ----------
+  var G = null;                      // the real match
+  var D = C.newGame({ mode: 1, diff: 2, diffTop: 2, target: 999, demo: true }); // attract-mode demo behind the menu
+  D.players[0].human = false;
+  var view = 'menu';                 // menu | play | pause | over
+  var touchFire = [false, false], keyFire = [false, false], keys = {};
+  var ptrs = {};
+
+  // ---------- geometry of controls (bottom player's frame; the top player is this rotated 180 degrees) ----------
+  var PAD = { x: 12, y: 738, w: 206, h: 92 };      // aim bar on the left thumb
+  var POWER = { x: 228, y: 728, w: 120, h: 40 };
+  var FIRE = { x: 228, y: 774, w: 120, h: 56 };
+  var MENU = { x: 38, y: 420, r: 14 };
+  // The canvas is 840 tall and as wide as the screen allows (360..520), so wide screens are not left with empty bars.
+  function layout() {
+    LW = C.LW; CX = C.CX; GX0 = C.GX0; GX1 = C.GX1;
+    var fw = LW > 420 ? 150 : 120;
+    FIRE.w = fw; FIRE.x = LW - 12 - fw; POWER.w = fw; POWER.x = FIRE.x;
+    PAD.w = FIRE.x - 28 - PAD.x;
+    MENU.x = F.L + 18;
+  }
+  layout();
+  function fitWidth() {
+    var r = stage.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return false;
+    var w = Math.round(Math.max(360, Math.min(520, LH * r.width / r.height)));
+    if (w === C.LW) return false;
+    C.setWidth(w); layout(); return true;
+  }
+  function hitRect(r, x, y, pad) { return x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad; }
+  var PCOL = { rapid: '#ff9f43', heavy: '#c77dff', shield: '#4dd6c1', jam: '#ff4d6d' };
+  var PNAME = { rapid: 'RAPID', heavy: 'HEAVY', shield: 'SHIELD', jam: 'JAM' };
+  var PUSE = { rapid: 'RAPID FIRE', heavy: 'HEAVY SHOTS', shield: 'GOAL SHIELD', jam: 'GUN JAMMED' };
+  var toasts = [];
+  // First-match tips (2.0.5, Ryan: "Fix the beginner spikes"): three short tips for a new player in
+  // 1-player matches, each shown once ever, one at a time. Seen tips are saved in the kit store ('tips').
+  var TIP_T = 4.5;
+  var TIPS = {
+    aim: ['Slide on AIM', 'to point your gun at a puck.'],
+    ammo: ['Low on bearings!', 'Shots that miss roll to their side.', 'Fire in short bursts.'],
+    power: ['POWER is ready!', 'Tap the POWER button to use it.']
+  };
+  var tip = null, tipSeen = null;
+  function tipsSeen() {
+    if (!tipSeen) {
+      var s = null; try { s = kitStore ? kitStore.get('tips', null) : null; } catch (e) {}
+      tipSeen = s && typeof s === 'object' && !Array.isArray(s) ? s : {};
+    }
+    return tipSeen;
+  }
+  function showTip(id) {
+    var seen = tipsSeen();
+    if (tip || seen[id] === 1) return;   // one at a time; a waiting tip shows on its next trigger
+    seen[id] = 1;
+    try { if (kitStore) kitStore.set('tips', seen); } catch (e) {}
+    tip = { id: id, lines: TIPS[id], t: TIP_T };
+  }
+  // ---- Badges (2.0.6): one for each CPU level you beat in a 1-player match. Saved as { 'Easy': 1, ... }.
+  // Badges give no XP: XP per CPU level is still Ryan's open call.
+  function badges() {
+    var s = null; try { s = kitStore ? kitStore.get('badges', null) : null; } catch (e) {}
+    return s && typeof s === 'object' && !Array.isArray(s) ? s : {};
+  }
+  function badgeCount() { var b = badges(); return C.DIFF.filter(function (d) { return b[d.name] === 1; }).length; }
+  function awardBadge(name) {
+    var b = badges(); if (b[name] === 1) return false;
+    b[name] = 1; try { if (kitStore) kitStore.set('badges', b); } catch (e) {}
+    return true;
+  }
+  // ---- Puzzle stars (2.0.6): best stars per level, saved as { '1': 3, ... }. Studio rule: XP for the first
+  // clear and for each new star only; replaying a level pays nothing more.
+  var PUZZLE_XP = { clear: 50, star: 20 };
+  function puzzleStars() {
+    var s = null; try { s = kitStore ? kitStore.get('puzzle', null) : null; } catch (e) {}
+    var out = {};
+    if (s && typeof s === 'object' && !Array.isArray(s))
+      for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k) && LEVEL_NS.indexOf(+k) >= 0 && [1, 2, 3].indexOf(s[k]) >= 0) out[k] = s[k];
+    return out;
+  }
+  function starsFor(g) { var u = g.used, par = g.level.par; return u <= par ? 3 : u <= par + 2 ? 2 : 1; }
+  function puzzleUnlocked() {
+    var st = puzzleStars(), n = 1;
+    while (st[n] && n < C.LEVELS.length) n++;
+    return Math.max(n, cfg.unlocked);
+  }
+  function starText(n) { return '\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606'.slice(0, 3 - n); }
+
+  // ---- Party (2.0.6, "winner stays on"): 3 or 4 people take turns on one phone. The winner keeps their seat;
+  // the loser goes to the back of the line and the next person takes the empty seat. No XP (2-player rule).
+  var party = null;
+  function newParty(n) { var line = []; for (var i = 2; i < n; i++) line.push(i); return { n: n, seats: [0, 1], line: line, wins: [0, 0, 0, 0].slice(0, n), played: 0 }; }
+  function personName(i) { return 'Player ' + (i + 1); }
+  function partyAfter(g) {
+    if (!party || g.partyDone || g.winner < 0) return null;
+    g.partyDone = true;
+    var ws = g.winner, ls = 1 - ws, wp = party.seats[ws], lp = party.seats[ls];
+    party.wins[wp]++; party.played++;
+    party.line.push(lp); party.seats[ls] = party.line.shift();
+    return { winner: wp, loser: lp, next: party.seats[ls], seat: ls };
+  }
+
+  function checkTips(dt) {
+    if (tip) { tip.t -= dt; if (tip.t <= 0) tip = null; }
+    if (!G || G.mode !== 1 || G.demo || G.puzzle || G.state !== 'play') return;
+    var p = G.players[0];
+    if (G.t > 1) showTip('aim');
+    if (p.power) showTip('power');
+    if (G.t > 2 && p.ammo <= 3 && !(p.fx.rapid > 0)) showTip('ammo');
+  }
+  function toLocal(p, x, y) { return p.bottom ? [x, y] : [LW - x, LH - y]; }
+  function setOff(p, lx) { p.off = clamp((lx - (PAD.x + PAD.w / 2)) / (PAD.w / 2 - 20), -1, 1); }
+
+  // ---------- sizing ----------
+  var K = 1;
+  function resize() {
+    if (view !== 'play' && view !== 'pause' && fitWidth()) { D = C.newGame({ mode: 1, diff: 2, diffTop: 2, target: 999, demo: true }); D.players[0].human = false; }
+    var r = stage.getBoundingClientRect();
+    var s = Math.min(r.width / LW, r.height / LH);
+    if (!(s > 0)) return;
+    var cw = Math.floor(LW * s), ch = Math.floor(LH * s), dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(3.2e6 / (cw * ch)));
+    canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+    wrapEl.style.width = cw + 'px'; wrapEl.style.height = ch + 'px';
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+    K = canvas.width / LW;
+  }
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+
+  // ---------- sound ----------
+  var ac = null, lastSfx = {};
+  function unlockAudio() {
+    if (!cfg.sound) return;
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+    } catch (e) { ac = null; }
+  }
+  function blip(f0, f1, dur, type, vol, key, gap) {
+    if (!cfg.sound || !ac) return;
+    var now = ac.currentTime;
+    if (lastSfx[key] && now - lastSfx[key] < gap) return;
+    lastSfx[key] = now;
+    try {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, now);
+      o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(now); o.stop(now + dur + 0.03);
+    } catch (e) {}
+  }
+  function playEvents(list) {
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      if (e.t === 'fire') blip(280, 90, 0.09, 'square', 0.04, 'fire', 0.05);
+      else if (e.t === 'bp') blip(160, 70, 0.13, 'triangle', 0.18, 'bp', 0.04);
+      else if (e.t === 'pp') blip(220, 110, 0.1, 'triangle', 0.14, 'pp', 0.05);
+      else if (e.t === 'wall') blip(120, 80, 0.07, 'triangle', 0.08, 'wall', 0.06);
+      else if (e.t === 'bb') blip(1500, 1000, 0.035, 'sine', 0.025, 'bb', 0.06);
+      else if (e.t === 'collect') blip(700, 1100, 0.05, 'sine', 0.025, 'col', 0.09);
+      else if (e.t === 'earn') {
+        blip(520, 780, 0.12, 'sine', 0.07, 'earn1', 0);
+        setTimeout(function () { blip(780, 1040, 0.16, 'sine', 0.07, 'earn2', 0); }, 110);
+        if (G) toasts.push({ i: e.i, text: PNAME[e.type] + ' READY', col: PCOL[e.type], t: 1.6 });
+      } else if (e.t === 'power') {
+        blip(200, 520, 0.22, 'sawtooth', 0.05, 'pw', 0);
+        if (G) toasts.push({ i: e.type === 'jam' ? 1 - e.i : e.i, text: PUSE[e.type], col: PCOL[e.type], t: 1.6 });
+      } else if (e.t === 'goal') {
+        blip(330, 330, 0.45, 'sawtooth', 0.06, 'g1', 0);
+        setTimeout(function () { blip(440, 440, 0.55, 'sawtooth', 0.06, 'g2', 0); }, 230);
+      }
+    }
+    list.length = 0;
+  }
+
+  // ---------- overlay ----------
+  var el = {
+    kick: $('kick'), ttl: $('ttl'), lede: $('lede'), opts: $('opts'), how: $('guide'),
+    go: $('go'), resume: $('resume'), back: $('back'), rowDiff: $('rowDiff'), rowLevel: $('rowLevel'), rowTarget: $('rowTarget'), rowParty: $('rowParty'), tips: $('tipsToggle'), hide: $('hideGuide')
+  };
+  var hideGuide = false, guideForced = false;
+  try { hideGuide = localStorage.getItem('bearing-clash-hide-guide') === '1'; } catch (e) {}
+  el.hide.checked = hideGuide;
+  $('hitsN').textContent = C.HITS;
+  el.hide.addEventListener('change', function () {
+    hideGuide = el.hide.checked;
+    try { localStorage.setItem('bearing-clash-hide-guide', hideGuide ? '1' : '0'); } catch (e) {}
+  });
+  el.tips.addEventListener('click', function () { guideForced = true; showOverlay(view); });
+  // Names follow the match being shown, not the menu setting.
+  function gameMode() { return G ? G.mode : cfg.mode; }
+  function names() {
+    if (G && G.partyNames) return G.partyNames.slice();
+    return gameMode() === 1 ? ['You', 'CPU'] : ['Player 1', 'Player 2'];
+  }
+  function shortNames(g) {
+    if (g.partyNames) return g.partyNames.map(function (n) { return 'P' + n.slice(7); });
+    return g.mode === 1 ? ['You', 'CPU'] : ['P1', 'P2'];
+  }
+  // Hide what the feature switches turn off (power-up rows in the guide, and the guide's power-up text).
+  function applyFeatures() {
+    var lis = document.querySelectorAll('.pw li');
+    for (var i = 0; i < lis.length; i++) lis[i].hidden = !FEAT[lis[i].getAttribute('data-power')];
+    var on = !!FEAT.powerups && C.POWERS.length > 0;
+    $('powH').hidden = !on; $('powP').hidden = !on; document.querySelector('.pw').hidden = !on;
+  }
+  applyFeatures();
+  function syncSegs() {
+    var segs = document.querySelectorAll('.seg');
+    for (var i = 0; i < segs.length; i++) {
+      var key = segs[i].getAttribute('data-key'), bs = segs[i].querySelectorAll('button');
+      for (var j = 0; j < bs.length; j++) {
+        var on = String(cfg[key]) === bs[j].getAttribute('data-v');
+        bs[j].classList.toggle('on', on);
+        bs[j].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    el.rowDiff.hidden = cfg.mode !== 1;
+    el.rowLevel.hidden = cfg.mode !== 3;
+    if (el.rowParty) el.rowParty.hidden = cfg.mode !== 4;
+    var bp = $('btnPuzzle'); if (bp) bp.hidden = !(FEAT.puzzle && C.LEVELS.length);
+    if (cfg.mode === 3 && !(FEAT.puzzle && C.LEVELS.length)) { cfg.mode = 1; saveCfg(); }
+    el.rowTarget.hidden = cfg.mode === 3;
+    var unl = puzzleUnlocked(), st = puzzleStars();
+    var lv = document.querySelectorAll('.seg[data-key="level"] button');
+    for (var k = 0; k < lv.length; k++) {
+      var ln = Number(lv[k].getAttribute('data-v'));
+      lv[k].hidden = ln > C.LEVELS.length;
+      lv[k].disabled = ln > unl;
+      lv[k].textContent = ln + (st[ln] ? ' ' + '\u2605'.repeat(st[ln]) : '');
+    }
+    // A tick on each CPU level you've beaten (badges).
+    var bg = badges(), db = document.querySelectorAll('.seg[data-key="diff"] button');
+    for (var d = 0; d < db.length; d++) {
+      var di = Number(db[d].getAttribute('data-v'));
+      if (C.DIFF[di]) db[d].textContent = C.DIFF[di].name + (bg[C.DIFF[di].name] === 1 ? ' \u2713' : '');
+    }
+  }
+  function showOverlay(kind, o) {
+    if (kind === 'pause' && BPK && !(o && o.legacy)) { showPauseModal(); return; }
+    view = kind;
+    if (kind === 'over' && BPK) { ov.hidden = true; if (G.puzzle) showPuzzleResult(); else showResultModal(); return; }
+    ov.hidden = false;
+    kitMenuEls.forEach(function (x) { x.style.display = kind === 'menu' ? '' : 'none'; });
+    var n = names();
+    el.resume.hidden = kind !== 'pause';
+    el.back.hidden = kind !== 'over';
+    el.opts.hidden = kind === 'over';
+    var showGuide = (kind === 'menu' && !hideGuide) || (kind !== 'over' && guideForced);
+    el.how.hidden = !showGuide;
+    el.tips.hidden = kind === 'over' || showGuide;
+    el.lede.hidden = false;
+    if (kind === 'menu') menuText();
+    else if (kind === 'pause') {
+      el.kick.textContent = n[0] + ' ' + G.scores[0] + '  –  ' + G.scores[1] + ' ' + n[1];
+      el.ttl.textContent = 'Paused';
+      el.lede.hidden = true;
+      el.go.textContent = 'New game';
+    } else if (kind === 'over' && G.puzzle) {
+      var won = G.winner === 0, lvn = G.level.name;
+      el.kick.textContent = won ? 'Level ' + cfg.level + ' cleared' : 'Out of bearings';
+      el.ttl.textContent = won ? lvn : 'Try again';
+      el.lede.textContent = won ? 'Done with ' + G.players[0].ammo + ' bearings to spare.' : G.scores[0] + ' of ' + G.target + ' pucks in.';
+      if (won && cfg.level < C.LEVELS.length) {
+        cfg.level++; cfg.unlocked = Math.max(cfg.unlocked, cfg.level); saveCfg();
+        el.go.textContent = 'Next level';
+      } else el.go.textContent = won ? 'Play again' : 'Retry';
+    } else if (kind === 'over') {
+      var w = G.winner;
+      el.kick.textContent = 'Full time';
+      el.ttl.textContent = cfg.mode === 1 ? (w === 0 ? 'You win' : 'CPU wins') : n[w] + ' wins';
+      el.lede.textContent = n[0] + ' ' + G.scores[0] + '  –  ' + G.scores[1] + ' ' + n[1];
+      el.go.textContent = 'Rematch';
+    }
+    syncSegs();
+    setTimeout(function () { (kind === 'pause' ? el.resume : el.go).focus({ preventScroll: true }); }, 0);
+  }
+  // Menu heading and lede follow the chosen mode, and refresh when a menu button is pressed.
+  function menuText() {
+    var lvl = C.LEVELS[cfg.level - 1];
+    el.kick.textContent = cfg.mode === 3 ? 'Puzzle · level ' + cfg.level : 'Table soccer with steel balls';
+    el.ttl.textContent = cfg.mode === 3 && lvl ? lvl.name : 'Bearing Clash';
+    el.lede.textContent = cfg.mode === 3 && lvl ? 'Push every puck into the top goal with ' + lvl.shots + ' bearings. ' + lvl.par + (lvl.par === 1 ? ' shot' : ' shots') + ' for 3 stars.'
+      : cfg.mode === 4 ? cfg.party + ' people take turns. The winner stays on, the next person plays them.'
+      : cfg.mode === 1 ? 'Knock either puck through the other goal. Badges: ' + badgeCount() + ' of ' + C.DIFF.length + '.'
+      : 'Knock either puck through the other goal.';
+    el.go.textContent = cfg.mode === 3 ? 'Start level' : cfg.mode === 4 ? 'Start party' : 'Kick off';
+  }
+  // ---- Looks: saved as {owned:[ids], board, ball}. Bad saved data falls back to the defaults. ----
+  function allLooks() { return LOOKS.board.concat(LOOKS.ball); }
+  function findLook(id) { return allLooks().filter(function (x) { return x.id === id; })[0] || null; }
+  function looksState() {
+    var s = kitStore ? kitStore.get('looks', null) : null;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) s = {};
+    var owned = Array.isArray(s.owned) ? s.owned.filter(function (id) { return typeof id === 'string' && findLook(id); }) : [];
+    var board = findLook(s.board) && LOOKS.board.indexOf(findLook(s.board)) >= 0 ? s.board : BOARD_DEFAULT.id;
+    var ball = findLook(s.ball) && LOOKS.ball.indexOf(findLook(s.ball)) >= 0 ? s.ball : BALL_DEFAULT.id;
+    return { owned: owned, board: board, ball: ball };
+  }
+  function saveLooks(st) { if (kitStore) kitStore.set('looks', st); }
+  function lookOwned(id, st) { var it = findLook(id); return !!it && (it.lvl <= 1 || st.owned.indexOf(id) >= 0); }
+  // Level-based unlocks: any look whose XP level has been reached becomes owned. Returns the new names.
+  function syncLooks() {
+    if (!BPK || !kitStore) return [];
+    var lvl = BPK.XP(kitStore).get().level, st = looksState(), fresh = [];
+    allLooks().forEach(function (it) {
+      if (it.lvl > 1 && lvl >= it.lvl && st.owned.indexOf(it.id) < 0) { st.owned.push(it.id); fresh.push(it.name); }
+    });
+    if (fresh.length) saveLooks(st);
+    return fresh;
+  }
+  function applyLooks() {
+    var st = looksState(), b = findLook(st.board) || BOARD_DEFAULT, k = findLook(st.ball) || BALL_DEFAULT;
+    COL.felt = b.felt; COL.felt2 = b.felt2; COL.rail = b.rail; COL.railDk = b.railDk;
+    ballTint.hi = k.hi; ballTint.mid = k.mid; ballTint.lo = k.lo;
+  }
+  function grantLook(id) {
+    var st = looksState();
+    if (st.owned.indexOf(id) < 0) { st.owned.push(id); saveLooks(st); }
+    var it = findLook(id);
+    if (it) BPK.ui.toast('Unlocked: ' + it.name + '.');
+  }
+  function equipLook(kind, id) {
+    var st = looksState();
+    if (!lookOwned(id, st)) return;
+    st[kind] = id; saveLooks(st); applyLooks(); openLooks();
+  }
+  function lookRow(it, kind, st) {
+    var owned = lookOwned(it.id, st), equipped = st[kind] === it.id;
+    var top = BPK.h('div', { class: 'bp-row', style: 'justify-content:space-between;align-items:center;gap:8px' }, [
+      BPK.h('div', { class: 'bp-sub' }, [it.name + (owned ? '' : ' · reach level ' + it.lvl)]),
+      equipped ? BPK.h('span', { class: 'bp-chip' }, ['Equipped'])
+        : owned ? BPK.ui.button('Equip', { kind: 'teal', size: 'sm', onClick: once(function () { equipLook(kind, it.id); }) }) : null
+    ]);
+    if (owned) return top;
+    var unlock;
+    if (flagOn('purchases')) {
+      unlock = BPK.ui.button('Unlock', { size: 'sm', block: true, onClick: once(function () {
+        BPK.ui.unlockChoice({ sku: 'look:' + it.id, item: it.name, placement: 'unlock:' + it.id,
+          onUnlock: function () { grantLook(it.id); openLooks(); } });
+      }) });
+    } else {
+      unlock = BPK.ui.rewardedButton({ label: 'Watch an ad', placement: 'unlock:' + it.id,
+        onReward: function () { grantLook(it.id); openLooks(); } });
+    }
+    return BPK.h('div', { class: 'bp-col' }, [top, unlock]);
+  }
+  function openLooks() {
+    if (looksModal) looksModal.close();
+    var st = looksState();
+    var kids = [BPK.h('div', { class: 'bp-h3' }, ['Tables'])];
+    LOOKS.board.forEach(function (it) { kids.push(lookRow(it, 'board', st)); });
+    kids.push(BPK.h('div', { class: 'bp-h3' }, ['Bearings']));
+    LOOKS.ball.forEach(function (it) { kids.push(lookRow(it, 'ball', st)); });
+    kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, ['Looks unlock as you level up. One ad unlocks one look.']));
+    if (flagOn('unlockAllVisible')) kids.push(BPK.ui.button('Unlock everything', { kind: 'ghost', block: true, onClick: once(function () {
+      BPK.iap.purchase('unlock_all', function (ok) { if (ok) { var s = looksState(); allLooks().forEach(function (it) { if (s.owned.indexOf(it.id) < 0) s.owned.push(it.id); }); saveLooks(s); openLooks(); } });
+    }) }));
+    looksModal = BPK.ui.modal({ title: 'Looks', body: BPK.h('div', { class: 'bp-col' }, kids), dismissable: true, buttons: [{ label: 'Done', kind: 'ghost' }] });
+  }
+
+  // Menu extras from the kit: free-ads line, optional purchases, aim-hint ad, and the shared footer.
+  function setupKitMenu() {
+    var card = document.querySelector('#ov .card');
+    if (!BPK) return;
+    syncLooks(); applyLooks();
+    if (!card) return;
+    if (flagOn('freeLine')) {
+      var fl = BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, [BPK.say('freeWithAds') + ' ' + BPK.say('adsExplain')]);
+      card.appendChild(fl); kitMenuEls.push(fl);
+    }
+    if (flagOn('purchases')) {
+      kitMenuEls.push(BPK.ui.storeRows(card, { onChange: function () { showOverlay('menu'); } }));
+    }
+    if (flagOn('aimHint')) {
+      var hint = BPK.ui.rewardedButton({ label: 'Watch a short ad: aim line on for your next match', placement: 'aim-hint',
+        onReward: function () { hintNext = true; BPK.ui.toast('Aim line is on for your next match.'); } });
+      card.appendChild(hint); kitMenuEls.push(hint);
+    }
+    if (flagOn('cosmetics')) {
+      var looksBtn = BPK.ui.button('Looks', { kind: 'ghost', size: 'sm', block: true, onClick: openLooks });
+      card.appendChild(looksBtn); kitMenuEls.push(looksBtn);
+    }
+    if (flagOn('menuFooter')) kitMenuEls.push(BPK.ui.menuFooter(card, {}));
+  }
+
+  var pauseModal = null, settingsModal = null, resultModal = null;
+  function closePauseModal() { if (pauseModal) { pauseModal.close(); pauseModal = null; } }
+  function resumeGame() { closePauseModal(); clearInput(); unlockAudio(); guideForced = false; ov.hidden = true; view = 'play'; }
+
+  // Settings through the kit modal: pill rows, saved at once. Aim line and sound apply now;
+  // CPU and first-to apply from the next match, so the match in play is never changed.
+  function settingsRow(label, key, opts) {
+    var pills = opts.map(function (o) {
+      var p = BPK.h('button', { class: 'bp-pill' + (String(cfg[key]) === String(o[0]) ? ' on' : ''), type: 'button' }, [o[1]]);
+      p.addEventListener('click', function () {
+        cfg[key] = Number(o[0]); saveCfg();
+        if (key === 'sound') unlockAudio();
+        BPK.sfx.play('tap');
+        pills.forEach(function (x, i) { x.classList.toggle('on', String(cfg[key]) === String(opts[i][0])); });
+      });
+      return p;
+    });
+    return BPK.h('div', { class: 'bp-row bp-wrap', style: 'justify-content:space-between;gap:8px' }, [BPK.h('span', { class: 'bp-h3' }, [label])].concat(pills));
+  }
+  function showSettingsModal() {
+    closePauseModal();
+    var kids = [settingsRow('Aim line', 'guide', [[1, 'On'], [0, 'Off']]), settingsRow('Sound', 'sound', [[1, 'On'], [0, 'Off']])];
+    // Every CPU rung core.js has (Expert and Master included), not just the first three.
+    if (cfg.mode === 1) kids.push(settingsRow('CPU', 'diff', C.DIFF.map(function (d, i) { return [i, d.name]; })));
+    if (cfg.mode !== 3) kids.push(settingsRow('First to', 'target', [[3, '3'], [5, '5'], [7, '7']]));
+    kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, ['Aim line and sound change now. CPU and first-to apply from the next match.']));
+    settingsModal = BPK.ui.modal({ title: 'Settings', body: BPK.h('div', { class: 'bp-col' }, kids), dismissable: false,
+      buttons: [{ label: 'Back', kind: 'primary', onClick: showPauseModal }] });
+  }
+
+  // Pause through the kit modal.
+  function showPauseModal() {
+    closePauseModal(); view = 'pause'; ov.hidden = true;
+    var n = names();
+    var body = BPK.h('div', { class: 'bp-col' }, [
+      BPK.h('div', { class: 'bp-num', style: 'font-size:20px' }, [n[0] + ' ' + G.scores[0] + '  –  ' + G.scores[1] + ' ' + n[1]])
+    ]);
+    pauseModal = BPK.ui.modal({ title: 'Paused', body: body, dismissable: false, buttons: [
+      { label: 'Resume', kind: 'primary', size: 'lg', onClick: resumeGame },
+      { label: 'New game', kind: 'ghost', onClick: startGame },
+      { label: 'Settings', kind: 'ghost', onClick: showSettingsModal }
+    ] });
+  }
+
+  // End-of-match card through the kit modal, with our own wording and an optional rewarded Double XP.
+  function showResultModal() {
+    var won = G.winner === 0, n = names(), mode = G.mode;
+    // XP doesn't depend on the CPU rung, so a Practice win pays the same as an Easy win (Nov 28: XP per rung
+    // is still Ryan's open call). Only matches against the CPU earn XP (Ryan, Nov 27): the phone has one profile, and a 2-player match
+    // has no "you" to credit. 2-player gets no XP, no level chip and no Double XP ad.
+    var earns = mode === 1;
+    var kids = [BPK.h('div', { class: 'bp-num', style: 'font-size:20px' }, [n[0] + ' ' + G.scores[0] + '  –  ' + G.scores[1] + ' ' + n[1]])];
+    var rung = C.DIFF[G.diffTop] ? C.DIFF[G.diffTop].name : '';
+    if (earns && won && rung && awardBadge(rung)) {
+      kids.push(BPK.h('div', { class: 'bp-row bp-center', style: 'margin-top:8px' }, [BPK.ui.chip('New badge: beat ' + rung)]));
+      if (badgeCount() === C.DIFF.length) kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, ['Every CPU level beaten!']));
+    }
+    var pr = G.partyNames ? partyAfter(G) : null;
+    if (earns) {
+      var base = Math.round(((won ? 30 : 10) + G.scores[0] * 5) * XP_SCALE);
+      var xp = BPK.XP(kitStore), after = xp.add(base);
+      var fresh = syncLooks();
+      if (fresh.length) setTimeout(function () { BPK.ui.toast('New look unlocked: ' + fresh.join(', ') + '.'); }, 700);
+      kids.push(BPK.h('div', { class: 'bp-row bp-center', style: 'margin-top:8px' }, [BPK.ui.chip('+' + base + ' XP'), BPK.ui.chip('Level ' + after.level)]));
+    } else {
+      kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center;margin-top:8px' }, [(pr ? 'Party' : '2-player') + ' matches don\u2019t earn XP.']));
+    }
+    if (pr) {
+      var tally = party.wins.map(function (w, i) { return 'P' + (i + 1) + ' ' + w; }).join('  ·  ');
+      kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center;margin-top:6px' }, ['Wins: ' + tally]));
+      kids.push(BPK.h('div', { class: 'bp-sub', style: 'text-align:center;margin-top:6px' },
+        [personName(pr.winner) + ' stays on. ' + personName(pr.next) + ', take the ' + (pr.seat === 0 ? 'bottom' : 'top') + ' seat.']));
+    }
+    // Double XP pays once per match: the button goes away after the first reward.
+    if (earns && flagOn('doubleXp')) {
+      var dblUsed = false, dbl = BPK.ui.rewardedButton({ label: 'Watch an ad for double XP', placement: 'double-xp',
+        onReward: function () {
+          if (dblUsed) return; dblUsed = true;
+          dbl.disabled = true; dbl.hidden = true;
+          var a = xp.add(base); syncLooks(); BPK.ui.toast('Double XP! Now level ' + a.level + '.');
+        } });
+      kids.push(dbl);
+    }
+    var title = mode === 1 ? (won ? 'You win' : 'CPU wins') : n[G.winner] + ' wins';
+    var btns = pr
+      ? [{ label: 'Next match', kind: 'primary', size: 'lg', onClick: startGame }, { label: 'End party', kind: 'ghost', onClick: function () { party = null; showOverlay('menu'); } }]
+      : [{ label: 'Rematch', kind: 'primary', size: 'lg', onClick: startGame }, { label: 'Menu', kind: 'ghost', onClick: function () { showOverlay('menu'); } }];
+    resultModal = BPK.ui.modal({ title: title, mascot: won || !earns ? 'cheer' : 'sad', body: BPK.h('div', { class: 'bp-col' }, kids), dismissable: false,
+      buttons: btns });
+    BPK.sfx.play(won ? 'win' : 'lose');
+  }
+
+  // Puzzle result: stars, and XP only for a first clear and for new stars (studio rule).
+  function showPuzzleResult() {
+    var won = G.winner === 0, L = G.level, n = L.n, kids = [];
+    if (won) {
+      var stars = starsFor(G), st = puzzleStars(), old = st[n] || 0, gain = 0;
+      if (!old) gain += PUZZLE_XP.clear;
+      if (stars > old) { gain += (stars - old) * PUZZLE_XP.star; st[n] = stars; try { kitStore.set('puzzle', st); } catch (e) {} }
+      if (n >= cfg.unlocked && n < C.LEVELS.length) { cfg.unlocked = n + 1; saveCfg(); }
+      kids.push(BPK.h('div', { class: 'bp-num', style: 'font-size:28px;letter-spacing:4px;text-align:center' }, [starText(stars)]));
+      kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, [G.used + (G.used === 1 ? ' shot' : ' shots') + ', par ' + L.par + '.' +
+        (stars < 3 ? ' Clear it in ' + (stars === 1 ? L.par + 2 : L.par) + ' for ' + (stars + 1) + ' stars.' : '')]));
+      if (gain) {
+        var after = BPK.XP(kitStore).add(gain); syncLooks();
+        kids.push(BPK.h('div', { class: 'bp-row bp-center', style: 'margin-top:8px' }, [BPK.ui.chip('+' + gain + ' XP'), BPK.ui.chip('Level ' + after.level)]));
+      } else kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, ['Replays only earn XP for new stars.']));
+    } else {
+      kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, [G.ownGoal ? 'A puck went into your own goal.' : G.scores[0] + ' of ' + G.target + ' pucks in.']));
+    }
+    var next = won && n < C.LEVELS.length;
+    var btns = [];
+    if (next) btns.push({ label: 'Next level', kind: 'primary', size: 'lg', onClick: function () { cfg.level = n + 1; saveCfg(); startGame(); } });
+    btns.push({ label: won ? 'Play again' : 'Retry', kind: next ? 'ghost' : 'primary', size: next ? undefined : 'lg', onClick: startGame });
+    btns.push({ label: 'Menu', kind: 'ghost', onClick: function () { showOverlay('menu'); } });
+    resultModal = BPK.ui.modal({ title: won ? 'Level ' + n + ' cleared' : (G.ownGoal ? 'Own goal' : 'Out of bearings'), mascot: won ? 'cheer' : 'sad',
+      body: BPK.h('div', { class: 'bp-col' }, kids), dismissable: false, buttons: btns });
+    BPK.sfx.play(won ? 'win' : 'lose');
+  }
+
+  function startGame() {
+    unlockAudio();
+    // Puzzle needs the feature flag on AND at least one verified level; otherwise play a normal match.
+    var puzzleOk = !!FEAT.puzzle && C.LEVELS.length > 0;
+    if (cfg.mode === 3 && !puzzleOk) { cfg.mode = 1; saveCfg(); }
+    if (cfg.mode === 3) cfg.level = clamp(cfg.level | 0, 1, C.LEVELS.length);
+    if (cfg.mode === 3) cfg.level = Math.min(cfg.level, puzzleUnlocked());
+    if (cfg.mode === 4 && (!party || party.n !== cfg.party)) party = newParty(cfg.party);
+    if (cfg.mode !== 4) party = null;
+    G = C.newGame({ mode: cfg.mode === 4 ? 2 : cfg.mode, diff: cfg.diff, diffTop: cfg.diff, target: cfg.target, puzzle: cfg.mode === 3, level: cfg.level });
+    if (party) { G.partyNames = [personName(party.seats[0]), personName(party.seats[1])]; G.partyMatch = party.played + 1; }
+    touchFire = [false, false]; ptrs = {}; toasts = []; tip = null; guideForced = false;
+    if (G.puzzle && G.level.tip) tip = { id: 'level', lines: [G.level.name, G.level.tip], t: TIP_T };
+    aimHintMatch = hintNext; hintNext = false;
+    ov.hidden = true; view = 'play';
+  }
+  document.querySelectorAll('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var key = b.parentNode.getAttribute('data-key');
+      cfg[key] = Number(b.getAttribute('data-v'));
+      saveCfg(); syncSegs();
+      if (view === 'menu') menuText();
+      if (key === 'sound') unlockAudio();
+    });
+  });
+  // Kick off / Start party from the menu always starts a fresh party; Next match keeps the line going.
+  el.go.addEventListener('click', function () { if (view === 'menu') party = null; startGame(); });
+  el.resume.addEventListener('click', resumeGame);
+  el.back.addEventListener('click', function () { showOverlay('menu'); });
+
+  // ---------- input ----------
+  function loc(e) {
+    var r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width * LW, (e.clientY - r.top) / r.height * LH];
+  }
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    unlockAudio();
+    if (view !== 'play') return;
+    var pt = loc(e), x = pt[0], y = pt[1];
+    if (Math.hypot(x - MENU.x, y - MENU.y) < 22) { showOverlay('pause'); return; }
+    for (var i = 0; i < G.players.length; i++) {
+      var p = G.players[i];
+      if (!p.human) continue;
+      var l = toLocal(p, x, y), lx = l[0], ly = l[1];
+      var inF = hitRect(FIRE, lx, ly, 3), inP = hitRect(POWER, lx, ly, 3);
+      if (inF || inP) {
+        if (inP) { C.usePower(G, p); ptrs[e.pointerId] = { p: p, k: 'power' }; }
+        else { ptrs[e.pointerId] = { p: p, k: 'fire' }; touchFire[p.i] = true; }
+        try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+        return;
+      }
+      if (lx >= PAD.x - 10 && lx <= PAD.x + PAD.w + 10 && ly >= PAD.y - 14 && ly <= PAD.y + PAD.h + 6) {
+        ptrs[e.pointerId] = { p: p, k: 'aim' }; setOff(p, lx);
+        try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+        return;
+      }
+    }
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    var h = ptrs[e.pointerId];
+    if (!h || h.k !== 'aim') return;
+    var pt = loc(e), l = toLocal(h.p, pt[0], pt[1]);
+    setOff(h.p, l[0]);
+  });
+  function release(e) {
+    var h = ptrs[e.pointerId];
+    if (!h) return;
+    delete ptrs[e.pointerId];
+    // Two fingers on one FIRE button: lifting one keeps firing while the other is still down.
+    if (h.k === 'fire') {
+      var still = false;
+      for (var id in ptrs) if (ptrs[id].p === h.p && ptrs[id].k === 'fire') still = true;
+      touchFire[h.p.i] = still;
+    }
+  }
+  // Drop every held finger and key, so a FIRE held when the game pauses or goes to the background
+  // doesn't keep shooting after Resume.
+  function clearInput() { touchFire = [false, false]; keyFire = [false, false]; keys = {}; ptrs = {}; }
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('lostpointercapture', release);
+  canvas.addEventListener('pointercancel', release);
+  // Losing focus (Android notification shade, a call screen, another window) pauses a match in play, like going
+  // to the background does. Before, the match kept running unseen and the CPU could score.
+  window.addEventListener('blur', function () {
+    if (view === 'play') showOverlay('pause');
+    clearInput();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) return;
+    if (view === 'play') showOverlay('pause');
+    clearInput();
+    try { if (ac && ac.state === 'running') ac.suspend(); } catch (e) {}   // resumed by unlockAudio on the next tap
+  });
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    keys[k] = true;
+    if (k === ' ' || k === 'ArrowUp' || k === 'ArrowLeft' || k === 'ArrowRight') { if (view === 'play') e.preventDefault(); }
+    if (k === 'Escape' && view === 'play') showOverlay('pause');
+    else if (k === 'Escape' && view === 'pause' && BPK && ov.hidden) {
+      // Kit settings card: Escape goes Back to the pause card. Kit pause card: Escape resumes.
+      var btns = Array.prototype.slice.call(document.querySelectorAll('.bp-modal button'));
+      var r = btns.filter(function (x) { return x.textContent.trim() === 'Back'; })[0] || btns.filter(function (x) { return /^Resume/.test(x.textContent.trim()); })[0];
+      if (r) r.click();
+    }
+    if (view === 'play' && G && !e.repeat) {
+      if ((k === 'e' || k === 'E') && G.players[0].human) C.usePower(G, G.players[0]);
+      if ((k === 'q' || k === 'Q') && G.players[1].human) C.usePower(G, G.players[1]);
+    }
+  });
+  window.addEventListener('keyup', function (e) { keys[e.key] = false; });
+  function applyKeys(dt) {
+    if (!G) return;
+    var p0 = G.players[0], p1 = G.players[1];
+    if (p0.human) {
+      if (keys.ArrowLeft) p0.off = clamp(p0.off - dt * 1.8, -1, 1);
+      if (keys.ArrowRight) p0.off = clamp(p0.off + dt * 1.8, -1, 1);
+      keyFire[0] = !!(keys[' '] || keys.ArrowUp);
+    }
+    if (p1.human) {
+      // The top gun's aim is in its player's own frame (their right is the screen's left), so A and D are swapped
+      // here to keep A = screen left for someone at a keyboard.
+      if (keys.a || keys.A) p1.off = clamp(p1.off + dt * 1.8, -1, 1);
+      if (keys.d || keys.D) p1.off = clamp(p1.off - dt * 1.8, -1, 1);
+      keyFire[1] = !!(keys.w || keys.W);
+    }
+    for (var i = 0; i < 2; i++) if (G.players[i].human) G.players[i].fire = touchFire[i] || keyFire[i];
+  }
+
+  // ---------- drawing helpers ----------
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function text(str, x, y, font, color, align, spacing) {
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic';
+    try { ctx.letterSpacing = spacing || '0px'; } catch (e) {}
+    ctx.fillText(str, x, y);
+  }
+  function rotated(fn) {
+    ctx.save(); ctx.translate(CX, CY); ctx.rotate(Math.PI); ctx.translate(-CX, -CY); fn(); ctx.restore();
+  }
+  function rotatedUI(fn) {
+    ctx.save(); ctx.translate(LW / 2, LH / 2); ctx.rotate(Math.PI); ctx.translate(-LW / 2, -LH / 2); fn(); ctx.restore();
+  }
+
+  function drawTray(topEnd) {
+    // Goal mouth housing: a dark tray with a net, open toward the pitch.
+    var x = GX0 - 16, w = C.GW + 32, y = F.B - 4, h = 48;
+    ctx.save();
+    ctx.fillStyle = COL.tray; rr(x, y, w, h, 10); ctx.fill();
+    ctx.save(); rr(x, y, w, h, 10); ctx.clip();
+    ctx.strokeStyle = COL.net; ctx.lineWidth = 1;
+    for (var i = -h; i < w + h; i += 9) {
+      ctx.beginPath(); ctx.moveTo(x + i, y); ctx.lineTo(x + i + h, y + h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + i + h, y); ctx.lineTo(x + i, y + h); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = COL.rail; ctx.lineWidth = 3; rr(x, y, w, h, 10); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBoard() {
+    // rail
+    ctx.fillStyle = COL.rail; rr(F.L - 13, F.T - 13, F.W + 26, F.H + 26, 24); ctx.fill();
+    ctx.strokeStyle = COL.railDk; ctx.lineWidth = 2; rr(F.L - 13, F.T - 13, F.W + 26, F.H + 26, 24); ctx.stroke();
+    // pitch
+    ctx.save();
+    rr(F.L, F.T, F.W, F.H, 8); ctx.clip();
+    var bands = 10, bh = F.H / bands;
+    for (var i = 0; i < bands; i++) { ctx.fillStyle = i % 2 ? COL.felt : COL.felt2; ctx.fillRect(F.L, F.T + i * bh, F.W, bh + 0.5); }
+    ctx.strokeStyle = COL.line; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(F.L, CY); ctx.lineTo(F.R, CY); ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX, CY, 46, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = COL.line; ctx.beginPath(); ctx.arc(CX, CY, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeRect(CX - 90, F.T, 180, 72);
+    ctx.strokeRect(CX - 90, F.B - 72, 180, 72);
+    ctx.strokeRect(GX0 - 12, F.T, C.GW + 24, 30);
+    ctx.strokeRect(GX0 - 12, F.B - 30, C.GW + 24, 30);
+    // dome shading
+    var g = ctx.createRadialGradient(CX, CY, 20, CX, CY, 340);
+    g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(0,0,0,.36)');
+    ctx.fillStyle = g; ctx.fillRect(F.L, F.T, F.W, F.H);
+    ctx.restore();
+  }
+
+  function drawEndWalls() {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = COL.rail; ctx.lineWidth = 2 * C.WTH;
+    [F.T, F.B].forEach(function (y) {
+      ctx.beginPath(); ctx.moveTo(F.L, y); ctx.lineTo(GX0, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(GX1, y); ctx.lineTo(F.R, y); ctx.stroke();
+      [GX0, GX1].forEach(function (x) {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = COL.railDk; ctx.lineWidth = 1.5; ctx.stroke(); ctx.strokeStyle = COL.rail; ctx.lineWidth = 2 * C.WTH;
+      });
+    });
+    ctx.lineCap = 'butt';
+  }
+
+  function drawBall(b) {
+    ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(b.x + 1.5, b.y + 2.5, b.r, b.r * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+    var g = ctx.createRadialGradient(b.x - 1.8, b.y - 2, 0.5, b.x, b.y, b.r + 0.5);
+    if (b.heavy) { g.addColorStop(0, '#f3e8ff'); g.addColorStop(0.45, '#b36bff'); g.addColorStop(1, '#3b1670'); }
+    else { g.addColorStop(0, ballTint.hi); g.addColorStop(0.45, ballTint.mid); g.addColorStop(1, ballTint.lo); }
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawPuck(pk) {
+    ctx.fillStyle = 'rgba(0,0,0,.34)'; ctx.beginPath(); ctx.ellipse(pk.x + 2.5, pk.y + 4, pk.r, pk.r * 0.88, 0, 0, Math.PI * 2); ctx.fill();
+    var g = ctx.createRadialGradient(pk.x - 6, pk.y - 8, 3, pk.x, pk.y, pk.r);
+    g.addColorStop(0, '#ffd877'); g.addColorStop(1, '#cf8410');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(pk.x, pk.y, pk.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#6e4204'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pk.x, pk.y, pk.r - 1, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(80,45,0,.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pk.x, pk.y, pk.r * 0.62, 0, Math.PI * 2); ctx.stroke();
+    ctx.save(); ctx.translate(pk.x, pk.y); ctx.rotate(pk.rot);
+    ctx.strokeStyle = 'rgba(80,45,0,.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pk.r * 0.62, 0); ctx.lineTo(pk.r * 0.92, 0); ctx.stroke();
+    ctx.restore();
+    drawBall({ x: pk.x, y: pk.y, r: 4.5 });
+  }
+
+  function drawGun(p) {
+    var col = p.bottom ? COL.red : COL.blue;
+    ctx.save();
+    ctx.translate(p.px, p.py);
+    ctx.fillStyle = '#17261f'; ctx.beginPath(); ctx.arc(0, 0, 21, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke();
+    ctx.rotate(p.ang);
+    var back = -p.kick * 5;
+    var g = ctx.createLinearGradient(0, -7, 0, 7);
+    g.addColorStop(0, '#f3f5f6'); g.addColorStop(0.5, col); g.addColorStop(1, '#1c2a24');
+    ctx.fillStyle = g; rr(2 + back, -6.5, C.BARREL - 2, 13, 4); ctx.fill();
+    ctx.fillStyle = '#10201a'; rr(C.BARREL - 7 + back, -4, 8, 8, 2); ctx.fill();
+    ctx.fillStyle = col; ctx.fillRect(-12, -5, 14, 10);
+    ctx.restore();
+    ctx.fillStyle = '#cfd6db'; ctx.beginPath(); ctx.arc(p.px, p.py, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4b565e'; ctx.beginPath(); ctx.arc(p.px, p.py, 3, 0, Math.PI * 2); ctx.fill();
+    var now = Date.now() / 1000;
+    if (p.fx.rapid > 0) {
+      ctx.strokeStyle = PCOL.rapid; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(p.px, p.py, 27, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (p.fx.rapid / C.RAPID_T)); ctx.stroke(); ctx.lineCap = 'butt';
+    }
+    if (p.fx.heavy > 0) {
+      ctx.strokeStyle = PCOL.heavy; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.arc(p.px, p.py, 31, now * 2, now * 2 + Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      text('\u00d7' + p.fx.heavy, p.px + 36, p.py + 5, '700 16px ' + FB, PCOL.heavy, 'left');
+    }
+    if (p.fx.jam > 0) {
+      ctx.strokeStyle = PCOL.jam; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+      for (var k = 0; k < 3; k++) {
+        var ja = now * 9 + k * 2.1, jx = p.px + Math.cos(ja) * 24, jy = p.py + Math.sin(ja) * 24;
+        ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(jx + Math.cos(ja + 1) * 6, jy + Math.sin(ja + 1) * 6); ctx.lineTo(jx + Math.cos(ja - 1) * 5, jy + Math.sin(ja - 1) * 5); ctx.stroke();
+      }
+    }
+  }
+
+  function drawPegs(g) {
+    for (var i = 0; i < g.pegs.length; i++) {
+      var k = g.pegs[i];
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(k.x + 2.5, k.y + 4, k.r, 0, Math.PI * 2); ctx.fill();
+      var gr = ctx.createRadialGradient(k.x - k.r * 0.35, k.y - k.r * 0.35, 2, k.x, k.y, k.r);
+      gr.addColorStop(0, '#f4f0e2'); gr.addColorStop(1, '#8c8f86');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(k.x, k.y, k.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawGuide(p, g) {
+    if (!(cfg.guide || aimHintMatch) || !p.human || g.state !== 'play') return;
+    var tx = p.px + Math.cos(p.ang) * (C.BARREL + 4), ty = p.py + Math.sin(p.ang) * (C.BARREL + 4);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2; ctx.setLineDash([2, 8]); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + Math.cos(p.ang) * 170, ty + Math.sin(p.ang) * 170); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Score, round pips and bearing count, drawn in the bottom player's frame.
+  // Score and bearing count sit on the pitch's side rails, in each player's own half.
+  function hudSide(p, g, label, yc) {
+    var col = p.bottom ? COL.red : COL.blue, w = 52, h = 74;
+    var lx = F.L + 6, rx = F.R - 6 - w;
+    ctx.save();
+    [lx, rx].forEach(function (x) {
+      ctx.fillStyle = '#071510'; rr(x, yc - h / 2, w, h, 10); ctx.fill();   // opaque: bearings slide under the card, not through it
+      ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1; rr(x, yc - h / 2, w, h, 10); ctx.stroke();
+    });
+    var cx1 = lx + w / 2, cx2 = rx + w / 2;
+    text(label.toUpperCase(), cx1, yc - 20, '700 12px ' + FB, col, 'center', '1.5px');
+    text(String(g.scores[p.i]), cx1, yc + 10, '30px ' + FD, '#fff', 'center');
+    var sp = 7, x0 = cx1 - (g.target - 1) * sp / 2;
+    for (var i = 0; i < g.target; i++) {
+      ctx.beginPath(); ctx.arc(x0 + i * sp, yc + 27, 2.3, 0, Math.PI * 2);
+      if (i < g.scores[p.i]) { ctx.fillStyle = col; ctx.fill(); } else { ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.stroke(); }
+    }
+    text('BALLS', cx2, yc - 20, '700 12px ' + FB, '#8fb3a0', 'center', '1.5px');
+    drawBall({ x: cx2 - 15, y: yc - 4, r: 6 });
+    text(String(p.ammo), cx2 + 5, yc + 5, '22px ' + FD, '#fff', 'center');
+    if (p.tray > 0) text('+' + p.tray + ' spare', cx2, yc + 27, '700 11px ' + FB, COL.amber, 'center');
+    ctx.restore();
+  }
+  function drawHud(g) {
+    if (g.puzzle) { hudSide(g.players[0], g, 'Pucks', F.B - 130); return; }
+    var n = shortNames(g);
+    hudSide(g.players[0], g, n[0], F.B - 130);
+    if (g.mode === 2) rotated(function () { hudSide(g.players[1], g, n[1], F.B - 130); });
+    else hudSide(g.players[1], g, n[1], F.T + 130);
+  }
+
+  function drawControls(p, g) {
+    var col = p.bottom ? COL.red : COL.blue;
+    var held = false, aiming = false;
+    for (var id in ptrs) if (ptrs[id].p === p) { if (ptrs[id].k === 'fire') held = true; else aiming = true; }
+    if (touchFire[p.i] || keyFire[p.i]) held = true;
+    ctx.save();
+    // aim bar
+    ctx.fillStyle = aiming ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.055)';
+    rr(PAD.x, PAD.y, PAD.w, PAD.h, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 2; rr(PAD.x, PAD.y, PAD.w, PAD.h, 8); ctx.stroke();
+    var cx = PAD.x + PAD.w / 2, cy = PAD.y + PAD.h / 2, half = PAD.w / 2 - 20;
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 2;
+    for (var t = -8; t <= 8; t++) {
+      var tx = cx + t * half / 8, hh = t === 0 ? 17 : (t % 2 === 0 ? 11 : 7);
+      ctx.beginPath(); ctx.moveTo(tx, cy - hh); ctx.lineTo(tx, cy + hh); ctx.stroke();
+    }
+    text('AIM', PAD.x + 12, PAD.y + 19, '700 13px ' + FB, '#8fb3a0', 'left', '1.5px');
+    var kx = cx + clamp(p.off, -1, 1) * half;
+    ctx.fillStyle = col; rr(kx - 17, PAD.y + 6, 34, PAD.h - 12, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(kx - 1.5, cy - 14, 3, 28);
+    // fire
+    var jam = p.fx.jam > 0, empty = p.ammo <= 0 && !(p.fx.rapid > 0);
+    var fy = FIRE.y + (held ? 2 : 0), fh = FIRE.h - (held ? 4 : 0);
+    ctx.fillStyle = jam ? '#4a2a30' : empty ? '#33423a' : held ? '#ffe39a' : COL.amber;
+    rr(FIRE.x, fy, FIRE.w, fh, 10); ctx.fill();
+    ctx.strokeStyle = jam ? PCOL.jam : col; ctx.lineWidth = 4; rr(FIRE.x, fy, FIRE.w, fh, 10); ctx.stroke();
+    var fl = jam ? 'JAMMED' : empty ? (p.tray > 0 ? 'RELOAD' : 'EMPTY') : 'FIRE';
+    text(fl, FIRE.x + FIRE.w / 2, FIRE.y + FIRE.h / 2 + 8, '22px ' + FD, jam ? PCOL.jam : empty ? '#7e9487' : COL.ink, 'center', '2px');
+    // power
+    var ready = !!p.power, pc = ready ? PCOL[p.power] : col, pulse = ready ? 0.5 + 0.5 * Math.sin(g.t * 7) : 0;
+    ctx.fillStyle = ready ? 'rgba(255,255,255,' + (0.1 + 0.1 * pulse) + ')' : 'rgba(255,255,255,.05)';
+    rr(POWER.x, POWER.y, POWER.w, POWER.h, 10); ctx.fill();
+    var frac = ready ? 1 : p.charge / C.HITS;
+    if (frac > 0) {
+      ctx.save(); rr(POWER.x, POWER.y, POWER.w, POWER.h, 10); ctx.clip();
+      ctx.fillStyle = pc; ctx.fillRect(POWER.x, POWER.y + POWER.h - 6, POWER.w * frac, 6);
+      ctx.restore();
+    }
+    ctx.strokeStyle = ready ? pc : 'rgba(255,255,255,.22)'; ctx.lineWidth = ready ? 3 + pulse * 1.5 : 2;
+    rr(POWER.x, POWER.y, POWER.w, POWER.h, 10); ctx.stroke();
+    if (ready) {
+      powerIcon(p.power, POWER.x + 26, POWER.y + POWER.h / 2 - 2, pc, 1.0);
+      text(PNAME[p.power], POWER.x + 48, POWER.y + POWER.h / 2 + 6, '700 17px ' + FB, pc, 'left', '1px');
+    } else text('POWER', POWER.x + POWER.w / 2, POWER.y + POWER.h / 2 + 5, '700 15px ' + FB, 'rgba(143,179,160,.85)', 'center', '2px');
+    ctx.restore();
+  }
+
+  function powerIcon(type, x, y, col, sc) {
+    ctx.save(); ctx.translate(x, y); if (sc) ctx.scale(sc, sc); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (type === 'rapid') {
+      for (var i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-8 + i * 6, -6); ctx.lineTo(-3 + i * 6, 0); ctx.lineTo(-8 + i * 6, 6); ctx.stroke(); }
+    } else if (type === 'heavy') {
+      ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(-2, -2, 3.2, 0, Math.PI * 2); ctx.stroke();
+    } else if (type === 'shield') {
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-9, 2); ctx.lineTo(9, 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-9, 2, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(9, 2, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, -4); ctx.lineTo(5, -4); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.moveTo(3, -9); ctx.lineTo(-5, 1); ctx.lineTo(0, 1); ctx.lineTo(-3, 9); ctx.lineTo(6, -3); ctx.lineTo(1, -3); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawShields(g) {
+    for (var i = 0; i < 2; i++) {
+      var p = g.players[i], t = p.fx.shield;
+      if (t <= 0) continue;
+      var y = i === 0 ? F.B : F.T, a = t < 1.5 ? (Math.sin(g.t * 24) > 0 ? 1 : 0.25) : 1;
+      ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(77,214,193,.35)'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(GX0, y); ctx.lineTo(GX1, y); ctx.stroke();
+      ctx.strokeStyle = PCOL.shield; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(GX0, y); ctx.lineTo(GX1, y); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawToasts(g) {
+    for (var i = 0; i < toasts.length; i++) {
+      (function (t) {
+        var al = Math.max(0, Math.min(1, t.t * 2.5, (1.6 - t.t) * 6)), rise = (1.6 - t.t) * 14;
+        function draw(y) {
+          ctx.save(); ctx.globalAlpha = al;
+          ctx.fillStyle = 'rgba(4,12,8,.8)'; ctx.fillRect(CX - 100, y - 24, 200, 34);
+          ctx.fillStyle = t.col; ctx.fillRect(CX - 100, y - 24, 4, 34);
+          text(t.text, CX + 2, y, '700 21px ' + FB, t.col, 'center', '2px');
+          ctx.restore();
+        }
+        if (t.i === 0) draw(F.B - 120 - rise);
+        else if (g.mode === 2) rotated(function () { draw(F.B - 120 - rise); });
+        else draw(F.T + 120 + rise);
+      })(toasts[i]);
+    }
+  }
+
+  function drawTip() {
+    if (!tip) return;
+    var n = tip.lines.length, h = 22 + n * 22, w = Math.min(LW - 40, 320), y = F.B - 200 - h / 2;
+    var al = Math.max(0, Math.min(1, tip.t * 2, (TIP_T - tip.t) * 4));
+    ctx.save(); ctx.globalAlpha = al;
+    ctx.fillStyle = 'rgba(4,12,8,.88)'; rr(CX - w / 2, y, w, h, 12); ctx.fill();
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; rr(CX - w / 2, y, w, h, 12); ctx.stroke();
+    for (var i = 0; i < n; i++)
+      text(tip.lines[i], CX, y + 27 + i * 22, (i ? '600 15px ' : '700 17px ') + FB, i ? '#eef6f0' : '#ffd166', 'center', i ? '0px' : '1px');
+    ctx.restore();
+  }
+
+  function drawMenuButton() {
+    ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.arc(MENU.x, MENU.y, MENU.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8e1cb'; ctx.fillRect(MENU.x - 5, MENU.y - 6, 3.5, 12); ctx.fillRect(MENU.x + 1.5, MENU.y - 6, 3.5, 12);
+  }
+
+  function drawBanner(g) {
+    var n = g.partyNames || (g.mode === 1 ? ['You', 'CPU'] : ['Player 1', 'Player 2']);
+    var who = g.lastScorer, col = who === 0 ? COL.red : COL.blue;
+    ctx.fillStyle = 'rgba(4,12,8,.72)'; ctx.fillRect(F.L, CY - 56, F.W, 112);
+    ctx.fillStyle = col; ctx.fillRect(F.L, CY - 56, F.W, 4); ctx.fillRect(F.L, CY + 52, F.W, 4);
+    if (g.puzzle) {
+      text('CLEARED', CX, CY + 6, '60px ' + FD, '#fff', 'center', '2px');
+      text(starText(starsFor(g)), CX, CY + 38, '700 22px ' + FB, COL.amber, 'center', '4px');
+      return;
+    }
+    text('GOAL', CX, CY + 6, '60px ' + FD, '#fff', 'center', '2px');
+    var you = g.mode === 1 && who === 0;   // "You take" but "CPU takes" / "Player 2 takes"
+    var line = g.winner >= 0 ? n[who] + (you ? ' take the match' : ' takes the match') : n[who] + (you ? ' score' : ' scores');
+    text(line.toUpperCase(), CX, CY + 36, '700 18px ' + FB, col, 'center', '2px');
+  }
+
+  function render(g, live) {
+    ctx.setTransform(K, 0, 0, K, 0, 0);
+    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, LW, LH);
+    drawBoard();
+    drawTray(true);
+    rotated(function () { drawTray(false); });
+    drawEndWalls();
+    drawPegs(g);
+    drawShields(g);
+    var i;
+    for (i = 0; i < g.balls.length; i++) drawBall(g.balls[i]);
+    for (i = 0; i < g.pucks.length; i++) drawPuck(g.pucks[i]);
+    drawGun(g.players[0]); drawGun(g.players[1]);
+    drawGuide(g.players[0], g); drawGuide(g.players[1], g);
+    if (live) {
+      drawHud(g);
+      for (i = 0; i < 2; i++) {
+        var p = g.players[i];
+        if (!p.human) continue;
+        if (p.bottom) drawControls(p, g); else rotatedUI(function () { drawControls(p, g); });
+      }
+      if (g.puzzle) {
+        text('PUZZLE · LEVEL ' + g.level.n, 40, 30, '700 15px ' + FB, '#8fb3a0', 'left', '2px');
+        text(g.level.name.toUpperCase() + ' · PAR ' + g.level.par, 40, 50, '700 13px ' + FB, 'rgba(143,179,160,.7)', 'left', '2px');
+      } else if (g.partyNames) {
+        text('PARTY · MATCH ' + (g.partyMatch || 1), 40, 30, '700 15px ' + FB, '#8fb3a0', 'left', '2px');
+        text('FIRST TO ' + g.target, 40, 50, '700 13px ' + FB, 'rgba(143,179,160,.7)', 'left', '2px');
+      } else if (g.mode === 1) {
+        text('CPU · ' + C.DIFF[g.diffTop].name.toUpperCase(), 40, 30, '700 15px ' + FB, '#8fb3a0', 'left', '2px');
+        text('FIRST TO ' + g.target, 40, 50, '700 13px ' + FB, 'rgba(143,179,160,.7)', 'left', '2px');
+      }
+      drawMenuButton();
+      drawToasts(g);
+      if (g === G) drawTip();
+      if (g.state === 'goal') drawBanner(g);
+    }
+  }
+
+  // ---------- main loop ----------
+  var last = 0;
+  function frame(t) {
+    var dt = Math.min(0.033, (t - last) / 1000 || 0.016);
+    last = t;
+    if (view === 'play' && G) {
+      applyKeys(dt);
+      for (var ti = toasts.length - 1; ti >= 0; ti--) { toasts[ti].t -= dt; if (toasts[ti].t <= 0) toasts.splice(ti, 1); }
+      C.update(G, dt);
+      checkTips(dt);
+      playEvents(G.events);
+      if (G.state === 'over') showOverlay('over');
+    } else if (view === 'menu') {
+      C.update(D, dt); D.events.length = 0;
+      if (D.state === 'goal') { D.state = 'play'; C.resetPucks(D); D.scores = [0, 0]; D.winner = -1; }
+    }
+    if (canvas.width > 0) render(view === 'menu' || !G ? D : G, !(view === 'menu' || !G));
+    requestAnimationFrame(frame);
+  }
+
+  setupKitMenu();
+  resize();
+  syncSegs();
+  showOverlay('menu');
+  requestAnimationFrame(frame);
+
+  // ---------- Android Back button (app build) ----------
+  // Closes the top card, else steps back one screen. Returns false on the main menu, where the app should close.
+  function isOpen(m) { return !!m && !(typeof m.closed === 'function' ? m.closed() : m.closed); }
+  function back() {
+    if (isOpen(looksModal)) { looksModal.close(); looksModal = null; return true; }
+    if (isOpen(settingsModal)) { settingsModal.close(); settingsModal = null; showPauseModal(); return true; }
+    if (isOpen(pauseModal)) { resumeGame(); return true; }
+    if (isOpen(resultModal)) { resultModal.close(); resultModal = null; showOverlay('menu'); return true; }
+    if (view === 'play') { showOverlay('pause'); return true; }
+    if (view === 'pause' || view === 'over') { if (view === 'pause') resumeGame(); else showOverlay('menu'); return true; }
+    if (view === 'menu' && guideForced) { guideForced = false; showOverlay('menu'); return true; }
+    return false;
+  }
+  (function hookBack() {
+    var A = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (!A || !A.addListener) return;   // web build: nothing to do
+    A.addListener('backButton', function () { if (!back() && A.exitApp) A.exitApp(); });
+  })();
+
+  // test hooks, harmless in the page
+  window.__bc = { showMenu: function () { showOverlay('menu'); }, start: startGame, back: back, state: function () { return { view: view, G: G }; }, cfg: cfg,
+    tip: function () { return tip; }, party: function () { return party; },
+    xp: function () { return kitStore && BPK ? BPK.XP(kitStore).get() : null; } };
+})();
+</script>
+</body>
+</html>

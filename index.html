@@ -1,0 +1,227 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Room</title>
+<meta name="claude:search" content="The Blue Pickles Game Room: one page with twelve free family games that play in the browser on a phone, tablet or computer. Tap a game card to open it full screen, then tap All games to come back. Games include four in a row, dots and boxes, a math muncher, number puzzles, a 2048-style tile game, space air hockey, a screw puzzle, an arrow puzzle, a platformer and a boomerang party brawl. Bright blue page with a cartoon blue pickle and colourful game cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --sky:light-dark(#2f5bd8,#16245a);--sky2:light-dark(#2449b8,#0f1a44);
+ --bg:light-dark(#eef2fb,#0c1230);--card:light-dark(#fff,#18214a);--ink:light-dark(#14204a,#eef2ff);--muted:light-dark(#4b587e,#a9b5dc);
+ --line:light-dark(#d6ddf0,#29356b);--pickle:#7fd14a;--pickle2:#4aa52a;--sun:#ffc93c;--onsky:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+.hero{background:radial-gradient(120% 90% at 85% 10%,#4a7af0 0,transparent 55%),var(--sky);color:var(--onsky);
+ padding:calc(env(safe-area-inset-top,0px) + 28px) max(16px,env(safe-area-inset-right,0px)) 36px max(16px,env(safe-area-inset-left,0px));overflow:hidden}
+.hero .in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;opacity:.9}
+.hero h1{font-size:clamp(40px,9vw,64px);font-weight:800;margin:10px 0 12px}
+.hero p{margin:0;max-width:46ch;font-size:17px;opacity:.95}
+.go{display:inline-flex;align-items:center;gap:8px;margin-top:20px;background:var(--sun);color:#1b2350;font-weight:800;border:0;border-radius:999px;padding:12px 22px;min-height:48px;text-decoration:none;cursor:pointer}
+.art{width:100%;max-width:440px;justify-self:center}
+@media(max-width:720px){.hero .in{grid-template-columns:1fr}.art{max-width:300px;order:-1;margin-bottom:-6px}}
+
+main{max-width:1180px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bar h2{font-size:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:44px;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.game{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:start;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;width:100%;transition:transform .15s,border-color .15s}
+.game:hover{transform:translateY(-2px);border-color:var(--tone)}
+.game:active{transform:scale(.98)}
+.ico{width:76px;height:76px;border-radius:16px;background:var(--tone);display:grid;place-items:center}
+.ico svg{width:56px;height:56px}
+.ttl{display:block;font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;line-height:1.05;font-size:22px;font-weight:800}
+.kind{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:2px 0 4px}
+.game p{margin:0;color:var(--muted);font-size:15px}
+.tip{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--tone) 22%,transparent);border-radius:8px;padding:2px 8px}
+.game[hidden]{display:none}
+
+.more{margin-top:36px;border-top:2px solid var(--line);padding-top:24px}
+.more h2{font-size:24px;margin-bottom:6px}
+.more p{margin:0 0 12px;color:var(--muted)}
+.more ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.more a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);text-decoration:none;font-weight:700}
+footer{margin-top:32px;color:var(--muted);font-size:14px}
+
+#player{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+#player[hidden]{display:none}
+#ptop{display:flex;align-items:center;gap:10px;background:var(--sky2);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 4px) max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px))}
+#back{border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:800;border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;flex:none}
+#ptitle{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:800;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pbox{position:relative;flex:1}
+#pbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;background:var(--sky2)}
+body.playing{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.game{transition:none}.game:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+ <div class="in">
+  <div>
+   <div class="brand"><svg width="22" height="22" viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="3" width="22" height="34" rx="11" fill="#7fb3ff" stroke="#fff" stroke-width="3"/><circle cx="16" cy="14" r="2" fill="#fff"/><circle cx="23" cy="20" r="2" fill="#fff"/><circle cx="17" cy="27" r="2" fill="#fff"/></svg>Blue Pickles Game Studio</div>
+   <h1>Game Room</h1>
+   <p>Twelve free games that play right here in your browser, on iPhone, Android, a tablet or a computer. Tap a game to start, and tap All games to come back.</p>
+   <a class="go" href="#games">Pick a game</a>
+  </div>
+  <svg class="art" viewBox="0 0 440 320" role="img" aria-label="A cartoon blue pickle juggling game pieces">
+   <ellipse cx="220" cy="296" rx="120" ry="14" fill="#000" opacity=".18"/>
+   <g transform="rotate(-8 220 180)">
+    <rect x="160" y="70" width="120" height="220" rx="60" fill="#5d8cf5" stroke="#173a9e" stroke-width="6"/>
+    <rect x="176" y="86" width="40" height="170" rx="20" fill="#9cc0ff" opacity=".55"/>
+    <g fill="#173a9e" opacity=".35"><circle cx="252" cy="118" r="6"/><circle cx="244" cy="200" r="6"/><circle cx="262" cy="250" r="5"/><circle cx="190" cy="232" r="5"/></g>
+    <ellipse cx="200" cy="150" rx="13" ry="16" fill="#fff"/><ellipse cx="242" cy="150" rx="13" ry="16" fill="#fff"/>
+    <circle cx="204" cy="154" r="7" fill="#14204a"/><circle cx="246" cy="154" r="7" fill="#14204a"/>
+    <circle cx="207" cy="151" r="2.5" fill="#fff"/><circle cx="249" cy="151" r="2.5" fill="#fff"/>
+    <path d="M200 184 Q222 206 246 184" fill="#14204a"/><path d="M210 192 Q222 200 236 192 Q224 204 210 192Z" fill="#ff7a8a"/>
+    <path d="M162 170 Q120 150 104 112" fill="none" stroke="#173a9e" stroke-width="10" stroke-linecap="round"/>
+    <path d="M278 170 Q322 146 336 106" fill="none" stroke="#173a9e" stroke-width="10" stroke-linecap="round"/>
+   </g>
+   <circle cx="98" cy="84" r="26" fill="#ff5a5f" stroke="#fff" stroke-width="5"/>
+   <circle cx="98" cy="84" r="11" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+   <rect x="318" y="44" width="54" height="54" rx="10" fill="#ffc93c" stroke="#fff" stroke-width="5" transform="rotate(12 345 71)"/>
+   <text x="345" y="83" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="30" fill="#14204a" transform="rotate(12 345 71)">8</text>
+   <path d="M200 28 q24 -18 46 2 q-22 -2 -30 16 q-6 -12 -16 -18z" fill="#7fd14a" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+   <g fill="#fff" opacity=".85"><circle cx="40" cy="200" r="5"/><circle cx="62" cy="230" r="5"/><circle cx="40" cy="260" r="5"/><circle cx="400" cy="180" r="5"/><circle cx="380" cy="214" r="5"/><circle cx="404" cy="250" r="5"/></g>
+   <path d="M40 200 L62 230" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  </svg>
+ </div>
+</header>
+
+<main>
+ <div class="bar" id="games">
+  <h2>All games</h2>
+  <div class="chips" role="group" aria-label="Show games">
+   <button class="chip" data-f="all" aria-pressed="true">All</button>
+   <button class="chip" data-f="puzzle" aria-pressed="false">Puzzles</button>
+   <button class="chip" data-f="together" aria-pressed="false">Play together</button>
+   <button class="chip" data-f="learn" aria-pressed="false">Learning</button>
+  </div>
+ </div>
+ <div class="grid" id="grid"></div>
+
+ <section class="more">
+  <h2>Older experiments</h2>
+  <p>Early test games. Each one opens as its own page.</p>
+  <ul>
+   <li><a href="https://claude.ai/artifact/5h1R8WS4F6sj1P9jaYsBf2" target="_blank" rel="noopener">Chess Trainer</a></li>
+   <li><a href="https://claude.ai/artifact/PKR8FYZieDKLD8awPhyaGw" target="_blank" rel="noopener">Drift Gate</a></li>
+   <li><a href="https://claude.ai/artifact/CVXteJGDD61NeMwnCDSDdr" target="_blank" rel="noopener">Tic-Tac-Toe Remix</a></li>
+   <li><a href="https://claude.ai/artifact/UG8fGnj6Mz3aSvZ33n2FjD" target="_blank" rel="noopener">Surge Grid</a></li>
+   <li><a href="https://claude.ai/artifact/92U4TNMtrwiEn48dUdzKJq" target="_blank" rel="noopener">Chair Teardown 3D</a></li>
+  </ul>
+ </section>
+
+ <footer>Progress and high scores save in the browser you play in, so they stay on that phone or computer. Online play and the microphone game in Faith Steps don't work on this page.</footer>
+</main>
+
+<div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
+ <div id="ptop"><button id="back" type="button">‹ All games</button><span id="ptitle"></span></div>
+ <div id="pbox"><div id="load">Loading…</div></div>
+</div>
+
+<script>
+{
+const S='fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+const games=[
+ {id:'triple-4',file:'triple-4.html',name:'Triple 4-in-a-Row',kind:'Strategy · Solo or pass and play',tone:'#4361d8',tags:'together puzzle',
+  text:'Drop pieces to make four in a row, and hold three lines at once to win. Power-ups, 60 star puzzles and a daily.',
+  icon:`<g fill="#fff"><circle cx="12" cy="32" r="7"/><circle cx="25" cy="32" r="7" fill="#ffc93c"/><circle cx="38" cy="32" r="7" fill="#ff5a5f"/><circle cx="51" cy="32" r="7"/></g><path d="M4 44h56" ${S}/>`},
+ {id:'pegboard-duel',file:'pegboard-duel.html',name:'Pegboard Duel',kind:'Dots and boxes · 1 or 2 players',tone:'#e0603a',tags:'together puzzle',
+  text:'Draw a line, close a box and claim it. Play the computer or run a family tournament on square, L-shaped or holey boards.',
+  icon:`<rect x="14" y="14" width="18" height="18" fill="#fff" opacity=".45"/><path d="M14 14h18v18H14z" ${S}/><g fill="#fff"><circle cx="14" cy="14" r="4"/><circle cx="32" cy="14" r="4"/><circle cx="50" cy="14" r="4"/><circle cx="14" cy="32" r="4"/><circle cx="32" cy="32" r="4"/><circle cx="50" cy="32" r="4"/><circle cx="14" cy="50" r="4"/><circle cx="32" cy="50" r="4"/><circle cx="50" cy="50" r="4"/></g>`},
+ {id:'nom-grid',file:'nom-grid.html',name:'Nom Grid',kind:'Math · Kids',tone:'#2e9e5b',tags:'learn puzzle',
+  text:'Munch the numbers that match the rule. Lessons, times-table practice and up to 4 player profiles.',
+  icon:`<path d="M8 8h48v48H8zM24 8v48M40 8v48M8 24h48M8 40h48" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M48 32a14 14 0 1 1-4-10L32 32l12 10a14 14 0 0 0 4-10z" fill="#ffc93c"/><circle cx="34" cy="25" r="2.5" fill="#14204a"/>`},
+ {id:'faith-steps',file:'faith-steps.html',name:'Faith Steps',kind:'Learning · Kids',tone:'#7a5cd6',tags:'learn',
+  text:'Learn the 13 Articles of Faith one step at a time, with a journey map, games and scripture packs.',
+  icon:`<path d="M8 52h12V40h12V28h12V16h12" ${S}/><circle cx="50" cy="9" r="4" fill="#ffc93c"/>`},
+ {id:'nephis-trail',file:'nephis-trail.html',name:"Nephi's Trail",kind:'Adventure · 1 or 2 players',tone:'#c7802a',tags:'together learn',
+  text:'Run, climb and think your way through the wilderness in stages from 1 Nephi. Two players can team up on one screen.',
+  icon:`<path d="M4 52l18-26 10 12 8-10 20 24z" fill="#fff" opacity=".9"/><path d="M8 58c14-6 30-2 48-8" fill="none" stroke="#ffc93c" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/><circle cx="48" cy="12" r="6" fill="#ffc93c"/>`},
+ {id:'reckon',file:'reckon.html',name:'Reckon',kind:'Number puzzle · Daily',tone:'#1f8f9e',tags:'puzzle learn',
+  text:'Combine tiles with + − × ÷ to hit the target in the fewest moves. A new puzzle every day, plus unlimited ones from Kids to Hard.',
+  icon:`<rect x="6" y="18" width="22" height="22" rx="5" fill="#fff"/><rect x="36" y="18" width="22" height="22" rx="5" fill="#fff"/><text x="17" y="35" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#1f8f9e">3</text><text x="47" y="35" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#1f8f9e">4</text><path d="M32 48v10M27 53h10" ${S}/><path d="M28 10h8" ${S}/>`},
+ {id:'bearing-clash',file:'bearing-clash.html',name:'Bearing Clash',kind:'Table soccer · 1 to 4 players',tone:'#5b6b84',tags:'together',
+  text:'Fire steel balls to knock the pucks through the goal. Play the computer, a friend, trick-shot puzzles or a winner-stays-on party.',
+  icon:`<path d="M20 6h24" ${S}/><circle cx="32" cy="34" r="12" fill="#ffc93c" stroke="#fff" stroke-width="4"/><g fill="#e8edf5" stroke="#fff" stroke-width="2"><circle cx="12" cy="54" r="5"/><circle cx="26" cy="56" r="5"/><circle cx="50" cy="54" r="5"/></g>`},
+ {id:'double-sum',file:'double-sum.html',name:'Double Sum 2048',kind:'Number puzzle · Family',tone:'#d9a21b',tags:'puzzle together',
+  text:'Slide and merge matching tiles to double them. Race the 3-minute sprint or take turns on one board in a family challenge.',
+  icon:`<g font-family="system-ui,sans-serif" font-weight="800" font-size="13" text-anchor="middle"><rect x="6" y="6" width="24" height="24" rx="5" fill="#fff"/><text x="18" y="23" fill="#b07d00">2</text><rect x="34" y="6" width="24" height="24" rx="5" fill="#fff" opacity=".8"/><text x="46" y="23" fill="#b07d00">4</text><rect x="6" y="34" width="24" height="24" rx="5" fill="#fff" opacity=".8"/><text x="18" y="51" fill="#b07d00">8</text><rect x="34" y="34" width="24" height="24" rx="5" fill="#14204a"/><text x="46" y="51" fill="#ffc93c">16</text></g>`},
+ {id:'orbit-puck',file:'orbit-puck.html',name:'Orbit Puck',kind:'Space air hockey · Vs computer',tone:'#283a8f',tags:'',
+  text:'Fly your ship to knock the puck into the goal. Easy, Normal and Hard computer players and a 3-life survival mode.',
+  icon:`<circle cx="30" cy="34" r="14" fill="#ff8a5c"/><ellipse cx="30" cy="34" rx="26" ry="8" fill="none" stroke="#fff" stroke-width="3" transform="rotate(-20 30 34)"/><circle cx="52" cy="12" r="5" fill="#fff"/><g fill="#fff"><circle cx="10" cy="10" r="1.5"/><circle cx="56" cy="52" r="1.5"/></g>`},
+ {id:'arrow-escape',file:'arrow-escape.html',name:'Arrow Escape',kind:'Puzzle · Solo',tone:'#d6457a',tags:'puzzle',
+  text:'Tap an arrow to slide it out the way it points, in the right order. Over 100 benches, with locked arrows and keys later on.',
+  icon:`<path d="M10 20h28m-8-8 8 8-8 8M54 44H26m8-8-8 8 8 8M44 58V34" ${S}/>`},
+ {id:'plank-pop',file:'plank-pop.html',name:'Plank Pop',kind:'Screw puzzle · Solo',tone:'#9a6a3f',tags:'puzzle',
+  text:'Back out the screws and free the planks in a cozy workshop, then take apart a dresser and a bookshelf.',
+  icon:`<rect x="6" y="22" width="52" height="16" rx="4" fill="#f1c890" transform="rotate(-12 32 30)"/><g fill="#fff" stroke="#5a3a1c" stroke-width="2"><circle cx="15" cy="34" r="5"/><circle cx="49" cy="26" r="5"/></g><path d="M12 34h6M49 23v6" stroke="#5a3a1c" stroke-width="2"/><path d="M28 48v10M22 56l6 4 6-4" ${S}/>`},
+ {id:'rang-rumble',file:'rang-rumble.html',name:'Rang Rumble',kind:'Party brawl · 1 to 4 players',tone:'#3f9a3a',tags:'together',
+  text:'Throw boomerangs and catch them on the way back in a garden brawl. Up to 4 players on one tablet, 2v2 and king of the hill.',tip:'Turn your phone sideways',
+  icon:`<path d="M12 44 Q22 10 50 12 Q34 18 28 30 Q40 34 52 46 Q30 40 12 44z" fill="#ffc93c" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const grid=document.getElementById('grid');
+grid.innerHTML=games.map(g=>`<button class="game" type="button" data-id="${g.id}" data-tags="${g.tags}" style="--tone:${g.tone}">
+ <span class="ico"><svg viewBox="0 0 64 64" aria-hidden="true">${g.icon}</svg></span>
+ <span><span class="ttl">${esc(g.name)}</span><span class="kind">${esc(g.kind)}</span><p>${esc(g.text)}</p>${g.tip?`<span class="tip">${esc(g.tip)}</span>`:''}</span>
+</button>`).join('');
+
+const player=document.getElementById('player'),pbox=document.getElementById('pbox'),ptitle=document.getElementById('ptitle'),load=document.getElementById('load');
+let frame=null,lastBtn=null,pushed=false;
+function open(id){
+ const g=games.find(x=>x.id===id); if(!g){close();return}
+ if(frame&&frame.dataset.id===id)return;
+ if(frame)frame.remove();
+ ptitle.textContent=g.name; load.hidden=false;
+ frame=document.createElement('iframe');
+ frame.dataset.id=id; frame.title=g.name;
+ frame.setAttribute('allow','fullscreen; autoplay; screen-wake-lock');
+ frame.addEventListener('load',()=>{load.hidden=true;try{frame.contentWindow.focus()}catch(e){}});
+ frame.src='games/'+g.file;
+ pbox.appendChild(frame);
+ player.hidden=false; document.body.classList.add('playing');
+ document.getElementById('back').focus();
+}
+function close(){
+ if(frame){frame.remove();frame=null}
+ player.hidden=true; document.body.classList.remove('playing');
+ if(lastBtn){lastBtn.focus();lastBtn=null}
+}
+function route(){const h=location.hash.slice(1); if(games.some(g=>g.id===h))open(h); else close()}
+grid.addEventListener('click',e=>{const b=e.target.closest('.game'); if(!b)return; lastBtn=b; pushed=true; location.hash=b.dataset.id});
+document.getElementById('back').addEventListener('click',()=>{
+ if(pushed){pushed=false;history.back();setTimeout(()=>{if(!player.hidden){location.hash='games'}},300)}
+ else location.hash='games';
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!player.hidden)document.getElementById('back').click()});
+addEventListener('hashchange',route);
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+ document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));
+ const f=c.dataset.f;
+ grid.querySelectorAll('.game').forEach(b=>b.hidden=f!=='all'&&!b.dataset.tags.split(' ').includes(f));
+}));
+route();
+}
+</script>
+</body>
+</html>
+
+</body></html>

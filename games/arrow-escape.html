@@ -1,0 +1,2949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4f7" media="(prefers-color-scheme: light)">
+<title>Arrow Escape</title>
+<!--BP:CSS--><style id="bp-ui-css">
+/* ==========================================================================
+   Blue Pickles UI kit — bp-ui.css  v1.0.0
+   The Workshop look: blueprint backgrounds, pegboard teal, sawdust tan,
+   pickle green. Tokens first, components second. No external fonts/assets.
+   ========================================================================== */
+
+/* ---------- 1. TOKENS ---------- */
+:root {
+  /* brand palette */
+  --bp-pickle: #5fa33b;
+  --bp-pickle-dark: #3e7a22;
+  --bp-pickle-light: #9bd36b;
+  --bp-teal: #2f8f9d;
+  --bp-teal-dark: #1f6a75;
+  --bp-blueprint: #1b3556;
+  --bp-blueprint-deep: #12233b;
+  --bp-sawdust: #e8d3a8;
+  --bp-wood: #b9824a;
+  --bp-wood-dark: #8a5a2b;
+  --bp-gold: #f2b632;
+  --bp-gold-dark: #b9851a;
+  --bp-danger: #d9534f;
+  --bp-danger-dark: #9c3330;
+  --bp-ink: #14202c;
+  --bp-paper: #fff8e7;
+
+  /* semantic (dark "night shift" is the default) */
+  --bp-bg: var(--bp-blueprint-deep);
+  --bp-bg2: var(--bp-blueprint);
+  --bp-surface: #243f66;
+  --bp-surface2: #2c4a77;
+  --bp-text: #f6f1e3;
+  --bp-muted: #a9b9cf;
+  --bp-line: rgba(255, 255, 255, .12);
+  --bp-grid: rgba(255, 255, 255, .045);
+  --bp-accent: var(--bp-pickle);
+  --bp-accent-dark: var(--bp-pickle-dark);
+  --bp-accent-ink: #0f2208;
+
+  /* shape + motion */
+  --bp-radius: 18px;
+  --bp-radius-sm: 12px;
+  --bp-shadow: 0 6px 0 rgba(0, 0, 0, .25), 0 12px 26px rgba(0, 0, 0, .25);
+  --bp-tap: 48px;
+  --bp-gap: 12px;
+
+  /* type: rounded system stacks, no downloads. Drop a base64 @font-face into
+     bp-fonts.css (optional) and the build script inlines it. */
+  --bp-font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --bp-font-display: "Baloo 2", "Arial Rounded MT Bold", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bp-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* safe areas (notches / Android gesture bar) */
+  --bp-safe-t: env(safe-area-inset-top, 0px);
+  --bp-safe-b: env(safe-area-inset-bottom, 0px);
+  --bp-safe-l: env(safe-area-inset-left, 0px);
+  --bp-safe-r: env(safe-area-inset-right, 0px);
+}
+
+/* light "daylight shop" theme */
+:root[data-bp-theme="light"] {
+  --bp-bg: var(--bp-paper);
+  --bp-bg2: #f3e6c4;
+  --bp-surface: #ffffff;
+  --bp-surface2: #fbf1d6;
+  --bp-text: var(--bp-ink);
+  --bp-muted: #5b6b7b;
+  --bp-line: rgba(20, 32, 44, .14);
+  --bp-grid: rgba(27, 53, 86, .07);
+  --bp-shadow: 0 6px 0 rgba(20, 32, 44, .16), 0 12px 22px rgba(20, 32, 44, .12);
+}
+
+/* ---------- 2. BASE ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html.bp-app, body.bp-app {
+  margin: 0;
+  height: 100%;
+  background: var(--bp-bg);
+  color: var(--bp-text);
+  font-family: var(--bp-font);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* the phone-shaped column; centers on tablets/desktop */
+.bp-shell {
+  position: relative;
+  max-width: 520px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--bp-safe-t) var(--bp-safe-r) var(--bp-safe-b) var(--bp-safe-l);
+  overflow: hidden;
+}
+
+/* backgrounds: blueprint grid (default) or pegboard dots */
+.bp-bg {
+  background-color: var(--bp-bg);
+  background-image:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.bp-bg--peg {
+  background-color: var(--bp-teal-dark);
+  background-image: radial-gradient(rgba(0, 0, 0, .28) 3px, transparent 3.5px);
+  background-size: 26px 26px;
+}
+.bp-bg--wood {
+  background-color: var(--bp-wood);
+  background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 38px),
+                    repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 9px);
+}
+
+/* ---------- 3. TYPE ---------- */
+.bp-h1, .bp-h2, .bp-h3, .bp-display {
+  font-family: var(--bp-font-display);
+  font-weight: 800;
+  letter-spacing: .2px;
+  margin: 0;
+  line-height: 1.1;
+}
+.bp-display { font-size: 44px; }
+.bp-h1 { font-size: 32px; }
+.bp-h2 { font-size: 24px; }
+.bp-h3 { font-size: 18px; }
+.bp-sub { color: var(--bp-muted); font-size: 14px; }
+.bp-small { font-size: 12px; color: var(--bp-muted); }
+.bp-num { font-family: var(--bp-font-display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.bp-mono { font-family: var(--bp-font-mono); }
+
+/* ---------- 4. LAYOUT HELPERS ---------- */
+.bp-row { display: flex; align-items: center; gap: var(--bp-gap); }
+.bp-col { display: flex; flex-direction: column; gap: var(--bp-gap); }
+.bp-center { display: flex; align-items: center; justify-content: center; }
+.bp-grow { flex: 1 1 auto; min-height: 0; }
+.bp-wrap { flex-wrap: wrap; }
+.bp-pad { padding: 16px; }
+.bp-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.bp-hide { display: none !important; }
+.bp-spacer { flex: 1; }
+
+/* ---------- 5. BUTTONS (chunky, pressable) ---------- */
+.bp-btn {
+  --_c: var(--bp-accent);
+  --_d: var(--bp-accent-dark);
+  --_t: var(--bp-accent-ink);
+  appearance: none;
+  border: 0;
+  min-height: var(--bp-tap);
+  padding: 0 22px;
+  border-radius: 14px;
+  background: var(--_c);
+  color: var(--_t);
+  font: 800 18px/1 var(--bp-font-display);
+  letter-spacing: .3px;
+  box-shadow: 0 5px 0 var(--_d), 0 8px 14px rgba(0, 0, 0, .2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform .06s ease, box-shadow .06s ease, filter .15s;
+}
+.bp-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--_d), 0 2px 6px rgba(0, 0, 0, .2); }
+.bp-btn:disabled, .bp-btn[aria-disabled="true"] { filter: grayscale(.8) brightness(.8); pointer-events: none; }
+.bp-btn:focus-visible { outline: 3px solid var(--bp-gold); outline-offset: 3px; }
+.bp-btn svg { width: 22px; height: 22px; flex: none; }
+
+.bp-btn--teal   { --_c: var(--bp-teal);   --_d: var(--bp-teal-dark);   --_t: #fff; }
+.bp-btn--wood   { --_c: var(--bp-wood);   --_d: var(--bp-wood-dark);   --_t: #2a1a08; }
+.bp-btn--gold   { --_c: var(--bp-gold);   --_d: var(--bp-gold-dark);   --_t: #3a2a05; }
+.bp-btn--danger { --_c: var(--bp-danger); --_d: var(--bp-danger-dark); --_t: #fff; }
+.bp-btn--ghost  { --_c: transparent; --_d: transparent; --_t: var(--bp-text); box-shadow: inset 0 0 0 2px var(--bp-line); }
+.bp-btn--ghost:active { transform: none; background: var(--bp-line); box-shadow: inset 0 0 0 2px var(--bp-line); }
+
+.bp-btn--lg    { min-height: 60px; padding: 0 30px; font-size: 22px; border-radius: 18px; }
+.bp-btn--sm    { min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
+.bp-btn--block { display: flex; width: 100%; }
+.bp-btn--icon  { width: var(--bp-tap); padding: 0; }
+
+/* "watch an ad" buttons: always gold + a play badge, so players learn the pattern */
+.bp-btn--reward::before {
+  content: "";
+  width: 18px; height: 18px; flex: none;
+  background: #3a2a05;
+  clip-path: polygon(20% 8%, 20% 92%, 92% 50%);
+}
+
+/* ---------- 6. CARDS, CHIPS, BARS ---------- */
+.bp-card {
+  background: var(--bp-surface);
+  border-radius: var(--bp-radius);
+  padding: 16px;
+  box-shadow: var(--bp-shadow);
+  border: 2px solid var(--bp-line);
+}
+.bp-card--wood { background: var(--bp-wood); color: #2a1a08; border-color: var(--bp-wood-dark); }
+.bp-card--paper { background: var(--bp-paper); color: var(--bp-ink); border-color: var(--bp-sawdust); }
+
+.bp-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px;
+  border-radius: 16px;
+  background: var(--bp-surface);
+  border: 2px solid var(--bp-line);
+  font: 800 14px/1 var(--bp-font-display);
+  white-space: nowrap;
+}
+.bp-chip svg { width: 16px; height: 16px; }
+.bp-chip--gold { background: var(--bp-gold); color: #3a2a05; border-color: var(--bp-gold-dark); }
+
+.bp-bar { height: 12px; border-radius: 6px; background: var(--bp-line); overflow: hidden; }
+.bp-bar > i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--bp-pickle-dark), var(--bp-pickle-light)); transition: width .35s ease; }
+
+/* ---------- 7. TOP BAR / HUD ---------- */
+.bp-topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  min-height: 60px;
+  background: linear-gradient(var(--bp-bg2), transparent);
+}
+.bp-topbar .bp-title { font: 800 20px/1 var(--bp-font-display); flex: 1; text-align: center; }
+.bp-hud { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 12px; }
+
+/* ---------- 8. STARS ---------- */
+.bp-stars { display: inline-flex; gap: 2px; vertical-align: middle; }
+.bp-stars svg { width: 22px; height: 22px; fill: var(--bp-line); stroke: rgba(0, 0, 0, .25); stroke-width: 1; stroke-linejoin: round; }
+.bp-stars svg.on { fill: var(--bp-gold); stroke: var(--bp-gold-dark); }
+.bp-stars--lg svg { width: 44px; height: 44px; }
+.bp-stars--sm svg { width: 14px; height: 14px; }
+.bp-stars--pop svg.on { animation: bp-star-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.bp-stars--pop svg.on:nth-child(2) { animation-delay: .18s; }
+.bp-stars--pop svg.on:nth-child(3) { animation-delay: .36s; }
+
+/* ---------- 9. LEVEL GRID ---------- */
+.bp-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px 16px 24px; }
+.bp-lv {
+  appearance: none; border: 0; cursor: pointer;
+  aspect-ratio: 1 / 1.08;
+  border-radius: 14px;
+  background: var(--bp-surface2);
+  color: var(--bp-text);
+  font: 800 22px/1 var(--bp-font-display);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .25);
+  transition: transform .06s, box-shadow .06s;
+}
+.bp-lv:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.bp-lv.done { background: var(--bp-teal); color: #fff; }
+.bp-lv.perfect { background: var(--bp-pickle); color: var(--bp-accent-ink); }
+.bp-lv.locked { background: var(--bp-surface); opacity: .55; pointer-events: none; }
+.bp-lv.locked svg.lock { width: 22px; height: 22px; fill: var(--bp-muted); }
+
+/* ---------- 10. SWITCH ---------- */
+.bp-switch { position: relative; width: 54px; height: 32px; flex: none; }
+.bp-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.bp-switch span { position: absolute; inset: 0; border-radius: 16px; background: var(--bp-line); transition: background .15s; pointer-events: none; }
+.bp-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, .2); transition: transform .15s; }
+.bp-switch input:checked + span { background: var(--bp-pickle); }
+.bp-switch input:checked + span::after { transform: translateX(22px); }
+
+/* ---------- 11. OVERLAYS: modal, toast, splash ---------- */
+.bp-overlay {
+  position: fixed; inset: 0; z-index: 900;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: rgba(8, 16, 28, .66);
+  animation: bp-fade .16s ease both;
+}
+.bp-overlay.bp-out { animation: bp-fade-out .16s ease both; }
+.bp-modal {
+  position: relative;
+  width: min(100%, 360px);
+  margin-top: 40px;
+  padding: 52px 20px 20px;
+  background: var(--bp-surface);
+  border-radius: 22px;
+  border: 3px solid var(--bp-line);
+  box-shadow: var(--bp-shadow);
+  text-align: center;
+  animation: bp-pop-in .28s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.bp-modal-mascot { position: absolute; left: 50%; top: -58px; transform: translateX(-50%); }
+.bp-modal-body { margin: 10px 0 16px; color: var(--bp-muted); }
+.bp-modal-actions { display: flex; flex-direction: column; gap: 12px; }
+.bp-modal-actions .bp-btn { width: 100%; }
+.bp-modal--result .bp-stars { margin: 8px 0; }
+
+.bp-toast-wrap {
+  position: fixed; left: 0; right: 0; bottom: calc(24px + var(--bp-safe-b));
+  z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none;
+}
+.bp-toast {
+  max-width: 86%;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--bp-paper);
+  color: var(--bp-ink);
+  font: 800 15px/1.2 var(--bp-font-display);
+  box-shadow: var(--bp-shadow);
+  animation: bp-toast 2.4s ease both;
+}
+
+.bp-splash {
+  position: fixed; inset: 0; z-index: 1100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: var(--bp-blueprint-deep);
+  background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: #f6f1e3;
+  transition: opacity .35s ease;
+}
+.bp-splash.bp-out { opacity: 0; pointer-events: none; }
+.bp-splash .bp-mascot { animation: bp-hop .9s ease both; }
+
+/* ---------- 12. LOGO + MASCOT ---------- */
+.bp-logo { font: 800 20px/1 var(--bp-font-display); letter-spacing: .5px; text-transform: uppercase; }
+.bp-logo b { color: #6cc4d3; font-weight: 800; }
+.bp-logo i { color: var(--bp-pickle-light); font-style: normal; }
+.bp-mascot { display: block; overflow: visible; }
+.bp-mascot--cheer { animation: bp-wiggle .7s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.bp-mascot--idle  { animation: bp-float 2.6s ease-in-out infinite; }
+
+/* ---------- 12b. STUDIO: game tiles, shelf, feedback ---------- */
+.bp-icon-tile { border-radius: 22%; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); border: 2px solid rgba(255, 255, 255, .25); }
+.bp-icon-tile svg { width: 70%; height: 70%; }
+.bp-shelf { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 14px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.bp-shelf::-webkit-scrollbar { display: none; }
+.bp-tile { appearance: none; border: 0; background: var(--bp-surface); color: var(--bp-text); border-radius: var(--bp-radius-sm); padding: 12px 10px; width: 104px; flex: none; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, .22); }
+.bp-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .22); }
+.bp-tile-name { font: 800 13px/1.1 var(--bp-font-display); }
+.bp-tile-tag { font-size: 11px; color: var(--bp-muted); line-height: 1.15; }
+.bp-footer { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 20px; }
+.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 38px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
+.bp-pill.on { background: var(--bp-accent); color: var(--bp-accent-ink); border-color: var(--bp-accent-dark); }
+.bp-textarea { width: 100%; border-radius: var(--bp-radius-sm); border: 2px solid var(--bp-line); background: var(--bp-bg); color: var(--bp-text); font: 16px/1.35 var(--bp-font); padding: 10px 12px; resize: none; -webkit-user-select: text; user-select: text; }
+.bp-textarea:focus { outline: 3px solid var(--bp-gold); outline-offset: 1px; }
+
+/* ---------- 13. ANIMATION ---------- */
+@keyframes bp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bp-fade-out { to { opacity: 0; } }
+@keyframes bp-pop-in { from { transform: scale(.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bp-star-pop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes bp-toast { 0% { transform: translateY(16px); opacity: 0; } 10%, 85% { transform: none; opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
+@keyframes bp-wiggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes bp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes bp-hop { 0% { transform: translateY(40px) scale(.7); opacity: 0; } 60% { transform: translateY(-12px) scale(1.05); opacity: 1; } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+</style><!--/BP:CSS-->
+<style>
+/* Arrow Escape — game-specific layout only. Every colour/font comes from the Blue Pickles kit tokens. */
+#app{height:100%;height:100dvh;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 12px 0;position:relative}
+
+/* top bar */
+#top{display:flex;align-items:center;gap:8px;padding:10px 0 6px}
+#btnMenu{flex:none}
+#lvl{flex:1;min-width:0;font-family:var(--bp-font-display);font-weight:800;font-size:18px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;color:var(--bp-text)}
+#lvl small{display:block;font-family:var(--bp-font);font-size:11px;font-weight:700;color:var(--bp-muted);letter-spacing:.3px}
+#hearts{display:flex;gap:1px;line-height:1}
+#hearts .heart{width:18px;height:18px;display:inline-block}
+#hearts .heart svg{width:100%;height:100%;display:block}
+.heart.off svg{opacity:.22;filter:grayscale(1)}
+.heart.lose{animation:beat .4s}
+@keyframes beat{40%{transform:scale(1.5)}}
+#btnCoins{flex:none;cursor:pointer}
+#btnCoins .sd{width:18px;height:18px;display:inline-block}
+#btnCoins .sd svg{width:100%;height:100%;display:block}
+.coin{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--bp-sawdust),var(--bp-wood));border:2px solid var(--bp-wood-dark);flex:none;vertical-align:middle}
+
+/* stage / board */
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#boardwrap{position:relative;width:min(100%,calc(100vh - 262px));
+  width:min(100%,calc(100dvh - 262px));aspect-ratio:1}
+#board{width:100%;height:100%;display:block;border-radius:var(--bp-radius);background:var(--bp-surface);box-shadow:var(--bp-shadow);touch-action:none}
+
+/* tutorial */
+#tut{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.tutmsg{position:absolute;left:8%;right:8%;top:-4px;transform:translateY(-100%);background:var(--bp-accent);color:var(--bp-accent-ink);
+  padding:10px 14px;border-radius:var(--bp-radius-sm);font-weight:700;font-size:14px;text-align:center;box-shadow:var(--bp-shadow)}
+.tutmsg.bottom{top:auto;bottom:12px;transform:none;animation:nudge 1.4s infinite}
+@keyframes nudge{50%{transform:translateX(8px)}}
+.ripple{position:absolute;width:60px;height:60px;border-radius:50%;border:4px solid var(--bp-accent);transform:translate(-50%,-50%);animation:rip 1.1s infinite}
+.hand{position:absolute;font-size:40px;line-height:1;transform:translate(-30%,-8%);animation:handtap 1.1s infinite}
+@keyframes rip{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
+@keyframes handtap{0%,100%{transform:translate(-30%,-8%) scale(1)}45%{transform:translate(-30%,-8%) scale(.82)}}
+
+/* bottom bar */
+#bottom{display:flex;gap:10px;padding:12px 0 calc(10px + env(safe-area-inset-bottom))}
+.tool{flex:1;min-height:var(--bp-tap);height:66px;border-radius:var(--bp-radius);background:var(--bp-surface);border:2px solid var(--bp-line);color:var(--bp-text);box-shadow:var(--bp-shadow);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-family:var(--bp-font);font-weight:700;font-size:13px;position:relative;cursor:pointer}
+.tool .ic{font-size:22px;line-height:1}
+.tool .cost{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--bp-muted)}
+.tool .cost .coin{width:12px;height:12px;border-width:1.5px}
+.tool.poor .cost{color:var(--bp-danger)}
+.tool.dim{opacity:.45}
+.tool[hidden]{display:none}
+.tool:active,#btnMenu:active,#btnCoins:active{transform:scale(.96)}
+
+/* modal helper rows (flags panel, shop rows, stats) */
+.muted{color:var(--bp-muted)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bp-line)}
+.srow:last-child{border-bottom:0}
+.rt{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}
+.rt small{color:var(--bp-muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bp-line)}
+.row:last-child{border-bottom:0}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bp-line);font-size:16px}
+.stat b{font-size:18px}
+.big{font-size:48px;text-align:center;line-height:1.1;margin:0 0 4px}
+</style>
+</head>
+<body class="bp-shell bp-bg">
+<div id="app">
+  <header id="top" class="bp-topbar">
+    <button id="btnMenu" class="bp-btn bp-btn--ghost bp-btn--icon" aria-label="Menu"></button>
+    <div id="lvl" class="bp-title">Bench 1</div>
+    <div id="hearts" aria-label="Lives"></div>
+    <button id="btnCoins" class="bp-chip bp-chip--gold" aria-label="Shop"><span class="sd"></span><span id="coinN">0</span></button>
+  </header>
+  <main id="stage">
+    <div id="boardwrap">
+      <canvas id="board"></canvas>
+      <div id="tut"></div>
+    </div>
+  </main>
+  <footer id="bottom">
+    <button id="btnHint" class="tool"><span class="ic">&#128161;</span><span>Hint</span><span class="cost"><i class="coin"></i>20</span></button>
+    <button id="btnUndo" class="tool"><span class="ic">&#8630;</span><span>Undo</span><span class="cost"><i class="coin"></i>15</span></button>
+    <button id="btnRestart" class="tool"><span class="ic">&#8635;</span><span>Restart</span><span class="cost">&nbsp;</span></button>
+  </footer>
+</div>
+<div id="modals"></div>
+<noscript>This game needs JavaScript.</noscript>
+
+<!--BP:JS--><script id="bp-ui-js">
+/* ==========================================================================
+   Blue Pickles UI kit — bp-ui.js  v1.0.0   (no dependencies, works offline)
+   Sections: palette · helpers · storage · flags · progress (wallet/xp/streak/
+   badges/daily) · sfx · icons · mascot · ui · ads · skins · theme
+   Game code talks to BP.*; BP never touches game rules.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var BP = root.BP = root.BP || {};
+  BP.version = '1.0.0';
+  BP.studio = 'Blue Pickles Game Studio';
+  BP.mascotName = 'Pip';                       // working name; rename freely
+  BP.currency = { name: 'Sawdust' };           // per-game for now (see README)
+
+  /* ---------- palette (mirror of the CSS tokens, for canvas drawing) ---------- */
+  BP.PALETTE = {
+    pickle: '#5fa33b', pickleDark: '#3e7a22', pickleLight: '#9bd36b',
+    teal: '#2f8f9d', tealDark: '#1f6a75',
+    blueprint: '#1b3556', blueprintDeep: '#12233b',
+    sawdust: '#e8d3a8', wood: '#b9824a', woodDark: '#8a5a2b',
+    gold: '#f2b632', danger: '#d9534f', ink: '#14202c', paper: '#fff8e7', text: '#f6f1e3'
+  };
+  /* BP.color('pickleDark') -> live value of --bp-pickle-dark (follows skins/themes) */
+  BP.color = function (name) {
+    var css = '--bp-' + name.replace(/([A-Z])/g, '-$1').toLowerCase();
+    try {
+      var v = root.getComputedStyle(root.document.documentElement).getPropertyValue(css).trim();
+      if (v) return v;
+    } catch (e) { /* no DOM */ }
+    return BP.PALETTE[name] || '#000';
+  };
+
+  /* ---------- tiny DOM helper ---------- */
+  function h(tag, attrs, kids) {
+    var e = root.document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'html') e.innerHTML = v;           // trusted strings only
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) {
+      if (c == null) return;
+      e.appendChild(typeof c === 'string' ? root.document.createTextNode(c) : c);
+    });
+    return e;
+  }
+  BP.h = h;
+
+  /* ====================================================================
+     STORAGE — namespaced, JSON, safe when localStorage is blocked,
+     with versioned migrations so old saves keep working.
+     ==================================================================== */
+  BP.Store = function (gameId) {
+    var prefix = 'bp.' + gameId + '.', mem = {}, ls = null;
+    try { ls = root.localStorage; ls.setItem('__bp', '1'); ls.removeItem('__bp'); } catch (e) { ls = null; }
+    var api = {
+      get: function (k, d) {
+        try {
+          var raw = ls ? ls.getItem(prefix + k) : mem[prefix + k];
+          return (raw == null) ? d : JSON.parse(raw);
+        } catch (e) { return d; }
+      },
+      set: function (k, v) {
+        var s = JSON.stringify(v);
+        try { if (ls) ls.setItem(prefix + k, s); else mem[prefix + k] = s; } catch (e) { mem[prefix + k] = s; }
+        return v;
+      },
+      remove: function (k) { try { if (ls) ls.removeItem(prefix + k); } catch (e) { } delete mem[prefix + k]; },
+      update: function (k, fn, d) { return api.set(k, fn(api.get(k, d))); },
+      /* steps = { 2: function(store){...}, 3: function(store){...} } — runs each once, in order */
+      migrate: function (steps) {
+        var cur = api.get('_schema', 1);
+        Object.keys(steps).map(Number).sort(function (a, b) { return a - b; }).forEach(function (v) {
+          if (v > cur) { steps[v](api); cur = v; api.set('_schema', cur); }
+        });
+        return cur;
+      }
+    };
+    return api;
+  };
+
+  /* ====================================================================
+     FEATURE FLAGS — every feature behind one switch (see CONFIG in a game).
+     Overrides persist only when you call set() (dev menu / remote config).
+     ==================================================================== */
+  BP.Flags = function (defaults, store) {
+    var f = {};
+    Object.keys(defaults).forEach(function (k) { f[k] = !!defaults[k]; });
+    var ov = store ? store.get('flagOverrides', {}) : {};
+    Object.keys(ov).forEach(function (k) { if (k in f) f[k] = !!ov[k]; });
+    return {
+      on: function (k) { return !!f[k]; },
+      set: function (k, v) {
+        f[k] = !!v;
+        if (store) { var o = store.get('flagOverrides', {}); o[k] = !!v; store.set('flagOverrides', o); }
+      },
+      all: function () { return Object.assign({}, f); }
+    };
+  };
+
+  /* ====================================================================
+     PROGRESS — Sawdust wallet, XP/levels, daily streak, badges, daily seed
+     ==================================================================== */
+  BP.rng = function (seed) {                   // mulberry32: same seed -> same sequence
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  };
+  BP.dayKey = function (d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  };
+  BP.dailySeed = function (d) { return parseInt(BP.dayKey(d).replace(/-/g, ''), 10); };
+
+  BP.Wallet = function (store) {
+    var subs = [];
+    function bal() { return store.get('sawdust', 0); }
+    function emit() { subs.forEach(function (f) { f(bal()); }); }
+    return {
+      balance: bal,
+      add: function (n) { store.set('sawdust', bal() + n); emit(); return bal(); },
+      spend: function (n) { if (bal() < n) return false; store.set('sawdust', bal() - n); emit(); return true; },
+      onChange: function (f) { subs.push(f); }
+    };
+  };
+
+  BP.XP = function (store) {
+    function need(l) { return 100 + (l - 1) * 50; }
+    function calc(total) {
+      var l = 1, left = total;
+      while (left >= need(l)) { left -= need(l); l++; }
+      return { level: l, into: left, need: need(l), total: total };
+    }
+    return {
+      get: function () { return calc(store.get('xp', 0)); },
+      add: function (n) {
+        var before = calc(store.get('xp', 0)), t = store.get('xp', 0) + n;
+        store.set('xp', t);
+        var after = calc(t);
+        after.leveledUp = after.level > before.level;
+        return after;
+      }
+    };
+  };
+
+  BP.Streak = function (store) {
+    var blank = { count: 0, best: 0, last: null };
+    return {
+      get: function () { return store.get('streak', blank); },
+      /* call once per app open or per daily-challenge completion */
+      touch: function () {
+        var s = store.get('streak', blank), today = BP.dayKey();
+        if (s.last === today) return { count: s.count, best: s.best, isNew: false };
+        var y = new Date(); y.setDate(y.getDate() - 1);
+        s.count = (s.last === BP.dayKey(y)) ? s.count + 1 : 1;
+        s.best = Math.max(s.best, s.count);
+        s.last = today;
+        store.set('streak', s);
+        return { count: s.count, best: s.best, isNew: true };
+      }
+    };
+  };
+
+  BP.Badges = function (store, defs) {          // defs: [{id, name, desc}]
+    return {
+      defs: defs,
+      has: function (id) { return store.get('badges', []).indexOf(id) >= 0; },
+      all: function () { return store.get('badges', []).slice(); },
+      award: function (id) {                    // true only the first time
+        var b = store.get('badges', []);
+        if (b.indexOf(id) >= 0) return false;
+        b.push(id); store.set('badges', b); return true;
+      }
+    };
+  };
+
+  /* ====================================================================
+     SFX — tiny WebAudio synth ("workshop kit"). No audio files.
+     Browsers need a user gesture first; the first tap unlocks it.
+     ==================================================================== */
+  BP.sfx = (function () {
+    var ctx = null, enabled = true, vol = 0.6;
+    function ensure() {
+      if (!ctx) { var C = root.AudioContext || root.webkitAudioContext; if (C) { try { ctx = new C(); } catch (e) { } } }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function tone(freq, at, dur, type, gain, slideTo) {
+      var c = ensure(); if (!c || !enabled) return;
+      var o = c.createOscillator(), g = c.createGain(), s = c.currentTime + at;
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, s);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, s + dur);
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime((gain || 0.3) * vol, s + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(s); o.stop(s + dur + 0.03);
+    }
+    var kit = {
+      tap:    function () { tone(520, 0, .06, 'triangle', .25); },
+      knock:  function () { tone(180, 0, .09, 'square', .22, 90); },                 // wood tap
+      pop:    function () { tone(300, 0, .12, 'sine', .35, 900); },                  // screw / bubble pop
+      drill:  function () { tone(140, 0, .25, 'sawtooth', .14, 260); },
+      coin:   function () { tone(880, 0, .07, 'square', .2); tone(1320, .07, .12, 'square', .2); },
+      unlock: function () { [523, 659, 784].forEach(function (f, i) { tone(f, i * .07, .14, 'triangle', .28); }); },
+      win:    function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .1, .2, 'triangle', .3); }); },
+      lose:   function () { tone(330, 0, .2, 'sawtooth', .2, 160); tone(220, .18, .3, 'sawtooth', .2, 110); },
+      error:  function () { tone(200, 0, .12, 'square', .2); tone(160, .1, .14, 'square', .2); },
+      star:   function () { tone(988, 0, .1, 'triangle', .3); tone(1319, .08, .16, 'triangle', .3); }
+    };
+    return {
+      play: function (n) { if (kit[n]) kit[n](); },
+      names: function () { return Object.keys(kit); },
+      enable: function (b) { enabled = !!b; },
+      isOn: function () { return enabled; },
+      volume: function (v) { vol = Math.max(0, Math.min(1, v)); },
+      unlock: ensure
+    };
+  })();
+
+  BP.haptic = function (ms) { try { if (root.navigator && root.navigator.vibrate) root.navigator.vibrate(ms || 15); } catch (e) { } };
+
+  /* ====================================================================
+     ICONS — inline SVG strings, all use currentColor / token fills
+     ==================================================================== */
+  BP.icons = {
+    star:    '<svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 16.5,14.5 18.5,22 12,18 5.5,22 7.5,14.5 2,9.5 9,9"/></svg>',
+    sawdust: '<svg viewBox="0 0 24 24"><path fill="#e8d3a8" stroke="#8a5a2b" stroke-width="1.5" stroke-linejoin="round" d="M3 19 L8 9 L12 14 L16 7 L21 19 Z"/></svg>',
+    heart:   '<svg viewBox="0 0 24 24"><path fill="#d9534f" d="M12 21 C5 15 2 11.5 2 8 A5 5 0 0 1 12 6.5 A5 5 0 0 1 22 8 C22 11.5 19 15 12 21Z"/></svg>',
+    lock:    '<svg class="lock" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5A1.5 1.5 0 0 1 20 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-8A1.5 1.5 0 0 1 5.5 10Zm2 0h6V8a3 3 0 0 0-6 0Z"/></svg>',
+    back:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 3.5 7 12l8.5 8.5 2-2L11 12l6.5-6.5z"/></svg>',
+    gear:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Zm8.4 5.2-1.7-.3a7 7 0 0 0-.6-1.4l1-1.4-1.9-1.9-1.4 1a7 7 0 0 0-1.4-.6L14 7.6h-2.7l-.3 1.5a7 7 0 0 0-1.4.6l-1.4-1-1.9 1.9 1 1.4c-.3.4-.5.9-.6 1.4l-1.7.3v2.7l1.7.3c.1.5.3 1 .6 1.4l-1 1.4 1.9 1.9 1.4-1c.4.3.9.5 1.4.6l.3 1.7H14l.3-1.7c.5-.1 1-.3 1.4-.6l1.4 1 1.9-1.9-1-1.4c.3-.4.5-.9.6-1.4l1.7-.3z"/></svg>',
+    sound:   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
+    mute:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9zm13 .6 1.4-1.4 2.1 2.1 2.1-2.1L23 9.6 20.9 11.7 23 13.8l-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg>',
+    play:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></svg>',
+    retry:   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg>',
+    hint:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20.5z"/></svg>',
+    chat:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>'
+  };
+
+  /* ====================================================================
+     MASCOT — Pip the pickle in safety goggles. Original art.
+     BP.mascot('happy'|'cheer'|'think'|'sad', {size, idle}) -> SVG string
+     ==================================================================== */
+  BP.mascot = function (mood, o) {
+    o = o || {}; mood = mood || 'happy';
+    var size = o.size || 96;
+    var G = 'var(--bp-pickle,#5fa33b)', GD = 'var(--bp-pickle-dark,#3e7a22)', GL = 'var(--bp-pickle-light,#9bd36b)';
+    var BL = 'var(--bp-blueprint,#1b3556)', INK = '#14202c';
+    var dx = 0, dy = 0;
+    if (mood === 'think') { dx = 3; dy = -2.5; } else if (mood === 'sad') { dy = 2.5; }
+    var armStyle = 'fill="none" stroke="' + GD + '" stroke-width="7" stroke-linecap="round"';
+    var arms = mood === 'cheer'
+      ? '<path ' + armStyle + ' d="M32 90 Q14 82 12 58"/><path ' + armStyle + ' d="M88 90 Q106 82 108 58"/>'
+      : mood === 'think'
+        ? '<path ' + armStyle + ' d="M32 92 Q20 104 24 120"/><path ' + armStyle + ' d="M88 94 Q98 84 84 78"/>'
+        : '<path ' + armStyle + ' d="M32 92 Q18 104 22 120"/><path ' + armStyle + ' d="M88 92 Q102 104 98 120"/>';
+    var mouth = {
+      happy: '<path d="M46 92 Q60 106 74 92" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>',
+      cheer: '<path d="M44 90 Q60 120 76 90 Z" fill="' + INK + '"/><ellipse cx="60" cy="104" rx="7" ry="4" fill="#e0707a"/>',
+      think: '<path d="M50 96 Q60 92 70 97" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>',
+      sad:   '<path d="M46 101 Q60 88 74 101" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>'
+    }[mood] || '';
+    var svg =
+      '<svg class="bp-mascot bp-mascot--' + (o.idle ? 'idle' : mood) + '" viewBox="0 0 120 156" width="' + size + '" height="' + Math.round(size * 1.3) + '" role="img" aria-label="' + BP.mascotName + ' the pickle">' +
+      '<ellipse cx="46" cy="142" rx="15" ry="7" fill="' + BL + '"/><ellipse cx="74" cy="142" rx="15" ry="7" fill="' + BL + '"/>' +
+      arms +
+      '<rect x="28" y="12" width="64" height="126" rx="32" fill="' + G + '" stroke="' + GD + '" stroke-width="3"/>' +
+      '<ellipse cx="60" cy="12" rx="8" ry="5" fill="' + GD + '"/>' +
+      '<rect x="36" y="26" width="7" height="68" rx="3.5" fill="' + GL + '" opacity=".55"/>' +
+      '<g fill="' + GD + '" opacity=".5"><circle cx="40" cy="34" r="2.5"/><circle cx="80" cy="28" r="2.5"/><circle cx="85" cy="76" r="2.5"/><circle cx="36" cy="112" r="2.5"/><circle cx="82" cy="114" r="2.5"/></g>' +
+      /* goggles */
+      '<rect x="22" y="50" width="76" height="9" rx="4.5" fill="' + BL + '"/><rect x="57" y="52" width="6" height="6" fill="' + BL + '"/>' +
+      '<circle cx="46" cy="55" r="14" fill="#d7f1f6" stroke="' + BL + '" stroke-width="5"/>' +
+      '<circle cx="74" cy="55" r="14" fill="#d7f1f6" stroke="' + BL + '" stroke-width="5"/>' +
+      '<circle cx="' + (46 + dx) + '" cy="' + (55 + dy) + '" r="4.8" fill="' + INK + '"/><circle cx="' + (74 + dx) + '" cy="' + (55 + dy) + '" r="4.8" fill="' + INK + '"/>' +
+      '<circle cx="' + (44 + dx) + '" cy="' + (53 + dy) + '" r="1.6" fill="#fff"/><circle cx="' + (72 + dx) + '" cy="' + (53 + dy) + '" r="1.6" fill="#fff"/>' +
+      mouth +
+      (mood === 'think' ? '<text x="98" y="40" font-size="20" font-weight="800" fill="var(--bp-gold,#f2b632)" font-family="sans-serif">?</text>' : '') +
+      (mood === 'sad' ? '<path d="M96 66 Q100 74 96 78 Q92 74 96 66Z" fill="#7fd3e6"/>' : '') +
+      '</svg>';
+    return svg;
+  };
+
+  BP.logo = function () {
+    return h('div', { class: 'bp-logo', html: '<b>Blue</b> <i>Pickles</i>' });
+  };
+
+  /* ====================================================================
+     UI — buttons, stars, toasts, modals, splash, level grid, results
+     ==================================================================== */
+  var ui = BP.ui = {};
+
+  ui.button = function (label, o) {
+    o = o || {};
+    var cls = 'bp-btn' + (o.kind && o.kind !== 'primary' ? ' bp-btn--' + o.kind : '') + (o.size ? ' bp-btn--' + o.size : '') + (o.block ? ' bp-btn--block' : '') + (o.icon && !label ? ' bp-btn--icon' : '');
+    var b = h('button', { class: cls, type: 'button', 'aria-label': o.aria || label || null });
+    if (o.icon) b.innerHTML = BP.icons[o.icon] || '';
+    if (label) b.appendChild(root.document.createTextNode(label));
+    b.addEventListener('click', function (e) {
+      BP.sfx.unlock(); BP.sfx.play('tap'); BP.haptic(8);
+      if (o.onClick) o.onClick(e);
+    });
+    return b;
+  };
+
+  ui.stars = function (n, o) {
+    o = o || {};
+    var max = o.max || 3, s = h('span', { class: 'bp-stars' + (o.size ? ' bp-stars--' + o.size : '') + (o.pop ? ' bp-stars--pop' : ''), 'aria-label': n + ' of ' + max + ' stars' });
+    for (var i = 0; i < max; i++) s.insertAdjacentHTML('beforeend', BP.icons.star.replace('<svg', '<svg class="' + (i < n ? 'on' : '') + '"'));
+    return s;
+  };
+
+  ui.chip = function (text, o) {
+    o = o || {};
+    var c = h('span', { class: 'bp-chip' + (o.gold ? ' bp-chip--gold' : '') });
+    if (o.icon) c.innerHTML = BP.icons[o.icon] || '';
+    var t = h('span', null, [String(text)]); c.appendChild(t);
+    c.setText = function (v) { t.textContent = String(v); };
+    return c;
+  };
+
+  ui.toast = function (msg, ms) {
+    var wrap = root.document.querySelector('.bp-toast-wrap');
+    if (!wrap) { wrap = h('div', { class: 'bp-toast-wrap' }); root.document.body.appendChild(wrap); }
+    var t = h('div', { class: 'bp-toast', role: 'status' }, [msg]);
+    wrap.appendChild(t);
+    setTimeout(function () { t.remove(); }, ms || 2400);
+  };
+
+  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick}], dismissable, cls}) */
+  ui.modal = function (o) {
+    var ov = h('div', { class: 'bp-overlay' });
+    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true' });
+    if (o.mascot) card.appendChild(h('div', { class: 'bp-modal-mascot', html: BP.mascot(o.mascot, { size: 84 }) }));
+    if (o.title) card.appendChild(h('h2', { class: 'bp-h2' }, [o.title]));
+    if (o.body) {
+      var b = h('div', { class: 'bp-modal-body' });
+      if (typeof o.body === 'string') b.textContent = o.body; else b.appendChild(o.body);
+      card.appendChild(b);
+    }
+    var api = {
+      el: card,
+      close: function () { ov.classList.add('bp-out'); setTimeout(function () { ov.remove(); }, 170); }
+    };
+    var row = h('div', { class: 'bp-modal-actions' });
+    (o.buttons || [{ label: 'OK' }]).forEach(function (bt) {
+      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { api.close(); if (bt.onClick) bt.onClick(); } }));
+    });
+    card.appendChild(row);
+    ov.appendChild(card);
+    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov) api.close(); });
+    root.document.body.appendChild(ov);
+    return api;
+  };
+
+  /* end-of-level card. info: {win, stars, score, par, xp, sawdust, onNext, onRetry, onHome} */
+  ui.result = function (i) {
+    var body = h('div', null, [
+      ui.stars(i.win ? i.stars : 0, { size: 'lg', pop: true }),
+      h('div', { class: 'bp-num', style: 'font-size:20px;color:var(--bp-text)' }, [
+        (i.score != null ? 'Score ' + i.score : '') + (i.par != null ? '  ·  Par ' + i.par : '')
+      ]),
+      h('div', { class: 'bp-row bp-center', style: 'margin-top:10px' }, [
+        i.xp ? ui.chip('+' + i.xp + ' XP') : null,
+        i.sawdust ? ui.chip('+' + i.sawdust, { icon: 'sawdust', gold: true }) : null
+      ])
+    ]);
+    BP.sfx.play(i.win ? 'win' : 'lose');
+    var buttons = [];
+    if (i.win && i.onNext) buttons.push({ label: 'Next', kind: 'primary', size: 'lg', onClick: i.onNext });
+    if (i.onRetry) buttons.push({ label: 'Retry', kind: i.win ? 'teal' : 'primary', size: i.win ? null : 'lg', icon: 'retry', onClick: i.onRetry });
+    if (i.onHome) buttons.push({ label: 'Menu', kind: 'ghost', onClick: i.onHome });
+    return ui.modal({ title: i.win ? (i.stars === 3 ? 'Perfect cut!' : 'Nice work!') : 'So close!', mascot: i.win ? 'cheer' : 'sad', body: body, buttons: buttons, cls: 'bp-modal--result' });
+  };
+
+  /* splash({title, tagline, ms, onDone}) — studio sting + game name */
+  ui.splash = function (o) {
+    o = o || {};
+    var s = h('div', { class: 'bp-splash' }, [
+      h('div', { html: BP.mascot('happy', { size: 110 }) }),
+      BP.logo(),
+      o.title ? h('div', { class: 'bp-display' }, [o.title]) : null,
+      o.tagline ? h('div', { class: 'bp-sub' }, [o.tagline]) : null
+    ]);
+    root.document.body.appendChild(s);
+    var done = false;
+    function end() {
+      if (done) return; done = true;
+      s.classList.add('bp-out');
+      setTimeout(function () { s.remove(); if (o.onDone) o.onDone(); }, 380);
+    }
+    s.addEventListener('click', function () { BP.sfx.unlock(); end(); });
+    setTimeout(end, o.ms || 1600);
+    return { close: end };
+  };
+
+  /* topbar({title, onBack, right:[Node]}) */
+  ui.topbar = function (o) {
+    var bar = h('div', { class: 'bp-topbar' });
+    if (o.onBack) bar.appendChild(ui.button('', { kind: 'ghost', icon: 'back', aria: 'Back', onClick: o.onBack }));
+    else bar.appendChild(h('div', { style: 'width:var(--bp-tap)' }));
+    bar.appendChild(h('div', { class: 'bp-title' }, [o.title || '']));
+    var right = h('div', { class: 'bp-row' }, o.right || []);
+    if (!(o.right && o.right.length)) right.style.width = 'var(--bp-tap)';
+    bar.appendChild(right);
+    return bar;
+  };
+
+  /* levelGrid(container, {count, state(i)->{stars,locked}, onPick(i)}) ; i is 0-based */
+  ui.levelGrid = function (container, o) {
+    var grid = h('div', { class: 'bp-levels' });
+    function draw() {
+      grid.innerHTML = '';
+      for (var i = 0; i < o.count; i++) (function (i) {
+        var st = o.state(i) || {};
+        var cls = 'bp-lv' + (st.locked ? ' locked' : st.stars >= 3 ? ' perfect' : st.stars > 0 ? ' done' : '');
+        var cell = h('button', { class: cls, type: 'button', 'aria-label': 'Level ' + (i + 1) + (st.locked ? ' locked' : '') });
+        if (st.locked) cell.innerHTML = BP.icons.lock; else cell.appendChild(root.document.createTextNode(String(i + 1)));
+        if (!st.locked) cell.appendChild(ui.stars(st.stars || 0, { size: 'sm' }));
+        cell.addEventListener('click', function () { BP.sfx.play('tap'); o.onPick(i); });
+        grid.appendChild(cell);
+      })(i);
+    }
+    draw(); container.appendChild(grid);
+    return { refresh: draw, el: grid };
+  };
+
+  /* switch({label, checked, onChange}) -> row with label + toggle */
+  ui.switchRow = function (o) {
+    var input = h('input', { type: 'checkbox', checked: o.checked ? true : null });
+    input.addEventListener('change', function () { BP.sfx.play('tap'); o.onChange(input.checked); });
+    return h('label', { class: 'bp-row', style: 'justify-content:space-between;padding:8px 0' }, [
+      h('span', { class: 'bp-h3' }, [o.label]),
+      h('span', { class: 'bp-switch' }, [input, h('span')])
+    ]);
+  };
+
+  /* rewardedButton({label, placement, onReward}) — gold "watch an ad" button */
+  ui.rewardedButton = function (o) {
+    var b = ui.button(o.label || 'Watch ad', { kind: 'gold', block: o.block !== false });
+    b.classList.add('bp-btn--reward');
+    b.addEventListener('click', function () {
+      BP.ads.showRewarded(o.placement || 'generic', function (ok) {
+        if (ok) { BP.sfx.play('unlock'); o.onReward(); } else if (o.onFail) o.onFail(); else ui.toast('No ad available right now');
+      });
+    });
+    return b;
+  };
+
+  /* ====================================================================
+     ADS — rewarded only, always opt-in. There is deliberately no
+     interstitial API: gameplay is never blocked by a forced ad.
+     Plug in AdMob (or any SDK) with BP.ads.setProvider({showRewarded(placement, cb)}).
+     ==================================================================== */
+  BP.ads = {
+    provider: null,
+    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    setProvider: function (p) { this.provider = p; },
+    showRewarded: function (placement, cb) {
+      if (this.provider && this.provider.showRewarded) return this.provider.showRewarded(placement, function (ok) { cb(!!ok); });
+      if (!this.devFallback) return cb(false);                 // production with no SDK: never hand out free rewards
+      ui.modal({
+        title: 'Ad preview', mascot: 'think',
+        body: 'Dev stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
+        buttons: [
+          { label: 'Watch (skip)', kind: 'gold', onClick: function () { cb(true); } },
+          { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }
+        ]
+      });
+    }
+  };
+
+  /* ====================================================================
+     SKINS + THEME — cosmetics are just token overrides on :root, so one
+     purchase restyles every kit component (and canvas via BP.color()).
+     ==================================================================== */
+  BP.SKINS = [
+    { id: 'blueprint', name: 'Blueprint', price: 0, vars: {} },
+    { id: 'walnut',    name: 'Walnut Bench', price: 150, vars: { '--bp-bg': '#2b1b10', '--bp-bg2': '#3a2616', '--bp-surface': '#5a3a22', '--bp-surface2': '#6b4528', '--bp-grid': 'rgba(255,220,170,.05)', '--bp-accent': '#e0a75a', '--bp-accent-dark': '#9a6a2a', '--bp-accent-ink': '#2a1a08' } },
+    { id: 'maple',     name: 'Maple Top', price: 150, vars: { '--bp-bg': '#f4e3bf', '--bp-bg2': '#ead19a', '--bp-surface': '#fff3d6', '--bp-surface2': '#f0d9a6', '--bp-text': '#2a1a08', '--bp-muted': '#6b5a3c', '--bp-line': 'rgba(42,26,8,.16)', '--bp-grid': 'rgba(138,90,43,.1)' } },
+    { id: 'filament',  name: 'Filament Orange', price: 250, vars: { '--bp-bg': '#1a1410', '--bp-bg2': '#2a1d12', '--bp-surface': '#3b2a1a', '--bp-surface2': '#4a3520', '--bp-accent': '#ff7a1a', '--bp-accent-dark': '#b24d00', '--bp-accent-ink': '#2a1200' } },
+    { id: 'pegboard',  name: 'Pegboard', price: 200, vars: { '--bp-bg': '#1f6a75', '--bp-bg2': '#2f8f9d', '--bp-surface': '#2a7f8b', '--bp-surface2': '#33909c', '--bp-grid': 'rgba(0,0,0,.12)' } }
+  ];
+  BP.Skins = function (store, defs) {
+    defs = defs || BP.SKINS;
+    function find(id) { return defs.filter(function (s) { return s.id === id; })[0]; }
+    var api = {
+      list: function () { return defs; },
+      owned: function (id) { var s = find(id); return !!s && (s.price === 0 || store.get('skinsOwned', []).indexOf(id) >= 0); },
+      unlock: function (id) { var o = store.get('skinsOwned', []); if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
+      equipped: function () { return store.get('skin', 'blueprint'); },
+      equip: function (id) {
+        if (!api.owned(id)) return false;
+        store.set('skin', id); api.apply(id); return true;
+      },
+      apply: function (id) {
+        var s = find(id || api.equipped()) || defs[0], el = root.document.documentElement;
+        defs.forEach(function (d) { Object.keys(d.vars).forEach(function (k) { el.style.removeProperty(k); }); });
+        Object.keys(s.vars).forEach(function (k) { el.style.setProperty(k, s.vars[k]); });
+      }
+    };
+    return api;
+  };
+
+  BP.theme = {
+    set: function (name) { root.document.documentElement.setAttribute('data-bp-theme', name === 'light' ? 'light' : 'dark'); },
+    get: function () { return root.document.documentElement.getAttribute('data-bp-theme') || 'dark'; },
+    toggle: function () { var n = BP.theme.get() === 'dark' ? 'light' : 'dark'; BP.theme.set(n); return n; }
+  };
+
+  /* ====================================================================
+     STUDIO — house voice, game registry (cross-promo), feedback
+     Edit BP.studioInfo once; every game picks it up on the next build.
+     ==================================================================== */
+  BP.studioInfo = {
+    feedbackEmail: '',                         // <- set to the studio account address (empty = copy-to-clipboard fallback)
+    storeUrl: 'market://details?id=',          // + game package; iOS later: itms-apps://...
+    webStoreUrl: 'https://play.google.com/store/apps/details?id='
+  };
+
+  /* Shared language: same voice in every game. Use BP.say('key', {n: 3}). */
+  BP.copy = {
+    tagline:       'Small games, built with sawdust.',
+    madeBy:        'Made by Blue Pickles Game Studio',
+    winTitle:      ['Nice work!', 'Smooth cut!', 'Nailed it!'],
+    perfectTitle:  'Perfect cut!',
+    loseTitle:     'So close!',
+    hintAsk:       'Need a hand? Pip can show the next move.',
+    hintAd:        'Watch a short ad for a hint',
+    reviveAd:      'Watch a short ad for an extra life',
+    unlockAd:      'Watch a short ad to unlock',
+    adFail:        'No ad available right now. Try again soon.',
+    streak:        '{n} day streak',
+    streakLost:    'Streak reset. Fresh sawdust, fresh start!',
+    levelUp:       'Level up! You are now level {n}.',
+    comingSoon:    'Coming soon to the workshop!',
+    moreTitle:     'More from the Workshop',
+    feedbackTitle: 'Tell Pip what you think',
+    feedbackBody:  'Found a bug? Got an idea? We read every note.',
+    feedbackThanks:'Thanks! Your note is on the workbench.',
+    rateAsk:       'Enjoying it? A quick rating helps a small studio a lot.',
+    noForcedAds:   'Ads are always optional here.',
+    /* ads + purchases: free to play, supported by optional ads, buy to skip the wait */
+    freeWithAds:   'Free to play, supported by optional ads.',
+    adsExplain:    'Watching an ad is always your choice. Ads never interrupt a level.',
+    unlockTitle:   'Unlock {item}',
+    unlockChoose:  'Watch a short ad or buy it to keep it forever.',
+    unlockOr:      'or',
+    buyUnlock:     'Buy for {price}',
+    adUnlock:      'Watch ad to unlock',
+    adProgress:    'Ad {n} of {total}',
+    owned:         'Unlocked!',
+    supportAsk:    'Buying supports a small studio and removes the wait.',
+    removeAds:     'Remove ads',
+    removeAdsBody: 'One purchase turns off the optional ad offers and unlocks everything ad-gated.',
+    unlockAll:     'Unlock everything',
+    restore:       'Restore purchases',
+    restoreDone:   'Purchases restored.',
+    restoreNone:   'No purchases found on this account.',
+    buyFail:       'Purchase did not go through. You were not charged.',
+    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.'
+  };
+  BP.say = function (key, vars) {
+    var v = BP.copy[key];
+    if (Array.isArray(v)) v = v[Math.floor(Math.random() * v.length)];
+    v = String(v == null ? key : v);
+    Object.keys(vars || {}).forEach(function (k) { v = v.split('{' + k + '}').join(vars[k]); });
+    return v;
+  };
+
+  /* Studio catalog. promo:false = never shown on the shelf (name/theme not store-safe yet). */
+  BP.glyphs = {
+    blocks: '<rect x="8" y="26" width="14" height="14" rx="2"/><rect x="26" y="18" width="14" height="22" rx="2"/><circle cx="15" cy="16" r="5"/>',
+    plank:  '<rect x="6" y="19" width="36" height="12" rx="3"/><circle cx="16" cy="25" r="3.5" fill="none"/><circle cx="32" cy="25" r="3.5" fill="none"/><path d="M13.5 25h5M32 22.5v5" fill="none"/>',
+    arrow:  '<path d="M10 24h24M26 14l10 10-10 10" fill="none"/>',
+    puck:   '<ellipse cx="24" cy="24" rx="17" ry="8" fill="none" transform="rotate(-25 24 24)"/><circle cx="24" cy="24" r="6"/>',
+    gate:   '<circle cx="24" cy="24" r="14" fill="none"/><circle cx="24" cy="24" r="6" fill="none"/><circle cx="10" cy="10" r="2.5"/><circle cx="38" cy="38" r="2.5"/>',
+    bearing:'<circle cx="14" cy="24" r="6"/><circle cx="34" cy="24" r="6"/><path d="M21 24h6" fill="none" stroke-dasharray="2 3"/>',
+    dots:   '<circle cx="12" cy="12" r="3"/><circle cx="36" cy="12" r="3"/><circle cx="12" cy="36" r="3"/><circle cx="36" cy="36" r="3"/><path d="M12 12h24v24" fill="none"/>',
+    four:   '<circle cx="9" cy="24" r="4.5"/><circle cx="20" cy="24" r="4.5"/><circle cx="31" cy="24" r="4.5"/><circle cx="42" cy="24" r="4.5"/>',
+    chess:  '<circle cx="24" cy="13" r="5.5"/><path d="M18 22h12l3 14H15z"/><rect x="12" y="37" width="24" height="5" rx="2"/>',
+    sum:    '<text x="24" y="33" font-size="26" font-weight="800" text-anchor="middle" font-family="sans-serif" stroke="none">22</text>',
+    generic:'<circle cx="24" cy="24" r="12" fill="none"/>'
+  };
+  BP.GAMES = [
+    { id: 'plank-pop',     name: 'Plank Pop',          tagline: 'Unscrew the fun',          color: '#b9824a', glyph: 'plank',   status: 'soon', pkg: '' },
+    { id: 'arrow-escape',  name: 'Arrow Escape',       tagline: 'Slide every arrow free',   color: '#2f8f9d', glyph: 'arrow',   status: 'soon', pkg: '' },
+    { id: 'orbit-puck',    name: 'Orbit Puck',         tagline: 'Space air hockey',         color: '#5b4fc4', glyph: 'puck',    status: 'soon', pkg: '' },
+    { id: 'drift-gate',    name: 'Drift Gate',         tagline: 'Zero-g team battles',      color: '#1b3556', glyph: 'gate',    status: 'soon', pkg: '' },
+    { id: 'bearing-clash', name: 'Bearing Clash',      tagline: 'Fire. Bounce. Score.',     color: '#8a8f98', glyph: 'bearing', status: 'soon', pkg: '' },
+    { id: 'dot-claim',     name: 'Dot Claim',          tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
+    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
+    { id: 'chess-trainer', name: 'Chess Trainer',      tagline: 'Learn openings by playing', color: '#3e7a22', glyph: 'chess',  status: 'soon', pkg: '' },
+    /* held back from the shelf until renamed / store-checked */
+    { id: 'block-dude',    name: 'Block Dude clone',   tagline: '', color: '#2f8f9d', glyph: 'blocks',  status: 'soon', pkg: '', promo: false },
+    { id: 'double-sum',    name: 'Double Sum 2048',    tagline: '', color: '#e0a75a', glyph: 'sum',     status: 'soon', pkg: '', promo: false },
+    { id: 'drug-warz',     name: 'Drug Warz',          tagline: '', color: '#444',    glyph: 'generic', status: 'soon', pkg: '', promo: false }
+  ];
+
+  /* ---------- purchases (IAP) ----------
+     BP.iap.setProvider({ purchase(sku, cb), restore(cb), price(sku) }) with the Capacitor billing plugin.
+     owned() is cached in the game's Store so the UI works offline; the provider stays the source of truth.
+     Same safety rule as ads: native build + no provider = nothing is granted. */
+  BP.iap = {
+    provider: null, store: null,
+    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    setProvider: function (p) { this.provider = p; },
+    attach: function (store) { this.store = store; },
+    owned: function (sku) { return !!this.store && this.store.get('iap', []).indexOf(sku) >= 0 || (sku !== 'remove_ads' && this.owned('remove_ads') && sku.indexOf('adgated:') === 0); },
+    grant: function (sku) { if (!this.store) return; var o = this.store.get('iap', []); if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
+    price: function (sku, fallback) { try { return (this.provider && this.provider.price && this.provider.price(sku)) || fallback || ''; } catch (e) { return fallback || ''; } },
+    purchase: function (sku, cb) {
+      var self = this;
+      function done(ok) { if (ok) self.grant(sku); cb(!!ok); }
+      if (this.provider && this.provider.purchase) return this.provider.purchase(sku, done);
+      if (!this.devFallback) return cb(false);
+      ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
+        buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+    },
+    restore: function (cb) {
+      var self = this;
+      if (this.provider && this.provider.restore) return this.provider.restore(function (skus) { (skus || []).forEach(function (s) { self.grant(s); }); cb((skus || []).length); });
+      cb(0);
+    }
+  };
+
+  /* The unlock prompt: ad path AND buy path side by side. Ad-free owners skip straight through.
+     BP.ui.unlockChoice({ sku, item:'Walnut Bench', price:'$1.99', placement, onUnlock }) */
+  ui.unlockChoice = function (o) {
+    if (BP.iap.owned(o.sku)) { o.onUnlock('owned'); return; }
+    var body = h('div', { class: 'bp-col' }, [
+      h('div', null, [BP.say('unlockChoose')]),
+      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
+      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
+      ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
+        BP.iap.purchase(o.sku, function (ok) { if (ok) { modal.close(); BP.sfx.play('unlock'); ui.toast(BP.say('owned')); o.onUnlock('buy'); } else ui.toast(BP.say('buyFail')); });
+      } }),
+      h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')])
+    ]);
+    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: 'happy', body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
+    return modal;
+  };
+
+  /* Store/settings rows: "Remove ads" + "Restore purchases" + disclosure line */
+  ui.storeRows = function (container, o) {
+    o = o || {};
+    var wrap = h('div', { class: 'bp-col' });
+    if (!BP.iap.owned('remove_ads')) {
+      wrap.appendChild(h('div', { class: 'bp-card' }, [
+        h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
+        h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
+        ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
+          BP.iap.purchase('remove_ads', function (ok) { ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
+        } })
+      ]));
+    }
+    wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
+      BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
+    } }));
+    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
+    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('adsDisclosure')]));
+    if (container) container.appendChild(wrap);
+    return wrap;
+  };
+
+  /* app icon tile: BP.ui.gameIcon(game, size) -> Node */
+  ui.gameIcon = function (g, size) {
+    size = size || 64;
+    return h('div', {
+      class: 'bp-icon-tile', style: 'width:' + size + 'px;height:' + size + 'px;background:' + g.color,
+      html: '<svg viewBox="0 0 48 48" fill="#fff" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + (BP.glyphs[g.glyph] || BP.glyphs.generic) + '</svg>'
+    });
+  };
+
+  BP.openUrl = function (url) {
+    try { if (root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()) { root.open(url, '_system'); return; } } catch (e) { }
+    root.open(url, '_blank');
+  };
+
+  /* "More from the Workshop" shelf. Skips the current game and promo:false entries. */
+  ui.moreGames = function (container, o) {
+    o = o || {};
+    var cur = o.current || (BP.current && BP.current.id);
+    var wrap = h('div', { class: 'bp-shelf-wrap' }, [h('div', { class: 'bp-h3', style: 'padding:0 16px 8px' }, [BP.say('moreTitle')])]);
+    var shelf = h('div', { class: 'bp-shelf' });
+    BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }).forEach(function (g) {
+      var live = g.status === 'live' && g.pkg;
+      var tile = h('button', { class: 'bp-tile', type: 'button', 'aria-label': g.name + (live ? '' : ', coming soon') }, [
+        ui.gameIcon(g, 64),
+        h('div', { class: 'bp-tile-name' }, [g.name]),
+        h('div', { class: 'bp-tile-tag' }, [live ? g.tagline : 'Coming soon'])
+      ]);
+      tile.addEventListener('click', function () {
+        BP.sfx.play('tap');
+        if (live) BP.openUrl(BP.studioInfo.storeUrl + g.pkg); else ui.toast(BP.say('comingSoon'));
+      });
+      shelf.appendChild(tile);
+    });
+    wrap.appendChild(shelf);
+    if (container) container.appendChild(wrap);
+    return wrap;
+  };
+
+  /* Feedback: category + note -> email (or clipboard if no address is set yet). */
+  ui.feedback = function () {
+    var cat = 'idea', cats = [['bug', 'Bug'], ['idea', 'Idea'], ['love', 'Love it']];
+    var row = h('div', { class: 'bp-row bp-center bp-wrap' });
+    var pills = cats.map(function (c) {
+      var p = h('button', { class: 'bp-pill' + (c[0] === cat ? ' on' : ''), type: 'button' }, [c[1]]);
+      p.addEventListener('click', function () { cat = c[0]; pills.forEach(function (x) { x.classList.remove('on'); }); p.classList.add('on'); BP.sfx.play('tap'); });
+      row.appendChild(p); return p;
+    });
+    var ta = h('textarea', { class: 'bp-textarea', rows: '5', maxlength: '1200', placeholder: 'What happened, or what would make it better?' });
+    var body = h('div', { class: 'bp-col' }, [h('div', null, [BP.say('feedbackBody')]), row, ta]);
+    ui.modal({
+      title: BP.say('feedbackTitle'), mascot: 'happy', body: body, dismissable: true,
+      buttons: [
+        { label: 'Send', kind: 'primary', onClick: function () { BP.sendFeedback(cat, ta.value); } },
+        { label: 'Cancel', kind: 'ghost' }
+      ]
+    });
+  };
+  BP.sendFeedback = function (cat, text) {
+    text = (text || '').trim();
+    if (!text) { ui.toast('Write a quick note first'); return; }
+    var c = BP.current || {}, subject = '[' + (c.name || 'Blue Pickles') + '] ' + cat + ' feedback';
+    var info = '\n\n---\n' + (c.name || '') + ' v' + (c.version || '?') + ' · kit ' + BP.version + ' · ' + ((root.navigator && root.navigator.userAgent) || '').slice(0, 110);
+    var full = text + info, to = BP.studioInfo.feedbackEmail;
+    if (to) {
+      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full));
+      ui.toast(BP.say('feedbackThanks'));
+    } else {
+      try { root.navigator.clipboard.writeText(subject + '\n\n' + full); ui.toast('Copied. Set BP.studioInfo.feedbackEmail to send directly.'); }
+      catch (e) { ui.toast('Set BP.studioInfo.feedbackEmail to enable sending'); }
+    }
+  };
+  /* small ghost button for menus/settings; ui.feedbackButton() */
+  ui.feedbackButton = function (o) {
+    o = o || {};
+    return ui.button(o.label || 'Feedback', { kind: 'ghost', size: o.size || 'sm', icon: 'chat', onClick: ui.feedback });
+  };
+  ui.rateButton = function () {
+    return ui.button('Rate', { kind: 'ghost', size: 'sm', icon: 'star', onClick: function () {
+      var p = BP.current && BP.current.pkg;
+      if (p) BP.openUrl(BP.studioInfo.storeUrl + p); else ui.toast('Rating opens once the game is on Google Play');
+    } });
+  };
+
+  /* Standard menu footer: feedback, rate, studio line, optional shelf. */
+  ui.menuFooter = function (container, o) {
+    o = o || {};
+    var f = h('div', { class: 'bp-footer' });
+    if (o.shelf !== false) ui.moreGames(f);
+    f.appendChild(h('div', { class: 'bp-row bp-center' }, [ui.feedbackButton(), ui.rateButton()]));
+    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + ' · ' + BP.say('noForcedAds')]));
+    if (container) container.appendChild(f);
+    return f;
+  };
+
+  /* call once at startup: adds .bp-app, applies theme/skin, records which game this is.
+     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'}) */
+  BP.init = function (store, info) {
+    var d = root.document;
+    BP.current = info || BP.current || {};
+    if (store) BP.iap.attach(store);
+    d.documentElement.classList.add('bp-app'); d.body.classList.add('bp-app');
+    if (store) { BP.theme.set(store.get('theme', 'dark')); BP.Skins(store).apply(); }
+    root.addEventListener('pointerdown', function () { BP.sfx.unlock(); }, { once: true });
+  };
+
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><!--/BP:JS-->
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+ * 0. UTILS
+ * ===================================================================== */
+const $ = (sel, root) => (root || document).querySelector(sel);
+function h(tag, props) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (k === 'class') e.className = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (let i = 2; i < arguments.length; i++) {
+    const kids = [].concat(arguments[i]);
+    for (const c of kids) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  }
+  return e;
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function todayStr(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function yesterdayStr() { const d = new Date(); d.setDate(d.getDate() - 1); return todayStr(d); }
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* =====================================================================
+ * 1. LEVEL GENERATOR  (pure logic, no DOM - extracted by the Node tests)
+ *
+ * Model: every shape is a set of voxels. The playable surface is the set of exposed voxel
+ * faces ("cells"). A SURFACE GRAPH links each cell to its neighbour in each of 4 tangent
+ * directions, crossing flat joins, convex edges (wrap down a side) and concave edges (climb a
+ * wall) - that is what lets arrows slide around a cube, a ball, a tree or a penguin.
+ * State = (cell, heading) where heading is one of 6 axis directions: 0:+x 1:-x 2:+y 3:-y 4:+z 5:-z.
+ * ===================================================================== */
+// ==== LEVELGEN START
+const LevelGenerator = (function () {
+  const PALETTE = [8, 28, 48, 95, 150, 172, 195, 215, 250, 280, 315, 340]; // arrow hues
+  const AXV = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const BOX_FACES = [2, 4, 0, 5, 1, 3];            // order sides unlock: top, front, right, back, left, bottom
+  // A new shape every 4 benches from bench 25 to bench 100, then they come round again.
+  // The daily only uses the first five (dailyInfo), so dailies are unchanged.
+  const NAMED = ['ball', 'tree', 'penguin', 'pig', 'duck', 'car', 'rocket', 'snowman', 'fish', 'house',
+    'cat', 'mushroom', 'turtle', 'castle', 'whale', 'heart', 'robot', 'apple', 'dino'];
+  const LABELS = { ball: 'Soccer ball', tree: 'Pine tree', penguin: 'Penguin', pig: 'Pig', duck: 'Duck', car: 'Car', rocket: 'Rocket',
+    snowman: 'Snowman', fish: 'Fish', house: 'House', cat: 'Cat', mushroom: 'Mushroom', turtle: 'Turtle', castle: 'Castle',
+    whale: 'Whale', heart: 'Heart', robot: 'Robot', apple: 'Apple', dino: 'Dinosaur' };
+  const ICONS = { ball: '⚽', tree: '🌲', penguin: '🐧', pig: '🐷', duck: '🦆', car: '🚗', rocket: '🚀', snowman: '⛄', fish: '🐟',
+    house: '🏠', cat: '🐱', mushroom: '🍄', turtle: '🐢', castle: '🏰', whale: '🐋', heart: '❤️', robot: '🤖', apple: '🍎', dino: '🦕' };
+
+  // --- seeded RNG: string -> hash -> mulberry32 ---
+  function xmur3(str) {
+    let hh = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) { hh = Math.imul(hh ^ str.charCodeAt(i), 3432918353); hh = (hh << 13) | (hh >>> 19); }
+    return function () {
+      hh = Math.imul(hh ^ (hh >>> 16), 2246822507); hh = Math.imul(hh ^ (hh >>> 13), 3266489909);
+      return (hh ^= hh >>> 16) >>> 0;
+    };
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function rngFromSeed(str) { return mulberry32(xmur3(str)()); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function shuffle(arr, rng) { for (let i = arr.length - 1; i > 0; i--) { const j = (rng() * (i + 1)) | 0; const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+  const opp = a => a ^ 1;
+
+  // ---------- voxel sets ----------
+  const KEY = (x, y, z) => ((x + 64) * 128 + (y + 64)) * 128 + (z + 64);
+  function VoxelSet() {
+    const m = new Map();
+    return {
+      set(x, y, z, c) { m.set(KEY(x, y, z), { x: x, y: y, z: z, c: c | 0 }); },
+      has(x, y, z) { return m.has(KEY(x, y, z)); },
+      list() { return Array.from(m.values()); }
+    };
+  }
+  function box(vs, x0, y0, z0, x1, y1, z1, col) {
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) vs.set(x, y, z, col);
+  }
+  function ellipsoid(vs, cx, cy, cz, rx, ry, rz, col, fn) {
+    for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++)
+      for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++)
+        for (let z = Math.floor(cz - rz); z <= Math.ceil(cz + rz); z++) {
+          const dx = (x - cx) / rx, dy = (y - cy) / ry, dz = (z - cz) / rz;
+          if (dx * dx + dy * dy + dz * dz <= 1) vs.set(x, y, z, fn ? fn(x, y, z) : col);
+        }
+  }
+  function cyl(vs, cx, cz, r, y0, y1, col) {
+    for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) for (let z = Math.floor(cz - r); z <= Math.ceil(cz + r); z++)
+      if ((x - cx) * (x - cx) + (z - cz) * (z - cz) <= r * r) for (let y = y0; y <= y1; y++) vs.set(x, y, z, col);
+  }
+  // colour indices: 0 neutral, 1 dark patch, 2 brown, 3 green, 4 dark green, 5 black, 6 white, 7 orange, 8 pink, 9 light pink, 10 yellow,
+  // 11 red, 12 blue, 13 grey, 14 light blue
+  const SHAPES = {
+    ball() {
+      const vs = new VoxelSet(), phi = (1 + Math.sqrt(5)) / 2, dirs = [];
+      // the 12 icosahedron vertices = pentagon centres: cyclic permutations of (0, +-1, +-phi)
+      for (const s1 of [-1, 1]) for (const s2 of [-1, 1]) {
+        [[0, s1, s2 * phi], [s1, s2 * phi, 0], [s2 * phi, 0, s1]].forEach(v => {
+          const l = Math.hypot(v[0], v[1], v[2]); dirs.push([v[0] / l, v[1] / l, v[2] / l]); });
+      }
+      for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) for (let z = -4; z <= 4; z++) {
+        const d = Math.hypot(x, y, z); if (d > 3.75) continue;
+        let best = -1; for (const q of dirs) best = Math.max(best, (x * q[0] + y * q[1] + z * q[2]) / (d || 1));
+        vs.set(x, y, z, best > 0.88 ? 1 : 0);                 // dark pentagons on white
+      }
+      return vs;
+    },
+    tree() {
+      const vs = new VoxelSet();
+      box(vs, -1, 0, -1, 1, 2, 1, 2);                         // trunk
+      [[3, 9], [4, 7], [5, 7], [6, 5], [7, 5], [8, 3], [9, 3], [10, 1]].forEach(l => {
+        const r = (l[1] - 1) / 2; box(vs, -r, l[0], -r, r, l[0], r, l[0] % 2 ? 3 : 4); });
+      return vs;
+    },
+    penguin() {
+      const vs = new VoxelSet();
+      ellipsoid(vs, 0, 3.5, 0, 3, 4, 2.5, 5, (x, y, z) => (z > 0 && (x / 2.2) ** 2 + ((y - 3.2) / 3.2) ** 2 + (z / 2.8) ** 2 <= 1 ? 6 : 5));
+      ellipsoid(vs, 0, 8, 0, 2.2, 2.2, 2.2, 5);
+      box(vs, 0, 7, 2, 0, 7, 3, 7);                           // beak
+      box(vs, -2, -1, 1, -1, -1, 3, 7); box(vs, 1, -1, 1, 2, -1, 3, 7);   // feet
+      box(vs, 3, 2, -1, 3, 5, 1, 5); box(vs, -3, 2, -1, -3, 5, 1, 5);     // flippers
+      return vs;
+    },
+    pig() {
+      const vs = new VoxelSet();
+      ellipsoid(vs, 0, 3, 0, 2.6, 2.6, 4.2, 8);
+      ellipsoid(vs, 0, 3.8, 5, 2.2, 2.2, 2, 8);
+      box(vs, -1, 3, 7, 1, 4, 8, 9);                          // snout
+      box(vs, -2, 6, 4, -2, 7, 5, 8); box(vs, 2, 6, 4, 2, 7, 5, 8);       // ears
+      [[-2, -1, -3, -2], [1, 2, -3, -2], [-2, -1, 2, 3], [1, 2, 2, 3]].forEach(l => box(vs, l[0], -1, l[2], l[1], 0, l[3], 8));
+      return vs;
+    },
+    duck() {
+      const vs = new VoxelSet();
+      ellipsoid(vs, 0, 2.5, 0, 3, 2.5, 3.6, 10);
+      ellipsoid(vs, 0, 6, 2.4, 2, 2, 2, 10);
+      box(vs, -1, 5, 4, 1, 5, 5, 7);                          // beak
+      box(vs, -2, -1, -1, -1, -1, 1, 7); box(vs, 1, -1, -1, 2, -1, 1, 7);  // feet
+      box(vs, 0, 3, -4, 0, 4, -5, 10);                        // tail
+      return vs;
+    },
+    car() {
+      const vs = new VoxelSet();
+      box(vs, -2, 0, -4, 2, 1, 4, 11);                        // body
+      box(vs, -2, 2, -2, 2, 3, 1, 14);                        // windows
+      box(vs, -2, 4, -2, 2, 4, 1, 11);                        // roof
+      box(vs, -2, 1, 4, -1, 1, 4, 10); box(vs, 1, 1, 4, 2, 1, 4, 10);     // headlights
+      [[-3, -3], [-3, 2], [3, -3], [3, 2]].forEach(w => box(vs, w[0], -1, w[1], w[0], 0, w[1] + 1, 5));   // wheels
+      return vs;
+    },
+    rocket() {
+      const vs = new VoxelSet();
+      cyl(vs, 0, 0, 2.2, 0, 7, 6);                            // body
+      cyl(vs, 0, 0, 1.7, 8, 8, 11); cyl(vs, 0, 0, 1.2, 9, 9, 11); box(vs, 0, 10, 0, 0, 10, 0, 11);   // nose
+      box(vs, 0, 5, 2, 0, 6, 2, 14);                          // window
+      box(vs, 3, 0, 0, 4, 2, 0, 11); box(vs, -4, 0, 0, -3, 2, 0, 11);      // fins
+      box(vs, 0, 0, 3, 0, 2, 4, 11); box(vs, 0, 0, -4, 0, 2, -3, 11);
+      box(vs, -1, -1, -1, 1, -1, 1, 7);                       // flame
+      return vs;
+    },
+    snowman() {
+      const vs = new VoxelSet();
+      ellipsoid(vs, 0, 2.5, 0, 3, 3, 3, 6); ellipsoid(vs, 0, 6.6, 0, 2.2, 2.2, 2.2, 6); ellipsoid(vs, 0, 9.6, 0, 1.7, 1.7, 1.7, 6);
+      box(vs, 0, 9, 2, 0, 9, 3, 7);                           // carrot
+      box(vs, 0, 6, 2, 0, 7, 2, 5);                           // buttons
+      box(vs, -2, 11, -2, 2, 11, 2, 5); box(vs, -1, 12, -1, 1, 13, 1, 5);  // hat
+      return vs;
+    },
+    fish() {
+      const vs = new VoxelSet();
+      ellipsoid(vs, 0, 3, 0, 1.8, 2.6, 4, 7, (x, y, z) => ((z + 9) % 3 === 0 ? 6 : 7));   // stripes
+      box(vs, 0, 2, -5, 0, 4, -5, 7); box(vs, 0, 1, -6, 0, 5, -6, 7);    // tail
+      box(vs, 0, 6, -1, 0, 6, 1, 7);                          // fin
+      box(vs, -1, 4, 2, -1, 4, 2, 5); box(vs, 1, 4, 2, 1, 4, 2, 5);       // eyes
+      return vs;
+    },
+    house() {
+      const vs = new VoxelSet();
+      box(vs, -3, 0, -3, 3, 4, 3, 0);                         // walls
+      [[5, 3], [6, 2], [7, 1], [8, 0]].forEach(l => box(vs, -l[1], l[0], -4, l[1], l[0], 4, 11));   // roof
+      box(vs, 2, 7, 1, 2, 8, 1, 13);                          // chimney
+      box(vs, 0, 0, 3, 0, 1, 3, 2);                           // door
+      box(vs, -2, 2, 3, -2, 2, 3, 14); box(vs, 2, 2, 3, 2, 2, 3, 14);     // windows
+      return vs;
+    },
+    cat() {
+      const vs = new VoxelSet();
+      ellipsoid(vs, 0, 2.5, 0, 2.2, 2.2, 3.4, 13);
+      ellipsoid(vs, 0, 5.6, 2.6, 2, 2, 2, 13);
+      box(vs, -2, 7, 2, -1, 8, 2, 13); box(vs, 1, 7, 2, 2, 8, 2, 13);     // ears
+      box(vs, -1, 6, 4, -1, 6, 4, 10); box(vs, 1, 6, 4, 1, 6, 4, 10);     // eyes
+      box(vs, 0, 5, 4, 0, 5, 4, 8);                           // nose
+      [[-2, -2], [1, -2], [-2, 1], [1, 1]].forEach(l => box(vs, l[0], -1, l[1], l[0] + 1, 0, l[1] + 1, 13));   // legs
+      box(vs, 0, 2, -5, 0, 2, -4, 13); box(vs, 0, 3, -5, 0, 6, -5, 13);    // tail
+      return vs;
+    },
+    mushroom() {
+      const vs = new VoxelSet();
+      cyl(vs, 0, 0, 1.6, 0, 3, 6);                            // stem
+      for (let x = -4; x <= 4; x++) for (let y = 4; y <= 7; y++) for (let z = -4; z <= 4; z++) {   // cap: top half of an ellipsoid, white spots
+        const dx = x / 3.8, dy = (y - 4) / 2.6, dz = z / 3.8;
+        if (dx * dx + dy * dy + dz * dz <= 1) vs.set(x, y, z, (Math.abs(x) + Math.abs(z) + y) % 4 === 0 ? 6 : 11);
+      }
+      return vs;
+    },
+    turtle() {
+      const vs = new VoxelSet();
+      box(vs, -3, 0, -3, 3, 0, 3, 10);                        // belly
+      ellipsoid(vs, 0, 0.5, 0, 3.4, 3, 3.9, 3, (x, y, z) => (Math.abs(x) % 3 === 0 && Math.abs(z) % 3 === 0 ? 4 : 3));
+      box(vs, -1, 0, 4, 1, 2, 5, 3);                          // head
+      box(vs, -1, 2, 5, -1, 2, 5, 5); box(vs, 1, 2, 5, 1, 2, 5, 5);       // eyes
+      [[-4, -3], [3, -3], [-4, 2], [3, 2]].forEach(l => box(vs, l[0], 0, l[1], l[0] + 1, 0, l[1] + 1, 3));   // legs
+      box(vs, 0, 0, -5, 0, 0, -4, 3);                         // tail
+      return vs;
+    },
+    castle() {
+      const vs = new VoxelSet();
+      box(vs, -3, 0, -3, 3, 6, 3, 13);
+      for (let x = -3; x <= 3; x++) for (let z = -3; z <= 3; z++)
+        if ((Math.abs(x) === 3 || Math.abs(z) === 3) && ((x + z) & 1) === 0) vs.set(x, 7, z, 13);   // battlements
+      box(vs, 0, 7, 0, 0, 9, 0, 5); box(vs, 1, 9, 0, 2, 9, 0, 11);         // flag
+      box(vs, -1, 0, 3, 1, 2, 3, 2);                          // door
+      box(vs, -2, 4, 3, -2, 4, 3, 5); box(vs, 2, 4, 3, 2, 4, 3, 5); box(vs, 3, 4, 0, 3, 4, 0, 5);   // windows
+      return vs;
+    },
+    whale() {
+      const vs = new VoxelSet();
+      ellipsoid(vs, 0, 3, 0, 3, 2.6, 5, 12, (x, y, z) => (y <= 1 ? 6 : 12));   // white belly
+      box(vs, 0, 3, -6, 0, 3, -6, 12); box(vs, -3, 3, -7, 3, 3, -7, 12);   // tail flukes
+      box(vs, -2, 3, 3, -2, 3, 3, 5); box(vs, 2, 3, 3, 2, 3, 3, 5);       // eyes
+      return vs;
+    },
+    heart() {
+      const vs = new VoxelSet();
+      for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) {
+        const X = x / 4.6, Y = (y + 0.5) / 4.6, q = X * X + Y * Y - 1;
+        if (q * q * q - X * X * Y * Y * Y <= 0) box(vs, x, y, -1, x, y, 1, 11);
+      }
+      return vs;
+    },
+    robot() {
+      const vs = new VoxelSet();
+      box(vs, -2, 0, -2, 2, 4, 2, 13);                        // body
+      box(vs, -1, 5, -1, 1, 7, 1, 13);                        // head
+      box(vs, -1, 6, 1, -1, 6, 1, 14); box(vs, 1, 6, 1, 1, 6, 1, 14);     // eyes
+      box(vs, 0, 2, 2, 0, 2, 2, 11);                          // chest light
+      box(vs, 0, 8, 0, 0, 9, 0, 5); box(vs, 0, 10, 0, 0, 10, 0, 11);       // antenna
+      box(vs, 3, 2, 0, 3, 4, 0, 13); box(vs, -3, 2, 0, -3, 4, 0, 13);      // arms
+      box(vs, -2, -2, -1, -1, -1, 0, 5); box(vs, 1, -2, -1, 2, -1, 0, 5); // legs
+      return vs;
+    },
+    apple() {
+      const vs = new VoxelSet();
+      ellipsoid(vs, 0, 3.5, 0, 3.6, 3.4, 3.6, 11);
+      box(vs, 0, 7, 0, 0, 8, 0, 2); box(vs, 1, 8, 0, 2, 8, 0, 3);          // stem and leaf
+      return vs;
+    },
+    dino() {
+      const vs = new VoxelSet();
+      ellipsoid(vs, 0, 4, 0, 2.3, 2.4, 3.6, 3);               // body
+      box(vs, -1, 5, 2, 1, 8, 3, 3);                          // neck
+      ellipsoid(vs, 0, 9, 4, 1.6, 1.5, 2.4, 3);               // head
+      box(vs, -1, 9, 5, -1, 9, 5, 5); box(vs, 1, 9, 5, 1, 9, 5, 5);       // eyes
+      box(vs, -1, 3, -6, 1, 4, -4, 3); box(vs, 0, 3, -8, 0, 3, -7, 3);    // tail
+      [[-2, -2], [1, -2], [-2, 1], [1, 1]].forEach(l => box(vs, l[0], 0, l[1], l[0] + 1, 2, l[1] + 1, 3));   // legs
+      box(vs, 0, 7, -1, 0, 7, -1, 10); box(vs, 0, 7, 1, 0, 7, 1, 10);     // back spikes
+      return vs;
+    }
+  };
+
+  // Which stage does level n belong to?
+  //  L1-4: 1 side, L5-8: 2 sides ... L21-24: 6 sides (cube); L25-100: a new shape every 4 levels (NAMED), then repeating.
+  function stageInfo(n, cfg) {
+    cfg = cfg || { threeD: true, animals: true };
+    if (!cfg.threeD) {   // 3D switched off by Flags: classic flat board, grid grows slowly
+      return { kind: 'box', sides: 1, size: clamp(4 + Math.floor((n - 1) / 6), 4, 7), first: false, label: 'Classic' };
+    }
+    if (n <= 24) {
+      const k = Math.floor((n - 1) / 4) + 1, j = (n - 1) % 4;
+      return { kind: 'box', sides: k, size: clamp(4 + Math.floor(j / 2) + Math.floor((k - 1) / 3), 4, 7), first: j === 0,
+        label: k === 1 ? '1 side' : k + ' sides' + (k === 6 ? ' · cube' : '') };
+    }
+    if (!cfg.animals) {   // named shapes switched off: keep cycling cubes with growing size
+      return { kind: 'box', sides: 6, size: clamp(5 + Math.floor((n - 25) / 8), 5, 7), first: false, label: '6 sides · cube' };
+    }
+    const m = n - 25, name = NAMED[Math.floor(m / 4) % NAMED.length];
+    return { kind: 'shape', name: name, sides: 0, first: m % 4 === 0, label: LABELS[name] };
+  }
+
+  // ---------- surface graph ----------
+  function buildSurface(vs, activeAxes, withDecor) {
+    const vox = vs.list();
+    const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    vox.forEach(v => { const p = [v.x, v.y, v.z]; for (let i = 0; i < 3; i++) { if (p[i] < mn[i]) mn[i] = p[i]; if (p[i] > mx[i]) mx[i] = p[i]; } });
+    const ctr = [0, 1, 2].map(i => (mn[i] + mx[i]) / 2);
+    const cells = [], idx = new Map();
+    vox.forEach(v => {
+      for (let n = 0; n < 6; n++) {
+        if (activeAxes && !activeAxes.has(n)) continue;
+        const d = AXV[n];
+        if (!vs.has(v.x + d[0], v.y + d[1], v.z + d[2])) { idx.set(KEY(v.x, v.y, v.z) * 6 + n, cells.length); cells.push({ v: v, n: n }); }
+      }
+    });
+    const N = cells.length;
+    const S = { n: N, cx: new Float32Array(N), cy: new Float32Array(N), cz: new Float32Array(N), nrm: new Uint8Array(N), col: new Uint8Array(N),
+      succC: new Int32Array(N * 6).fill(-1), succH: new Int8Array(N * 6).fill(-1), radius: 1, ext: [mx[0] - mn[0] + 1, mx[1] - mn[1] + 1, mx[2] - mn[2] + 1], decor: [] };
+    let rad = 0;
+    for (let c = 0; c < N; c++) {
+      const v = cells[c].v, n = cells[c].n, a = AXV[n];
+      S.cx[c] = v.x + 0.5 * a[0] - ctr[0]; S.cy[c] = v.y + 0.5 * a[1] - ctr[1]; S.cz[c] = v.z + 0.5 * a[2] - ctr[2];
+      S.nrm[c] = n; S.col[c] = v.c;
+      rad = Math.max(rad, Math.hypot(S.cx[c], S.cy[c], S.cz[c]) + 0.75);
+      for (let hh = 0; hh < 6; hh++) {
+        if ((hh >> 1) === (n >> 1)) continue;
+        const d = AXV[hh], vx = v.x + d[0], vy = v.y + d[1], vz = v.z + d[2];
+        let tc, th;
+        if (vs.has(vx, vy, vz)) {
+          if (vs.has(vx + a[0], vy + a[1], vz + a[2])) { tc = idx.get(KEY(vx + a[0], vy + a[1], vz + a[2]) * 6 + opp(hh)); th = n; }   // concave: climb the wall
+          else { tc = idx.get(KEY(vx, vy, vz) * 6 + n); th = hh; }                                                                      // flat
+        } else { tc = idx.get(KEY(v.x, v.y, v.z) * 6 + hh); th = opp(n); }                                                              // convex: wrap down the side
+        if (tc !== undefined) { S.succC[c * 6 + hh] = tc; S.succH[c * 6 + hh] = th; }                                                   // else: off the active surface = exit
+      }
+    }
+    S.radius = rad;
+    if (withDecor && activeAxes) {            // inactive sides of a partial box are drawn as dim, non-playable panels
+      for (let ax = 0; ax < 6; ax++) {
+        if (activeAxes.has(ax)) continue;
+        const A = ax >> 1, B = (A + 1) % 3, C = (A + 2) % 3, pl = ((ax & 1) ? mn[A] - 0.5 : mx[A] + 0.5) - ctr[A];
+        const lo = [0, 0, 0], hi = [0, 0, 0];
+        [B, C].forEach(k => { lo[k] = mn[k] - 0.5 - ctr[k]; hi[k] = mx[k] + 0.5 - ctr[k]; });
+        const mk = (b, c2) => { const p = [0, 0, 0]; p[A] = pl; p[B] = b; p[C] = c2; return p; };
+        S.decor.push({ axis: ax, pts: [mk(lo[B], lo[C]), mk(hi[B], lo[C]), mk(hi[B], hi[C]), mk(lo[B], hi[C])], c: mk((lo[B] + hi[B]) / 2, (lo[C] + hi[C]) / 2) });
+      }
+    }
+    return S;
+  }
+  function makeSurface(info) {
+    if (info.kind === 'box') {
+      const vs = new VoxelSet(); box(vs, 0, 0, 0, info.size - 1, info.size - 1, info.size - 1, 0);
+      return buildSurface(vs, info.sides >= 6 ? null : new Set(BOX_FACES.slice(0, info.sides)), true);
+    }
+    return buildSurface(SHAPES[info.name](), null, false);
+  }
+
+  // Difficulty ramp: denser boards, longer arrows, more dependencies as levels go up.
+  function params(n) {
+    return { fill: Math.min(0.9, 0.62 + 0.01 * n), minLen: n >= 6 ? 3 : 2, maxLen: clamp(3 + Math.floor(n / 3), 3, 9), candidates: n <= 2 ? 8 : n < 9 ? 24 : 40 };
+  }
+
+  // The exit ray of an arrow depends only on its own body: follow the surface forward from the head
+  // until it leaves the active surface ('exit') or runs back into the arrow's own tail ('loop').
+  function rayOf(S, cells, heads) {
+    const own = new Set(cells);
+    let c = cells[cells.length - 1], hd = heads[heads.length - 1];
+    const ray = []; let guard = S.n + 2;
+    while (guard-- > 0) {
+      const nc = S.succC[c * 6 + hd];
+      if (nc < 0) return { cells: ray, ended: 'exit' };
+      const nh = S.succH[c * 6 + hd];
+      if (own.has(nc)) return nc === cells[0] ? { cells: ray, ended: 'loop' } : null;
+      ray.push(nc); c = nc; hd = nh;
+    }
+    return null;
+  }
+
+  /* One candidate board, built in REVERSE removal order: each new arrow's exit ray must be empty of all
+   * arrows placed before it (so it can leave first), while its body may sit in the way of older arrows'
+   * rays (that creates the blocking dependencies). Removal order = last placed first -> always solvable. */
+  function attempt(rng, p, S) {
+    const N = S.n, occ = new Int16Array(N).fill(-1), arrows = [];
+    const validH = new Array(N);
+    for (let c = 0; c < N; c++) { validH[c] = []; for (let k = 0; k < 6; k++) if ((k >> 1) !== (S.nrm[c] >> 1)) validH[c].push(k); }
+    let filled = 0, tries = N * 30;
+    const target = Math.floor(p.fill * N);
+    while (filled < target && tries-- > 0) {
+      const c0 = (rng() * N) | 0;
+      if (occ[c0] !== -1) continue;
+      const h0 = validH[c0][(rng() * 4) | 0];
+      const len = p.minLen + ((rng() * (p.maxLen - p.minLen + 1)) | 0);
+      const cells = [c0], heads = [h0], own = new Set([c0]);
+      let cc = c0, hf = h0;
+      while (cells.length < len) {                              // grow the body backwards from the head
+        const cand = [];
+        if (cells.length === 1) cand.push(opp(h0));             // first step is straight back
+        else {
+          const straight = opp(hf);
+          const turns = shuffle(validH[cc].filter(d => d !== hf && d !== straight), rng);
+          if (rng() < 0.5) cand.push(straight, turns[0], turns[1]); else cand.push(turns[0], turns[1], straight);
+        }
+        let moved = false;
+        for (const d of cand) {
+          const q = S.succC[cc * 6 + d];
+          if (q < 0 || occ[q] !== -1 || own.has(q)) continue;
+          const hq = opp(S.succH[cc * 6 + d]);                  // forward heading at q (towards cc)
+          cells.push(q); heads.push(hq); own.add(q); cc = q; hf = hq; moved = true; break;
+        }
+        if (!moved) break;
+      }
+      if (cells.length < p.minLen) continue;
+      cells.reverse(); heads.reverse();                          // tail first, head last
+      const r = rayOf(S, cells, heads);
+      if (!r) continue;
+      let ok = true;
+      for (const rc of r.cells) if (occ[rc] !== -1) { ok = false; break; }
+      if (!ok) continue;
+      const arr = [-1];
+      for (let i = 1; i < cells.length; i++) arr.push(S.succH[cells[i - 1] * 6 + heads[i - 1]]);   // arrival heading into each cell
+      const id = arrows.length;
+      for (const c of cells) occ[c] = id;
+      filled += cells.length;
+      arrows.push({ id: id, cells: cells, heads: heads, arr: arr, ray: r.cells, ended: r.ended, hue: PALETTE[(id * 5) % PALETTE.length] });
+    }
+    return arrows;
+  }
+
+  // Solver: repeatedly remove every currently-free arrow. Removing an arrow can only free others, so this
+  // succeeds iff the level is solvable (order of removal never matters).
+  // A locked arrow (level.locks[lockedId] = keyId) can't move until its key arrow is out.
+  // keep: an arrow id that must stay put (used to find which keys can leave without it).
+  function solve(level, keep) {
+    const S = level.S, arrows = level.arrows, occ = new Int16Array(S.n).fill(-1), locks = level.locks || {};
+    arrows.forEach(a => a.cells.forEach(c => { occ[c] = a.id; }));
+    const alive = new Set(arrows.map(a => a.id)), order = [];
+    let rounds = 0, blocked0 = 0, progressed = true;
+    const isFree = a => {
+      if (a.id === keep) return false;
+      const k = locks[a.id]; if (k !== undefined && alive.has(k)) return false;
+      for (const c of a.ray) if (occ[c] !== -1) return false; return true;
+    };
+    while (alive.size && progressed) {
+      progressed = false;
+      const free = [];
+      alive.forEach(id => { if (isFree(arrows[id])) free.push(id); });
+      if (rounds === 0) blocked0 = alive.size - free.length;
+      if (free.length) {
+        progressed = true; rounds++;
+        free.forEach(id => { alive.delete(id); order.push(id); arrows[id].cells.forEach(c => { occ[c] = -1; }); });
+      }
+    }
+    return { ok: alive.size === 0, order: order, rounds: rounds, blocked: blocked0 };
+  }
+
+  function build(seedStr, p, info) {
+    const S = makeSurface(info), rng = rngFromSeed(seedStr);
+    let best = null, bestScore = -1;
+    const total = p.candidates + 80;
+    for (let i = 0; i < total; i++) {
+      if (best && i >= p.candidates) break;
+      const lv = { S: S, arrows: attempt(rng, p, S), stage: info };
+      if (lv.arrows.length < 2) continue;
+      const r = solve(lv);
+      if (!r.ok) continue;                                       // can't happen, but never ship an unsolvable board
+      const score = r.blocked * 4 + r.rounds * 8 + lv.arrows.length;
+      if (score > bestScore) { best = lv; bestScore = score; best.info = r; }
+    }
+    if (!best) throw new Error('generation failed for ' + seedStr);
+    return best;
+  }
+  // Locked arrows: from bench 25 a few arrows that are free at the start get a padlock, and only move once
+  // the arrow with the matching key is out. That makes the order you tap them matter, and gives the big
+  // later boards fewer free arrows at the start. Each key is picked from arrows that can leave while the
+  // locked one stays put, and the whole board is solved again with the locks, so it can never get stuck.
+  function lockCount(n) { return n < 25 ? 0 : n < 45 ? 2 : n < 65 ? 3 : 4; }
+  function addLocks(lv, count, seedStr) {
+    lv.locks = {};
+    if (!count) return lv;
+    const rng = rngFromSeed(seedStr), A = lv.arrows, keys = new Set(), occ = new Int16Array(lv.S.n).fill(-1);
+    A.forEach(a => a.cells.forEach(c => { occ[c] = a.id; }));
+    const free0 = shuffle(A.filter(a => a.ray.every(c => occ[c] === -1)).map(a => a.id), rng);
+    for (const L of free0) {
+      if (Object.keys(lv.locks).length >= count) break;
+      if (keys.has(L)) continue;
+      const cand = solve(lv, L).order.filter(id => id !== L && !keys.has(id) && lv.locks[id] === undefined);
+      if (cand.length < 3) continue;
+      const deep = cand.slice(Math.floor(cand.length / 2));     // later in the clearing order = harder to dig out
+      const K = deep[(rng() * deep.length) | 0];
+      lv.locks[L] = K; keys.add(K);
+      if (!solve(lv).ok) { delete lv.locks[L]; keys.delete(K); }
+    }
+    return lv;
+  }
+  function forLevel(n, cfg) { return addLocks(build('arrow-escape/3d/level/' + n, params(n), stageInfo(n, cfg)), lockCount(n), 'arrow-escape/3d/locks/' + n); }
+  function dailyDifficulty(dateStr) { return 10 + (xmur3('diff/' + dateStr)() % 15); }
+  function dailyInfo(dateStr, cfg) {
+    cfg = cfg || { threeD: true, animals: true };
+    if (!cfg.threeD) return { kind: 'box', sides: 1, size: 5, first: false, label: 'Classic' };
+    const k = xmur3('shape/' + dateStr)() % 6;
+    if (k === 0 || !cfg.animals) return { kind: 'box', sides: 6, size: 5, first: false, label: '6 sides · cube' };
+    return { kind: 'shape', name: NAMED[k - 1], sides: 0, first: false, label: LABELS[NAMED[k - 1]] };
+  }
+  function forDaily(dateStr, cfg) { const lv = build('arrow-escape/3d/daily/' + dateStr, params(dailyDifficulty(dateStr)), dailyInfo(dateStr, cfg)); lv.locks = {}; return lv; }
+
+  // ---------- validation (independent from generation code) ----------
+  function validate(level) {
+    const S = level.S, errs = [], seen = new Set();
+    for (const a of level.arrows) {
+      if (a.cells.length < 2) errs.push('short arrow ' + a.id);
+      a.cells.forEach((c, i) => {
+        if (seen.has(c)) errs.push('overlap at ' + c); seen.add(c);
+        if (i > 0 && S.succC[a.cells[i - 1] * 6 + a.heads[i - 1]] !== c) errs.push('disconnected ' + a.id);
+        if (i > 0 && a.arr[i] !== S.succH[a.cells[i - 1] * 6 + a.heads[i - 1]]) errs.push('bad arrival ' + a.id);
+      });
+      const r = rayOf(S, a.cells, a.heads);
+      if (!r || JSON.stringify(r.cells) !== JSON.stringify(a.ray)) errs.push('ray mismatch ' + a.id);
+    }
+    const locks = level.locks || {}, keyUse = new Set();
+    for (const L in locks) {
+      const K = locks[L];
+      if (!level.arrows[L] || !level.arrows[K] || +L === K) errs.push('bad lock ' + L);
+      if (keyUse.has(K) || locks[K] !== undefined) errs.push('key reused or locked ' + K);
+      keyUse.add(K);
+    }
+    return errs;
+  }
+  // successor function must be reversible: stepping (c,h)->(c2,h2) then (c2,opp h2) must return to (c,opp h)
+  function checkSurface(S) {
+    let bad = 0;
+    for (let c = 0; c < S.n; c++) for (let hh = 0; hh < 6; hh++) {
+      const c2 = S.succC[c * 6 + hh]; if (c2 < 0) continue;
+      const h2 = S.succH[c * 6 + hh];
+      if (S.succC[c2 * 6 + opp(h2)] !== c || S.succH[c2 * 6 + opp(h2)] !== opp(hh)) bad++;
+    }
+    return bad;
+  }
+  function selfTest(maxLevel, dates) {
+    const out = { tested: 0, failures: [], determinism: true, surfaceBad: 0 };
+    const check = (label, lvl, again) => {
+      out.tested++;
+      if (!solve(lvl).ok) out.failures.push(label + ': UNSOLVABLE');
+      const v = validate(lvl); if (v.length) out.failures.push(label + ': ' + v[0]);
+      if (JSON.stringify(lvl.arrows) !== JSON.stringify(again.arrows) || JSON.stringify(lvl.locks) !== JSON.stringify(again.locks)) out.determinism = false;
+    };
+    for (let n = 1; n <= maxLevel; n++) check('L' + n, forLevel(n), forLevel(n));
+    (dates || []).forEach(d => check('D' + d, forDaily(d), forDaily(d)));
+    for (let k = 1; k <= 6; k++) out.surfaceBad += checkSurface(makeSurface({ kind: 'box', sides: k, size: 5 }));
+    NAMED.forEach(nm => { out.surfaceBad += checkSurface(makeSurface({ kind: 'shape', name: nm })); });
+    if (out.surfaceBad) out.failures.push('surface successor not reversible: ' + out.surfaceBad);
+    return out;
+  }
+  return { AXV: AXV, NAMED: NAMED, LABELS: LABELS, ICONS: ICONS, lockCount: lockCount, params: params, stageInfo: stageInfo, makeSurface: makeSurface, forLevel: forLevel, forDaily: forDaily,
+    dailyDifficulty: dailyDifficulty, solve: solve, validate: validate, checkSurface: checkSurface, selfTest: selfTest };
+})();
+// ==== LEVELGEN END
+const AXV = LevelGenerator.AXV;
+
+/* =====================================================================
+ * 2. STORAGE  (localStorage in try/catch, falls back to memory)
+ * ===================================================================== */
+const Storage = (function () {
+  const KEY = 'arrowEscape3d.v1';
+  const defaults = { level: 1, best: 0, coins: 50, noAds: false, sound: true, vibrate: true, tutorialDone: false, tut3d: false, tutLock: false,
+    cleared: 0, perfect: 0, dailyDone: 0, streak: 0, bestStreak: 0, lastReward: '', dailyChallengeDate: '', dailyTryDate: '', sinceAd: 0, uid: '', stars: {}, xpPaid: {}, remoteFlags: null, remoteAt: 0, flagDebug: {} };
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const MAX_BENCH = 5000;                               // far past any real save; stops a damaged one freezing Benches
+  // Saved data is checked field by field: a wrong type or an out-of-range value goes back to its default.
+  function sane(raw) {
+    const d = Object.assign({}, defaults, { stars: {}, xpPaid: {}, flagDebug: {} });
+    if (!isObj(raw)) return d;
+    for (const k in defaults) {
+      const v = raw[k], def = defaults[k];
+      if (typeof def === 'boolean') { if (typeof v === 'boolean') d[k] = v; }
+      else if (typeof def === 'string') { if (typeof v === 'string') d[k] = v; }
+      else if (typeof def === 'number') { if (typeof v === 'number' && isFinite(v)) d[k] = Math.max(k === 'level' ? 1 : 0, Math.floor(v)); }
+      if ((k === 'level' || k === 'best') && d[k] > MAX_BENCH) d[k] = MAX_BENCH;
+    }
+    const starsOf = (src, dst) => { if (isObj(src)) for (const k in src) { const n = src[k]; if (/^[1-9]\d*$/.test(k) && (n === 1 || n === 2 || n === 3)) dst[k] = n; } };
+    starsOf(raw.stars, d.stars); starsOf(raw.xpPaid, d.xpPaid);
+    // xpPaid = stars already paid in XP per bench; it survives Reset so a bench never pays first-clear XP twice.
+    for (const k in d.stars) d.xpPaid[k] = Math.max(d.xpPaid[k] || 0, d.stars[k]);
+    d.remoteFlags = isObj(raw.remoteFlags) ? raw.remoteFlags : null;
+    if (isObj(raw.flagDebug)) d.flagDebug = raw.flagDebug;
+    return d;
+  }
+  let data = sane(null);
+  try { const raw = localStorage.getItem(KEY); if (raw) data = sane(JSON.parse(raw)); } catch (e) { /* private mode, unreadable save etc. */ }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ } }
+  // Reset keeps the player id (stable feature rollout), the cached remote flags, the settings and
+  // today's daily try, and the XP already paid per bench (Ryan, Nov 27: no first-clear XP again after a reset).
+  const KEEP = ['uid', 'xpPaid', 'remoteFlags', 'remoteAt', 'flagDebug', 'sound', 'vibrate', 'dailyTryDate', 'dailyChallengeDate'];
+  return {
+    get: k => data[k],
+    set: (k, v) => { data[k] = v; save(); },
+    patch: o => { Object.assign(data, o); save(); },
+    reset: () => { const keep = {}; KEEP.forEach(k => { keep[k] = data[k]; }); data = Object.assign(sane(null), keep); save(); }
+  };
+})();
+
+/* =====================================================================
+ * 2b. FLAGS - feature switches, remote kill switch, gradual rollout
+ *
+ * Each feature can set:
+ *   on           false = off for everyone (kill switch)
+ *   rollout      0-100 = share of players who get it. Stable per player, so raising 30 -> 60
+ *                keeps the first 30% in and nobody loses something they already have.
+ *   unlockLevel  player must reach this level before the feature appears (drip-feed)
+ *   from         'YYYY-MM-DD' = not before this date (scheduled release)
+ * Child features (PARENT) also need their parent switched on.
+ *
+ * Priority: #flags debug override > remote config (REMOTE_URL, cached) > DEFAULTS below.
+ * The last good remote config is cached, so kill switches still work offline.
+ * Changes apply when the next level or screen starts. A level in progress never changes.
+ * ===================================================================== */
+const Flags = (function () {
+  // ---- EDIT ME ----
+  const REMOTE_URL = '';   // e.g. 'https://YOUR-HOST/arrow-escape-flags.json'. '' = bundled DEFAULTS only.
+  const REFRESH_MS = 10 * 60 * 1000;
+  const DEFAULTS = {
+    '3d':               { on: true, rollout: 100, unlockLevel: 1 },   // 3D sides (off = classic flat boards)
+    '3d.animals':       { on: true, rollout: 100, unlockLevel: 25 },  // the 19 named shapes (Shape Pack)
+    'daily.challenge':  { on: true, rollout: 100, unlockLevel: 1 },
+    'daily.reward':     { on: true, rollout: 100, unlockLevel: 1 },
+    'powerup.hint':     { on: true, rollout: 100, unlockLevel: 1 },
+    'powerup.undo':     { on: true, rollout: 100, unlockLevel: 1 },
+    'shop':             { on: true, rollout: 100, unlockLevel: 1 },
+    'stats':            { on: true, rollout: 100, unlockLevel: 1 },
+    'purchases':        { on: true, rollout: 100, unlockLevel: 1 },   // sawdust pack, Remove ads, Restore purchases
+    'shelf':            { on: true, rollout: 100, unlockLevel: 1 },   // "More from the Workshop"
+    'feedback':         { on: true, rollout: 100, unlockLevel: 1 },   // Feedback + Rate
+    'ads.rewarded':     { on: true, rollout: 100, unlockLevel: 1 },
+    'backButton':       { on: true, rollout: 100, unlockLevel: 1 }    // Android Back (Capacitor App plugin) and Escape
+  };
+  const PARENT = { '3d.animals': '3d' };
+  const NAMES = Object.keys(DEFAULTS);
+
+  function uid() {
+    let u = Storage.get('uid');
+    if (!u) { u = 'p' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); Storage.set('uid', u); }
+    return u;
+  }
+  function bucket(name) {                       // stable 0-99 per player per feature
+    const s = uid() + '|' + name; let x = 2166136261;
+    for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
+    x = Math.imul(x ^ (x >>> 15), 2246822507); x ^= x >>> 13;
+    return (x >>> 0) % 100;
+  }
+  // Keep only known features and valid fields; anything malformed is ignored.
+  function clean(raw) {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    for (const k of NAMES) {
+      const r = raw[k]; if (!r || typeof r !== 'object') continue;
+      const e = {};
+      if (typeof r.on === 'boolean') e.on = r.on;
+      if (typeof r.rollout === 'number' && isFinite(r.rollout)) e.rollout = clampN(Math.round(r.rollout), 0, 100);
+      if (Number.isInteger(r.unlockLevel)) e.unlockLevel = Math.max(1, r.unlockLevel);
+      if (typeof r.from === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.from)) e.from = r.from;
+      out[k] = e;
+    }
+    return out;
+  }
+  function remote() { return clean(Storage.get('remoteFlags')); }
+  function debugOv() { return Storage.get('flagDebug') || {}; }
+  function effective(name) { return Object.assign({}, DEFAULTS[name], remote()[name] || {}); }
+
+  function on(name) {
+    if (!DEFAULTS[name]) return true;          // unknown names never hide anything by accident
+    const dbg = debugOv()[name];
+    if (dbg && typeof dbg.on === 'boolean') return dbg.on && (!PARENT[name] || on(PARENT[name]));
+    const c = effective(name);
+    if (!c.on) return false;
+    if (PARENT[name] && !on(PARENT[name])) return false;
+    if (c.from && todayStr() < c.from) return false;
+    if (c.unlockLevel > 1 && (Storage.get('level') || 1) < c.unlockLevel) return false;
+    if (c.rollout < 100 && bucket(name) >= c.rollout) return false;
+    return true;
+  }
+  // What the level generator needs to know.
+  function levelCfg() { return { threeD: on('3d'), animals: on('3d.animals') && BP.iap.owned(SHAPE_SKU) }; }
+
+  function refresh(done) {
+    if (!REMOTE_URL || typeof fetch !== 'function') { done && done(false); return; }
+    let ac = null; try { ac = new AbortController(); } catch (e) { /* old webview */ }
+    const timer = setTimeout(() => { try { ac && ac.abort(); } catch (e) { /* ignore */ } }, 4000);
+    const url = REMOTE_URL + (REMOTE_URL.indexOf('?') < 0 ? '?' : '&') + 'v=' + Date.now();
+    fetch(url, { cache: 'no-store', signal: ac ? ac.signal : undefined })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(j => {
+        if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('bad config');
+        Storage.patch({ remoteFlags: clean(j), remoteAt: Date.now() }); done && done(true);
+      })
+      .catch(() => { done && done(false); })
+      .then(() => clearTimeout(timer));
+  }
+  function maybeRefresh() {
+    if (!REMOTE_URL) return;
+    if (Date.now() - (Storage.get('remoteAt') || 0) > REFRESH_MS) refresh();
+  }
+  function start() {
+    maybeRefresh();                                     // on launch
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') maybeRefresh();   // and when the app comes back
+    });
+  }
+
+  /* ---- debug panel: open with #flags in the URL ---- */
+  function cycle(name) {               // config -> forced ON -> forced OFF -> config
+    const d = Object.assign({}, debugOv()), cur = d[name] && typeof d[name].on === 'boolean' ? d[name].on : undefined;
+    if (cur === undefined) d[name] = { on: true }; else if (cur) d[name] = { on: false }; else delete d[name];
+    Storage.set('flagDebug', d);
+  }
+  function debugPanel() {
+    let m;
+    const rows = NAMES.map(n => {
+      const c = effective(n), dbg = debugOv()[n], forced = !!dbg && typeof dbg.on === 'boolean';
+      const why = [c.on ? null : 'off in config', c.rollout < 100 ? c.rollout + '% rollout' : null,
+        c.unlockLevel > 1 ? 'from level ' + c.unlockLevel : null, c.from ? 'from ' + c.from : null,
+        PARENT[n] ? 'needs ' + PARENT[n] : null, 'your bucket ' + bucket(n)].filter(Boolean).join(' · ');
+      return h('div', { class: 'row' },
+        h('div', { class: 'rt' }, h('b', null, (on(n) ? '✓ ' : '✗ ') + n), h('small', null, why)),
+        h('button', { class: 'bp-btn bp-btn--ghost bp-btn--sm', onclick: () => { cycle(n); m.close(); debugPanel(); } },
+          forced ? (dbg.on ? 'forced ON' : 'forced OFF') : 'config'));
+    });
+    const remoteTxt = !REMOTE_URL ? 'no REMOTE_URL set (bundled defaults only)'
+      : Storage.get('remoteAt') ? 'last synced ' + new Date(Storage.get('remoteAt')).toLocaleString() : 'never synced';
+    m = UI.modal({
+      title: 'Feature flags',
+      body: [h('p', { class: 'muted' }, 'Remote: ' + remoteTxt), h('p', { class: 'muted' }, 'Forced values override everything. Changes apply to the next level you start.')].concat(rows),
+      buttons: [
+        { label: 'Apply & reload this level', cls: 'primary', onClick: () => Game.startLevel(Storage.get('level'), false) },
+        { label: 'Refresh remote now', close: false, onClick: () => refresh(ok => UI.toast(ok ? 'Remote config updated' : 'Could not reach remote config')) },
+        { label: 'Clear all forced values', onClick: () => { Storage.set('flagDebug', {}); debugPanel(); } },
+        { label: 'Close' }
+      ]
+    });
+  }
+
+  return { on: on, levelCfg: levelCfg, refresh: refresh, maybeRefresh: maybeRefresh, start: start, debugPanel: debugPanel,
+    NAMES: NAMES, DEFAULTS: DEFAULTS, bucket: bucket, effective: effective };
+})();
+
+/* =====================================================================
+ * 3. BLUE PICKLES KIT WIRING  (sound, haptics, purchases, rewarded ads)
+ *    The kit owns the audio, the purchase flow and the ad calls. This section only maps game
+ *    events onto them, so the rules here stay in one place.
+ * ===================================================================== */
+const BPS = BP.Store('arrow-escape');              // kit save namespace (IAP ownership, theme, skins, XP)
+const PLAY_ID = 'com.bluepickles.arrowescape';     // Google Play app ID (also the Capacitor appId)
+const SHAPE_SKU = 'adgated:shapes';                 // the 19 named shapes
+const SHAPE_PRICE = '$1.99';
+const PLAY_MAP = { slide: 'pop', error: 'error', fail: 'lose', win: 'win', coin: 'coin', click: 'tap', unlock: 'unlock' };
+function play(n) { if (Storage.get('sound')) BP.sfx.play(PLAY_MAP[n] || n); }
+const Sfx = {
+  unlock() { BP.sfx.unlock(); },
+  slide() { play('slide'); }, error() { play('error'); }, fail() { play('fail'); },
+  win() { play('win'); }, coin() { play('coin'); }, click() { play('click'); }
+};
+const Haptics = {
+  buzz(p) { if (Storage.get('vibrate')) BP.haptic(p); },
+  tap() { this.buzz(12); }, error() { this.buzz([40, 50, 40]); }, win() { this.buzz([20, 40, 20, 40, 90]); }
+};
+
+/* Purchases: BP.iap is the only place that decides ownership. Remove ads and the shape pack are
+ * SKUs; the sawdust pack is consumable. A legacy save with noAds set is migrated once. */
+const IAP = {
+  ownsAdFree() { return BP.iap.owned('remove_ads'); },
+  // A damaged kit save crashed the game at launch (purchase list not a list) or turned XP into text.
+  repair() {
+    const iap = BPS.get('iap', []);
+    if (!Array.isArray(iap)) BPS.set('iap', typeof iap === 'string' && iap ? [iap] : []);
+    else if (iap.some(x => typeof x !== 'string')) BPS.set('iap', iap.filter(x => typeof x === 'string'));
+    const xp = BPS.get('xp', 0);
+    if (typeof xp !== 'number' || !isFinite(xp) || xp < 0) BPS.set('xp', Math.max(0, Math.floor(Number(xp)) || 0));
+  },
+  migrate() { if (Storage.get('noAds') && !BP.iap.owned('remove_ads')) BP.iap.grant('remove_ads'); },
+  buySawdust(cb) {
+    BP.iap.purchase('coins_500', ok => { if (ok) Game.addCoins(500); cb && cb(ok); });
+  }
+};
+
+/* Rewarded ads only. There is no interstitial or banner anywhere in this game.
+ * showRewarded(onReward, onClosed): onReward runs only after the kit reports a completed view. */
+const AdService = {
+  showRewarded(onReward, onClosed, placement) {
+    if (!Flags.on('ads.rewarded')) { BP.ui.toast('Video rewards are off right now'); return; }
+    if (IAP.ownsAdFree()) { onReward(); return; }                  // Remove ads: offers are hidden, so this is a fallback only
+    BP.ads.showRewarded(placement || 'arrow.reward', ok => { if (ok) onReward(); else if (onClosed) onClosed(); });
+  }
+};
+
+/* =====================================================================
+ * 6. RENDERER  (canvas 2D, orthographic 3D projection, painter's algorithm)
+ *  - faces are projected, back-face culled and depth sorted; each arrow piece is drawn right after
+ *    the face it lies on, so arrows on the far side are hidden correctly
+ *  - drag to rotate, tap to pick a cell
+ * ===================================================================== */
+const Renderer = (function () {
+  const MODEL = [null, [48, 52, 64], [150, 102, 64], [70, 160, 88], [46, 128, 74], [52, 56, 70], [250, 250, 252], [246, 156, 44], [246, 168, 184], [252, 200, 208], [250, 214, 64],
+    [214, 58, 58], [70, 120, 210], [150, 156, 168], [150, 210, 240]];
+  const LIGHT = (function () { const v = [0.35, 0.85, 0.4], l = Math.hypot(v[0], v[1], v[2]); return v.map(a => a / l); })();
+  let cv, ctx, dpr = 1, W = 300, H = 300, S = null, st = null, scale = 30, dark = false;
+  const view = { yaw: -0.6, pitch: 0.6, locked: false, tw: null, zoom: 1 };
+  let tg = { cy: 1, sy: 0, cp: 1, sp: 0 };
+  const nzA = [0, 0, 0, 0, 0, 0];
+  const anims = new Set(), parts = [];
+  let raf = 0, lastT = 0, items = [], hintId = -1, drag = null, colorCache = new Map(), mq = null;
+  const ptrs = new Map(); let pinch = null;
+  const api = { onDrag: null };
+
+  function cc(c) { return [S.cx[c], S.cy[c], S.cz[c]]; }
+  function setTrig() { tg = { cy: Math.cos(view.yaw), sy: Math.sin(view.yaw), cp: Math.cos(view.pitch), sp: Math.sin(view.pitch) }; }
+  function proj(x, y, z) {
+    const x1 = x * tg.cy + z * tg.sy, z1 = -x * tg.sy + z * tg.cy;
+    const y2 = y * tg.cp - z1 * tg.sp, z2 = y * tg.sp + z1 * tg.cp;
+    return [W / 2 + x1 * scale, H / 2 - y2 * scale, z2];
+  }
+  function nzOfVec(v) { const z1 = -v[0] * tg.sy + v[2] * tg.cy; return v[1] * tg.sp + z1 * tg.cp; }
+
+  /* ---- colours ---- */
+  function faceCol(ci, ax) {
+    const key = ci * 6 + ax; let s = colorCache.get(key); if (s) return s;
+    const base = ci === 0 ? PAL.face : MODEL[ci].map(v => dark ? v * 0.85 : v);
+    const d = AXV[ax][0] * LIGHT[0] + AXV[ax][1] * LIGHT[1] + AXV[ax][2] * LIGHT[2], sh = 0.62 + 0.38 * (d * 0.5 + 0.5);
+    s = 'rgb(' + base.map(v => Math.round(Math.min(255, v * sh))).join(',') + ')'; colorCache.set(key, s); return s;
+  }
+  function decorCol(ax) {
+    const key = 100 + ax; let s = colorCache.get(key); if (s) return s;
+    const base = PAL.decor;
+    const d = AXV[ax][0] * LIGHT[0] + AXV[ax][1] * LIGHT[1] + AXV[ax][2] * LIGHT[2], sh = 0.7 + 0.3 * (d * 0.5 + 0.5);
+    s = 'rgb(' + base.map(v => Math.round(v * sh)).join(',') + ')'; colorCache.set(key, s); return s;
+  }
+  // Canvas colours are read from the kit tokens. The key covers the theme and the skin (inline vars on <html>),
+  // so a switch in either one re-reads the palette on the next frame.
+  let palKey = null;
+  let PAL = { face: [236, 239, 246], decor: [206, 210, 222], danger: '#e5384f', grid: 'rgba(0,0,0,0.12)', dot: 'rgba(0,0,0,0.20)' };
+  function rgbOf(s) {
+    const hex = /^#([0-9a-f]{6})$/i.exec(s);
+    if (hex) { const v = parseInt(hex[1], 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; }
+    const m = /rgba?\(([^)]+)\)/.exec(s);
+    return m ? m[1].split(',').slice(0, 3).map(Number) : [128, 128, 128];
+  }
+  function refreshTheme() {
+    const key = BP.theme.get() + '|' + (document.documentElement.getAttribute('style') || '');
+    if (key === palKey) return;
+    palKey = key; dark = BP.theme.get() === 'dark';
+    PAL = { face: rgbOf(BP.color('surface2')), decor: rgbOf(BP.color('bg2')), danger: BP.color('danger'), grid: BP.color('line'), dot: BP.color('muted') };
+    colorCache = new Map();
+  }
+  const arrowCol = (a, hue) => 'hsl(' + hue + ',78%,' + (dark ? 62 : 44) + '%)';
+
+  /* ---- geometry helpers ---- */
+  function cornersOf(c) {
+    const ax = S.nrm[c] >> 1, a1 = (ax + 1) % 3, a2 = (ax + 2) % 3, out = [];
+    const sg = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    for (let i = 0; i < 4; i++) { const p = [S.cx[c], S.cy[c], S.cz[c]]; p[a1] += 0.5 * sg[i][0]; p[a2] += 0.5 * sg[i][1]; out.push(proj(p[0], p[1], p[2])); }
+    return out;
+  }
+  function fit() {
+    const R = S.radius + 0.15;
+    scale = (view.locked ? 0.93 * Math.min(W, H) / Math.max(S.ext[0], S.ext[2]) : 0.94 * (Math.min(W, H) / 2) / R) * view.zoom;
+  }
+  function resize() {
+    const p = cv.parentElement; const w = p.clientWidth || 300, hh = p.clientHeight || 300;
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    W = w; H = hh; cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr);
+    if (S) fit();
+    redraw();
+  }
+
+  /* ---- pieces: per-cell 3D polylines of every arrow ---- */
+  function buildPieces() {
+    st.pieceAt = new Array(S.n).fill(null);
+    for (const a of st.arrows) {
+      a.pieces = []; const L = a.cells.length;
+      for (let i = 0; i < L; i++) {
+        const c = a.cells[i], ctr = cc(c), pts = [];
+        if (i > 0) { const v = AXV[a.arr[i]]; pts.push([ctr[0] - 0.5 * v[0], ctr[1] - 0.5 * v[1], ctr[2] - 0.5 * v[2]]); }
+        pts.push(ctr);
+        if (i < L - 1) { const v = AXV[a.heads[i]]; pts.push([ctr[0] + 0.5 * v[0], ctr[1] + 0.5 * v[1], ctr[2] + 0.5 * v[2]]); }
+        let head = null;
+        if (i === L - 1) head = headTri(ctr, AXV[a.heads[i]], S.nrm[c]);
+        const pc = { pts: pts, head: head, tail: i === 0 };
+        a.pieces.push(pc); st.pieceAt[c] = pc;
+      }
+    }
+  }
+  function headTri(p, dir, nAxis) {
+    const tv = cross(dir, AXV[nAxis]);
+    return headTriV(p, dir, tv);
+  }
+  function headTriV(p, d, t) {
+    const tip = [p[0] + 0.4 * d[0], p[1] + 0.4 * d[1], p[2] + 0.4 * d[2]];
+    const b = [p[0] - 0.08 * d[0], p[1] - 0.08 * d[1], p[2] - 0.08 * d[2]];
+    return [tip, [b[0] + 0.31 * t[0], b[1] + 0.31 * t[1], b[2] + 0.31 * t[2]], [b[0] - 0.31 * t[0], b[1] - 0.31 * t[1], b[2] - 0.31 * t[2]]];
+  }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function norm3(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+
+  /* ---- drawing primitives ---- */
+  const OUT = 'rgba(0,0,0,0.42)';
+  function drawHead(tri, color, ox) {
+    const P = tri.map(p => { const q = proj(p[0], p[1], p[2]); return [q[0] + ox, q[1]]; });
+    ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); ctx.lineTo(P[1][0], P[1][1]); ctx.lineTo(P[2][0], P[2][1]); ctx.closePath();
+    ctx.fillStyle = color; ctx.strokeStyle = OUT; ctx.lineWidth = Math.max(2, 0.07 * scale); ctx.lineJoin = 'round'; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color; ctx.fill();
+  }
+  function strokeRun(P, color, tailCircle) {
+    const lw = 0.34 * scale, ow = Math.max(2, 0.07 * scale);
+    const path = () => { ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]); };
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = OUT; ctx.lineWidth = lw + ow; ctx.lineCap = 'butt'; path(); ctx.stroke();
+    if (tailCircle) { ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(P[0][0], P[0][1], (lw + ow) / 2, 0, 6.2832); ctx.fill(); }
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round'; path(); ctx.stroke();
+  }
+  function drawPiece(pc, color, alpha, ox) {
+    const P = pc.pts.map(p => { const q = proj(p[0], p[1], p[2]); return [q[0] + ox, q[1]]; });
+    ctx.globalAlpha = alpha;
+    strokeRun(P, color, pc.tail);
+    if (pc.head) drawHead(pc.head, color, ox);
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---- lock and key badges: a padlock on a locked arrow's tail, a key on its key arrow, same colour ---- */
+  const PAIR = ['#f2b705', '#19a7ce', '#d94fb5', '#6cc24a'];
+  function drawBadge(c, b, alpha, ox) {
+    const q = proj(S.cx[c], S.cy[c], S.cz[c]), x = q[0] + ox, y = q[1], r = Math.max(7, 0.27 * scale);
+    ctx.globalAlpha = alpha; ctx.fillStyle = PAIR[b.pair % PAIR.length]; ctx.strokeStyle = OUT; ctx.lineWidth = Math.max(1.5, 0.05 * scale);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = Math.max(1.5, r * 0.18); ctx.lineCap = 'round';
+    if (b.kind === 'lock') {
+      ctx.beginPath(); ctx.arc(x, y - r * 0.1, r * 0.3, Math.PI, 0); ctx.stroke();
+      ctx.fillRect(x - r * 0.42, y - r * 0.1, r * 0.84, r * 0.58);
+    } else {
+      ctx.beginPath(); ctx.arc(x - r * 0.3, y, r * 0.24, 0, 6.2832); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x - r * 0.06, y); ctx.lineTo(x + r * 0.56, y); ctx.moveTo(x + r * 0.38, y); ctx.lineTo(x + r * 0.38, y + r * 0.3); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---- arrow effects (shake / blink / hint / fade-in) ---- */
+  function fxOf(a, now) {
+    let alpha = 1, ox = 0, color = arrowCol(a, a.hue);
+    const f = a.fx;
+    if (now < f.shake) { const t = 1 - (f.shake - now) / 450; ox = Math.sin(t * Math.PI * 6) * (1 - t) * 0.13 * scale; color = PAL.danger; }
+    if (now < f.blink) alpha = 0.25 + 0.75 * Math.abs(Math.cos((f.blink - now) / 750 * Math.PI * 4));
+    if (now < f.fade) alpha = Math.min(alpha, 1 - (f.fade - now) / 320);
+    if (a.id === hintId) alpha = Math.min(alpha, 0.55 + 0.45 * Math.sin(now / 130));
+    return { alpha: Math.max(0.05, alpha), ox: ox, color: color };
+  }
+
+  /* ---- sliding animation path: body + ghost continuation + straight run-out ---- */
+  function buildPath(a) {
+    const pts = [], L = a.cells.length;
+    const push = (p, n) => pts.push({ p: p, n: n });
+    for (let i = 0; i < L; i++) {
+      const c = a.cells[i], ctr = cc(c); push(ctr, S.nrm[c]);
+      if (i < L - 1) { const v = AXV[a.heads[i]]; push([ctr[0] + 0.5 * v[0], ctr[1] + 0.5 * v[1], ctr[2] + 0.5 * v[2]], S.nrm[c]); }
+    }
+    let c = a.cells[L - 1], hd = a.heads[L - 1], ctr = cc(c), v = AXV[hd];
+    push([ctr[0] + 0.5 * v[0], ctr[1] + 0.5 * v[1], ctr[2] + 0.5 * v[2]], S.nrm[c]);
+    const ghost = a.ended === 'exit' ? a.ray.length : Math.min(a.ray.length, L + 3);
+    let exited = a.ended === 'exit' && a.ray.length === 0;
+    for (let k = 0; k < ghost; k++) {
+      const nc = S.succC[c * 6 + hd]; if (nc < 0) { exited = true; break; }
+      const nh = S.succH[c * 6 + hd]; c = nc; hd = nh; ctr = cc(c); v = AXV[hd];
+      push(ctr, S.nrm[c]); push([ctr[0] + 0.5 * v[0], ctr[1] + 0.5 * v[1], ctr[2] + 0.5 * v[2]], S.nrm[c]);
+    }
+    if (a.ended === 'exit') {                                    // fly straight off the surface
+      const last = pts[pts.length - 1].p, d = AXV[hd], e = L + 2.5;
+      push([last[0] + d[0] * e, last[1] + d[1] * e, last[2] + d[2] * e], S.nrm[c]);
+    }
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].p[0] - pts[i - 1].p[0], pts[i].p[1] - pts[i - 1].p[1], pts[i].p[2] - pts[i - 1].p[2]));
+    let bodyLen = 0; // distance from tail centre to head centre
+    for (let i = 1; i < 2 * L - 1; i++) bodyLen += Math.hypot(pts[i].p[0] - pts[i - 1].p[0], pts[i].p[1] - pts[i - 1].p[1], pts[i].p[2] - pts[i - 1].p[2]);
+    return { pts: pts, cum: cum, bodyLen: bodyLen, D: cum[cum.length - 1] - bodyLen, dir: AXV[hd] };
+  }
+  function slice(path, d0, d1) {
+    const pts = path.pts, cum = path.cum, n = pts.length;
+    const at = d => {
+      let i = 1; while (i < n - 1 && cum[i] < d) i++;
+      const seg = cum[i] - cum[i - 1] || 1, t = clampN((d - cum[i - 1]) / seg, 0, 1), a = pts[i - 1].p, b = pts[i].p;
+      return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], n: pts[i - 1].n };
+    };
+    const out = [at(Math.max(0, d0))];
+    for (let i = 1; i < n - 1; i++) if (cum[i] > d0 && cum[i] < d1) out.push(pts[i]);
+    out.push(at(Math.min(cum[n - 1], d1)));
+    return out;
+  }
+  function drawSliding(r) {
+    const nodes = slice(r.path, r.front - r.path.bodyLen, r.front);
+    const color = arrowCol(r.a, r.a.hue); ctx.globalAlpha = r.alpha;
+    let run = [];
+    const flush = () => { if (run.length >= 2) strokeRun(run, color, false); run = []; };
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const vis = nzA[nodes[i].n] > 0.02 || nzA[nodes[i + 1].n] > 0.02;
+      if (!vis) { flush(); continue; }
+      if (!run.length) { const q = proj.apply(null, nodes[i].p); run.push([q[0], q[1]]); }
+      const q2 = proj.apply(null, nodes[i + 1].p); run.push([q2[0], q2[1]]);
+    }
+    flush();
+    const last = nodes[nodes.length - 1], prev = nodes[nodes.length - 2];
+    if (last && prev && nzA[last.n] > 0.02) {
+      const d = norm3([last.p[0] - prev.p[0], last.p[1] - prev.p[1], last.p[2] - prev.p[2]]);
+      const t = norm3(cross(d, AXV[last.n]));
+      drawHead(headTriV(last.p, d, t), color, 0);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---- main draw ---- */
+  function draw(now) {
+    refreshTheme(); setTrig();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (!S || !st) return;
+    for (let a = 0; a < 6; a++) nzA[a] = nzOfVec(AXV[a]);
+    items.length = 0;
+    for (let c = 0; c < S.n; c++) if (nzA[S.nrm[c]] > 0.02) items.push({ k: 0, i: c, d: proj(S.cx[c], S.cy[c], S.cz[c])[2] });
+    for (const dc of S.decor) if (nzA[dc.axis] > 0.02) items.push({ k: 1, i: dc, d: proj(dc.c[0], dc.c[1], dc.c[2])[2] });
+    items.sort((p, q) => p.d - q.d);
+    const gridCol = PAL.grid, dotCol = PAL.dot;
+    ctx.lineJoin = 'round'; ctx.lineWidth = 1;
+    for (const it of items) {
+      ctx.lineWidth = 1; ctx.lineCap = 'butt'; ctx.lineJoin = 'round';   // arrow strokes change these; reset per face
+      if (it.k === 1) {
+        const P = it.i.pts.map(p => proj(p[0], p[1], p[2])); it.poly = P;
+        ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let j = 1; j < 4; j++) ctx.lineTo(P[j][0], P[j][1]); ctx.closePath();
+        ctx.fillStyle = decorCol(it.i.axis); ctx.fill(); ctx.strokeStyle = gridCol; ctx.stroke();
+        continue;
+      }
+      const c = it.i, P = cornersOf(c); it.poly = P;
+      ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let j = 1; j < 4; j++) ctx.lineTo(P[j][0], P[j][1]); ctx.closePath();
+      ctx.fillStyle = faceCol(S.col[c], S.nrm[c]); ctx.fill(); ctx.strokeStyle = gridCol; ctx.stroke();
+      const id = st.occ[c];
+      if (id < 0) {
+        const q = proj(S.cx[c], S.cy[c], S.cz[c]);
+        ctx.fillStyle = dotCol; ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(1.2, 0.05 * scale * Math.sqrt(Math.max(0.2, nzA[S.nrm[c]]))), 0, 6.2832); ctx.fill();
+      } else {
+        const a = st.arrows[id], f = fxOf(a, now);
+        drawPiece(st.pieceAt[c], f.color, f.alpha, f.ox);
+        const b = st.badges && c === a.cells[0] ? st.badges[id] : null;
+        if (b && !(b.kind === 'lock' && st.arrows[b.other].removed)) drawBadge(c, b, f.alpha, f.ox);
+      }
+    }
+    anims.forEach(r => drawSliding(r));
+    for (const q of parts) {
+      const pp = proj(q.p[0], q.p[1], q.p[2]), k = q.life / q.max;
+      ctx.globalAlpha = k; ctx.fillStyle = 'hsl(' + q.hue + ',85%,' + (dark ? 64 : 52) + '%)';
+      ctx.beginPath(); ctx.arc(pp[0], pp[1], Math.max(1, 0.12 * scale * (0.4 + k)), 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---- frame loop ---- */
+  function effectsActive(now) {
+    if (hintId >= 0) return true;
+    if (st) for (const a of st.arrows) if (now < a.fx.shake || now < a.fx.blink || now < a.fx.fade) return true;
+    return false;
+  }
+  function loop() { if (!raf) raf = requestAnimationFrame(frame); }
+  function redraw() { loop(); }
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(48, lastT ? now - lastT : 16); lastT = now;
+    const t = performance.now();
+    anims.forEach(r => {
+      const a = r.a;
+      if (a.token !== r.token) { anims.delete(r); return; }
+      const p = clampN((t - r.t0) / r.dur, 0, 1);
+      r.front = r.path.bodyLen + r.path.D * p * p;
+      r.alpha = r.fade ? 1 - clampN((p - 0.6) / 0.4, 0, 1) : 1;
+      if (p >= 1) anims.delete(r);
+    });
+    if (view.tw) {
+      const w = view.tw, u0 = clampN((t - w.t0) / w.dur, 0, 1), u = u0 < 0.5 ? 2 * u0 * u0 : 1 - Math.pow(-2 * u0 + 2, 2) / 2;
+      view.yaw = w.y0 + (w.y1 - w.y0) * u; view.pitch = w.p0 + (w.p1 - w.p0) * u;
+      if (u0 >= 1) view.tw = null;
+    }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const q = parts[i]; q.life -= dt;
+      if (q.life <= 0) { parts.splice(i, 1); continue; }
+      q.p[0] += q.v[0] * dt; q.p[1] += q.v[1] * dt - 0.0000006 * dt * dt; q.p[2] += q.v[2] * dt;
+    }
+    if (ctx) draw(t);
+    if (anims.size || parts.length || view.tw || effectsActive(t)) loop(); else lastT = 0;
+  }
+
+  /* ---- input ---- */
+  function pointIn(P, x, y) {
+    let sgn = 0;
+    for (let i = 0; i < 4; i++) {
+      const a = P[i], b = P[(i + 1) % 4], cr = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+      if (cr !== 0) { const s = cr > 0 ? 1 : -1; if (sgn && s !== sgn) return false; sgn = s; }
+    }
+    return true;
+  }
+  function pick(x, y) {
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i]; if (!it.poly) continue;
+      if (pointIn(it.poly, x, y)) return it.k === 0 ? it.i : -1;
+    }
+    return -1;
+  }
+  function init() {
+    cv = $('#board'); ctx = cv.getContext('2d');
+    const dist2 = () => { const a = Array.from(ptrs.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+    cv.addEventListener('pointerdown', e => {
+      e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+      ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+      if (ptrs.size === 2) { pinch = { d0: dist2() || 1, z0: view.zoom }; drag.moved = true; }     // two fingers = zoom, never a tap
+    });
+    cv.addEventListener('pointermove', e => {
+      if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch && ptrs.size >= 2) { view.zoom = clampN(pinch.z0 * dist2() / pinch.d0, 0.8, 3.2); if (S) fit(); loop(); return; }
+      if (!drag) return;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) drag.moved = true;
+      if (drag.moved && !view.locked && !pinch) {
+        view.tw = null; view.yaw += (e.clientX - drag.lx) * 0.011; view.pitch = clampN(view.pitch + (e.clientY - drag.ly) * 0.011, -Math.PI / 2, Math.PI / 2);
+        if (api.onDrag) api.onDrag(); loop();
+      }
+      drag.lx = e.clientX; drag.ly = e.clientY;
+    });
+    cv.addEventListener('pointerup', e => {
+      ptrs.delete(e.pointerId);
+      if (pinch) { if (ptrs.size < 2) { pinch = null; drag = null; } return; }
+      if (!drag) return; const d = drag; drag = null;
+      if (!d.moved) { const r = cv.getBoundingClientRect(); Game.tap(pick(e.clientX - r.left, e.clientY - r.top)); }
+    });
+    cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); pinch = null; drag = null; });
+    cv.addEventListener('wheel', e => { e.preventDefault(); view.zoom = clampN(view.zoom * Math.exp(-e.deltaY * 0.0015), 0.8, 3.2); if (S) fit(); loop(); }, { passive: false });
+    window.addEventListener('resize', resize);
+    try { mq = window.matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener && mq.addEventListener('change', () => { colorCache = new Map(); redraw(); }); } catch (e) { /* ignore */ }
+  }
+
+  /* ---- public API ---- */
+  function build(state, opts) {
+    st = state; S = st.S; anims.clear(); parts.length = 0; hintId = -1; view.tw = null; colorCache = new Map();
+    opts = opts || {};
+    view.locked = st.info.kind === 'box' && st.info.sides === 1;
+    view.zoom = st.info.kind === 'shape' ? 1.15 : 1;
+    if (view.locked) { view.yaw = 0; view.pitch = Math.PI / 2; }
+    else if (st.info.kind === 'box') { view.yaw = -0.6; view.pitch = 0.62; }
+    else { view.yaw = -0.7; view.pitch = 0.42; }
+    for (const a of st.arrows) { a.token = 0; a.fx = { shake: 0, blink: 0, fade: 0 }; }
+    buildPieces(); resize();
+    if (opts.spin && !view.locked) spin();
+  }
+  function tween(y1, p1, dur) { view.tw = { t0: performance.now(), dur: dur, y0: view.yaw, y1: y1, p0: view.pitch, p1: p1 }; loop(); }
+  function spin() { tween(view.yaw + Math.PI * 2, view.pitch, 1500); }
+  function focusCell(c) {
+    if (view.locked || !S) return;
+    const ax = S.nrm[c], n = AXV[ax];
+    const p1 = n[1] > 0.5 ? 1.1 : n[1] < -0.5 ? -1.1 : 0.5;
+    let y1 = view.yaw;
+    if (Math.abs(n[1]) < 0.5) { const t = Math.atan2(-n[0], n[2]); const dy = ((t - view.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; y1 = view.yaw + dy; }
+    // only rotate if the cell is not already comfortably visible
+    setTrig(); if (nzOfVec(n) > 0.45) return;
+    tween(y1, p1, 520);
+  }
+  function slideOut(a) {
+    const path = buildPath(a), dur = Math.min(950, 300 + path.D * 55);
+    a.token++;
+    anims.add({ a: a, path: path, t0: performance.now(), dur: dur, token: a.token, front: path.bodyLen, alpha: 1, fade: a.ended === 'loop' });
+    loop();
+  }
+  function restore(a) { a.token++; a.fx.fade = performance.now() + 320; loop(); }
+  function shake(a, blocker) { const t = performance.now(); a.fx.shake = t + 450; if (blocker) blocker.fx.blink = t + 750; loop(); }
+  function setHint(a) { hintId = a ? a.id : -1; loop(); }
+  function clearHint() { hintId = -1; loop(); }
+  function pop(a) {
+    const c = a.cells[a.cells.length - 1], n = AXV[S.nrm[c]];
+    for (let i = 0; i < 14; i++) {
+      const sp = 0.0016 + Math.random() * 0.004;
+      parts.push({ p: [S.cx[c], S.cy[c], S.cz[c]], v: [n[0] * 0.003 + (Math.random() - 0.5) * sp * 2, n[1] * 0.003 + (Math.random() - 0.5) * sp * 2, n[2] * 0.003 + (Math.random() - 0.5) * sp * 2], life: 540, max: 540, hue: a.hue });
+    }
+    loop();
+  }
+  function cellScreen(c) { setTrig(); const q = proj(S.cx[c], S.cy[c], S.cz[c]); return { x: q[0], y: q[1] }; }
+  api.init = init; api.build = build; api.slideOut = slideOut; api.restore = restore; api.shake = shake; api.pop = pop;
+  api.setHint = setHint; api.clearHint = clearHint; api.focusCell = focusCell; api.spin = spin; api.cellScreen = cellScreen;
+  api.isLocked = () => view.locked; api.renderNow = () => { if (ctx) draw(performance.now()); };
+  api._view = view; api._resize = resize;
+  return api;
+})();
+
+/* =====================================================================
+ * 7. UI  (HUD + screens, built from Blue Pickles kit parts: BP.ui.modal, result, levelGrid,
+ *         storeRows, unlockChoice, rewardedButton, toast)
+ * ===================================================================== */
+const COST = { hint: 20, undo: 15 };
+const MAX_LIVES = 5;
+const BENCH_PAGE = 12;                                  // benches are revealed 12 at a time
+
+const UI = (function () {
+  let lastLives = 3;
+  const adsOn = () => Flags.on('ads.rewarded') && !IAP.ownsAdFree();
+
+  // Compatibility shim: call sites pass {title, body, buttons:[{label, cls, onClick}], dismiss}.
+  // Everything is drawn by the kit.
+  function modal(o) {
+    const btns = (o.buttons || []).map(b => ({
+      label: b.label, icon: b.icon,
+      kind: b.kind || (b.cls === 'primary' ? 'primary' : b.cls === 'good' ? 'teal' : 'ghost'),
+      onClick: b.onClick
+    }));
+    const body = o.body ? h('div', { class: 'bp-col' }, o.body) : null;
+    return BP.ui.modal({ title: o.title, mascot: o.mascot, body: body, buttons: btns, dismissable: o.dismiss !== false, cls: o.cls });
+  }
+  function toast(msg) { BP.ui.toast(msg); }
+
+  function updateHud() {
+    const st = Game.state; if (!st) return;
+    const lvl = $('#lvl'); lvl.textContent = '';
+    lvl.append(st.mode === 'daily' ? 'Daily Challenge' : 'Bench ' + st.num, h('small', null, st.info.label));
+    const hearts = $('#hearts'); hearts.textContent = '';
+    const n = Math.max(3, st.lives);
+    for (let i = 0; i < n; i++) {
+      const lose = st.lives < lastLives && i === st.lives;
+      const e = h('span', { class: 'heart ' + (i < st.lives ? 'on' : 'off') + (lose ? ' lose' : '') });
+      e.innerHTML = BP.icons.heart;
+      hearts.append(e);
+    }
+    lastLives = st.lives;
+    $('#coinN').textContent = Storage.get('coins');
+    const coins = Storage.get('coins');
+    $('#btnHint').classList.toggle('poor', coins < COST.hint);
+    $('#btnUndo').classList.toggle('poor', coins < COST.undo);
+    $('#btnUndo').classList.toggle('dim', !st.stack.length);
+    $('#btnHint').hidden = !Flags.on('powerup.hint');
+    $('#btnUndo').hidden = !Flags.on('powerup.undo');
+  }
+  // one list row: title, optional sub line, and a kit button on the right
+  function row(title, sub, btnLabel, onClick, disabled, kind) {
+    const b = BP.ui.button(btnLabel, { kind: kind || 'primary', size: 'sm', onClick: onClick });
+    if (disabled) b.disabled = true;
+    return h('div', { class: 'srow' }, h('div', { class: 'rt' }, h('b', null, title), sub ? h('small', null, sub) : null), b);
+  }
+  function currentStreak() {
+    const last = Storage.get('lastReward');
+    return (last === todayStr() || last === yesterdayStr()) ? Storage.get('streak') : 0;
+  }
+
+  function menu() {
+    let m;
+    const go = (label, kind, fn) => BP.ui.button(label, { kind: kind, block: true, onClick: () => { m.close(); fn(); } });
+    const body = h('div', { class: 'bp-col' });
+    if (Flags.on('daily.reward')) body.append(h('div', { class: 'bp-sub' }, '🔥 Daily streak: ' + currentStreak() + ' day' + (currentStreak() === 1 ? '' : 's')));
+    if (Flags.on('daily.challenge')) body.append(go('Daily Challenge' + (Daily.challengeDone() ? ' ✓' : Daily.tried() ? ' (practice)' : ''), 'primary', () => Game.startDaily()));
+    if (Flags.on('daily.reward')) body.append(go(Daily.canClaim() ? 'Daily Reward (ready!)' : 'Daily Reward (claimed)', 'gold', () => Daily.canClaim() ? dailyReward() : toast('Come back tomorrow!')));
+    body.append(go('Benches', 'teal', benches));
+    if (Flags.on('3d')) body.append(go('Map', 'teal', map));
+    if (Flags.on('shop')) body.append(go('Shop', 'ghost', shop));
+    if (Flags.on('stats')) body.append(go('Stats', 'ghost', stats));
+    body.append(go('Settings', 'ghost', settings));
+    if (Flags.on('feedback')) BP.ui.menuFooter(body, { shelf: Flags.on('shelf') });
+    else if (Flags.on('shelf')) BP.ui.moreGames(body);
+    m = BP.ui.modal({ title: 'Menu', body: body, buttons: [{ label: 'Close', kind: 'ghost' }], dismissable: true });
+  }
+  function benches() {
+    const lvl = Storage.get('level'), stars = Storage.get('stars') || {};
+    const count = BENCH_PAGE * (Math.floor((lvl - 1) / BENCH_PAGE) + 1);
+    const holder = h('div');
+    let m;
+    BP.ui.levelGrid(holder, {
+      count: count,
+      state: i => ({ locked: i + 1 > lvl, stars: stars[i + 1] || 0 }),
+      onPick: i => { m.close(); Game.startLevel(i + 1, false); }
+    });
+    m = BP.ui.modal({ title: 'Benches', body: holder, buttons: [{ label: 'Close', kind: 'ghost' }], dismissable: true });
+  }
+  // Map: every group of 4 benches with what it is, where you are and what's coming next.
+  function groupAt(n) {
+    if (n <= 24) { const k = Math.floor((n - 1) / 4) + 1; return { start: k * 4 - 3, icon: k === 6 ? '🧊' : '🪵', label: k === 1 ? '1 side' : k === 6 ? '6 sides (cube)' : k + ' sides', shape: false }; }
+    const m = Math.floor((n - 25) / 4), name = LevelGenerator.NAMED[m % LevelGenerator.NAMED.length];
+    return { start: 25 + m * 4, icon: LevelGenerator.ICONS[name], label: LevelGenerator.LABELS[name], shape: true };
+  }
+  function nextShape(n) {               // the next group after bench n, and how many benches away it starts
+    const g = groupAt(groupAt(n).start + 4);
+    return { g: g, inN: g.start - n };
+  }
+  function map() {
+    const lvl = Storage.get('level'), owned = BP.iap.owned(SHAPE_SKU) && Flags.on('3d.animals');
+    const last = Math.max(100, groupAt(lvl).start + 8), list = h('div', { style: 'max-height:58vh;overflow:auto;text-align:left' });
+    let shownNext = false;
+    for (let s = 1; s <= last; s += 4) {
+      const g = groupAt(s), e = s + 3, here = lvl >= s && lvl <= e, done = lvl > e;
+      let status = done ? '✓' : here ? 'You are here' : '';
+      if (!done && !here && !shownNext) { status = 'Next: in ' + (s - lvl) + (s - lvl === 1 ? ' bench' : ' benches'); shownNext = true; }
+      const extra = LevelGenerator.lockCount(s) > LevelGenerator.lockCount(s - 1) ? (s === 25 ? ' · 🔒 locked arrows start' : ' · more 🔒 locked arrows') : '';
+      const label = g.shape && !owned ? g.label + ' (Shape Pack, cube until then)' : g.label;
+      list.append(h('div', { class: 'stat', style: (done || here) ? '' : 'opacity:0.6' },
+        h('span', null, g.icon + ' ' + label + extra), h('b', null, status || ('Benches ' + s + '-' + e))));
+    }
+    list.append(h('div', { class: 'bp-sub' }, 'After bench 100 the shapes come round again.'));
+    modal({ title: 'Map', body: [list], buttons: [{ label: 'Close', kind: 'ghost' }] });
+  }
+  function stats() {
+    const S = k => Storage.get(k);
+    const line = (a, b) => h('div', { class: 'stat' }, h('span', null, a), h('b', null, b));
+    modal({ title: 'Stats', body: [line('Benches cleared', S('cleared')), line('Perfect (3★) clears', S('perfect')),
+      line('Furthest bench', S('best') || '-'), line('Daily challenges', S('dailyDone')),
+      line('Daily reward streak', currentStreak()), line('Best streak', S('bestStreak'))],
+      buttons: [{ label: 'Close', kind: 'ghost' }] });
+  }
+  function settings() {
+    let m;
+    const body = h('div', { class: 'bp-col' }, [
+      BP.ui.switchRow({ label: 'Sound', checked: Storage.get('sound'), onChange: v => { Storage.set('sound', v); BP.sfx.enable(v); if (v) Sfx.click(); } }),
+      BP.ui.switchRow({ label: 'Vibration', checked: Storage.get('vibrate'), onChange: v => { Storage.set('vibrate', v); if (v) Haptics.tap(); } }),
+      BP.ui.button('Theme: ' + (BP.theme.get() === 'dark' ? 'Dark' : 'Light') + ' (tap to switch)', { kind: 'ghost', block: true, onClick: () => {
+        BPS.set('theme', BP.theme.toggle()); toast('Theme changed'); } }),
+      Flags.on('feedback') ? BP.ui.feedbackButton({ size: 'md' }) : null,
+      Flags.on('feedback') ? BP.ui.rateButton() : null,
+      BP.ui.button('Reset progress', { kind: 'danger', block: true, onClick: () => confirmBox('Reset benches, Sawdust and stats? Purchases stay on your account.', () => {
+        Storage.reset(); Game.startLevel(1, false); updateHud(); toast('Progress reset'); }) })
+    ]);
+    m = BP.ui.modal({ title: 'Settings', body: body, buttons: [{ label: 'Close', kind: 'ghost' }], dismissable: true });
+  }
+  function confirmBox(msg, yes) {
+    modal({ title: 'Are you sure?', body: [h('p', null, msg)], buttons: [{ label: 'Yes', cls: 'primary', onClick: yes }, { label: 'Cancel', kind: 'ghost' }] });
+  }
+  function shop() {
+    let m;
+    const st = Game.state, playing = !!st && !st.over, ads = adsOn();
+    const body = h('div', { class: 'bp-col' });
+    body.append(h('div', { class: 'bp-sub' }, 'You have ' + Storage.get('coins') + ' Sawdust'));
+    const rows = h('div');
+    if (ads) {
+      rows.append(row('+1 Life', 'Watch a short ad' + (playing ? '' : ' (during a bench)'), '▶ Watch',
+        () => { m.close(); AdService.showRewarded(() => Game.grantLife()); }, !playing || st.lives >= MAX_LIVES));
+      if (Flags.on('powerup.hint')) rows.append(row('Free Hint', 'Watch a short ad', '▶ Watch',
+        () => { m.close(); AdService.showRewarded(() => Game.applyHint()); }, !playing));
+      if (Flags.on('powerup.undo')) rows.append(row('Free Undo', 'Watch a short ad', '▶ Watch',
+        () => { m.close(); AdService.showRewarded(() => Game.applyUndo()); }, !Game.canUndo()));
+    }
+    if (Flags.on('purchases')) {
+      rows.append(row('500 Sawdust', 'Instant top-up', BP.iap.price('coins_500', '$0.99'), () => {
+        m.close(); IAP.buySawdust(ok => toast(ok ? '+500 Sawdust' : BP.say('buyFail'))); }, false, 'gold'));
+    }
+    body.append(rows);
+    if (Flags.on('purchases')) BP.ui.storeRows(body, { price: '$2.99', onChange: () => updateHud() });
+    m = BP.ui.modal({ title: 'Shop', body: body, buttons: [{ label: 'Close', kind: 'ghost' }], dismissable: true });
+  }
+  function needCoins(kind) {
+    const btns = [];
+    if (adsOn()) btns.push({ label: 'Watch ad: free ' + kind, kind: 'gold', onClick: () => AdService.showRewarded(() => kind === 'hint' ? Game.applyHint() : Game.applyUndo()) });
+    if (Flags.on('shop')) btns.push({ label: 'Get Sawdust', kind: 'teal', onClick: shop });
+    btns.push({ label: 'Cancel', kind: 'ghost' });
+    modal({ title: 'Not enough Sawdust', body: [h('p', null, (kind === 'hint' ? 'A hint' : 'An undo') + ' costs ' + COST[kind] + ' Sawdust.')], buttons: btns });
+  }
+  // Shape pack gate: ad or purchase, both permanent. "Not now" keeps the cube version of the bench.
+  function shapesGate(n, then) {
+    if (!Flags.on('purchases')) return;                  // purchases switched off: keep the cube version, no offer
+    const adsWas = BP.ads.enabled; BP.ads.enabled = adsOn();   // the kit draws its ad button only while ads are enabled
+    try { BP.ui.unlockChoice({ sku: SHAPE_SKU, item: 'the Shape Pack (19 shapes: ball, tree, penguin, rocket, dinosaur and more)', price: SHAPE_PRICE,
+      placement: 'unlock:shapes', onUnlock: () => { BP.iap.grant(SHAPE_SKU); then(); } }); }
+    finally { BP.ads.enabled = adsWas; }
+  }
+  function dailyReward() {
+    const st = Daily.nextStreak(), amt = Daily.rewardFor(st);
+    modal({
+      title: 'Daily reward', dismiss: false,
+      body: [h('p', { class: 'big' }, '🎁'), h('p', { class: 'bp-sub' }, 'Day ' + st + ' streak'), h('p', { style: 'font-size:26px;font-weight:800' }, '+' + amt + ' Sawdust'),
+        h('p', { class: 'muted' }, 'Come back every day for bigger rewards!')],
+      buttons: [{ label: 'Claim', cls: 'good', onClick: () => { Daily.claim(); Sfx.coin(); Haptics.tap(); } }]
+    });
+  }
+  // end-of-bench card: kit result, with the stars rule computed by Game.win
+  function win(info) {
+    const m = BP.ui.result({
+      win: true, stars: info.stars, score: info.score, par: info.par, xp: info.xp, sawdust: info.reward,
+      onNext: () => Game.next(), onRetry: () => Game.restart(), onHome: () => { Game.next(); menu(); }
+    });
+    if (info.mode !== 'daily' && Flags.on('3d') && m && m.el) {
+      const nx = nextShape(info.num), b = m.el.querySelector('.bp-modal-body');
+      if (b) b.appendChild(h('div', { class: 'bp-sub', style: 'margin-top:8px' },
+        'Next up: ' + nx.g.icon + ' ' + nx.g.label + (nx.inN === 1 ? ', next bench' : ' in ' + nx.inN + ' benches')));
+    }
+  }
+  function fail() {
+    Sfx.fail();
+    let m;
+    const body = h('div', { class: 'bp-col' }, [
+      h('div', { class: 'bp-sub' }, 'A blocked arrow cost you the last heart.'),
+      adsOn() ? BP.ui.rewardedButton({ label: 'Watch ad: +1 life & continue', placement: 'continue',
+        onReward: () => { m.close(); Game.grantLife(); }, onFail: () => toast(BP.say('adFail')) }) : null
+    ]);
+    m = BP.ui.modal({ title: 'Out of lives', mascot: 'sad', body: body, dismissable: false, buttons: [
+      { label: 'Retry', kind: 'primary', icon: 'retry', onClick: () => Game.restart() },
+      { label: 'Menu', kind: 'ghost', onClick: () => { Game.restart(); menu(); } }
+    ] });
+  }
+  function selfTestScreen() {
+    const dates = []; for (let i = 0; i < 30; i++) { const d = new Date(2026, 9, 20 + i); dates.push(todayStr(d)); }
+    const t0 = performance.now(); const r = LevelGenerator.selfTest(120, dates); const ms = Math.round(performance.now() - t0);
+    modal({ title: 'Generator self-test', body: [h('p', null, r.tested + ' boards checked in ' + ms + 'ms'),
+      h('p', { style: 'font-weight:800;color:' + (r.failures.length ? 'var(--bp-danger)' : 'var(--bp-pickle-light)') }, r.failures.length ? r.failures.length + ' FAILURES: ' + r.failures.slice(0, 3).join('; ') : 'All solvable ✓'),
+      h('p', null, 'Deterministic: ' + (r.determinism ? 'yes ✓' : 'NO'))], buttons: [{ label: 'Close', kind: 'ghost' }] });
+  }
+  return { modal: modal, toast: toast, updateHud: updateHud, menu: menu, map: map, nextShape: nextShape, groupAt: groupAt, benches: benches, stats: stats, settings: settings, shop: shop,
+    needCoins: needCoins, shapesGate: shapesGate, dailyReward: dailyReward, win: win, fail: fail, selfTestScreen: selfTestScreen };
+})();
+
+/* =====================================================================
+ * 8. TUTORIAL (level 1 tap hint, first 3D level "drag to rotate")
+ * ===================================================================== */
+const Tutorial = {
+  el: null, el3d: null,
+  maybe() {
+    this.dismiss(true); this.drag(true);
+    const st = Game.state; if (!st || st.mode !== 'level') return;
+    if (st.num === 1 && !Storage.get('tutorialDone')) {
+      const a = Game.freeArrows()[0]; if (!a) return;
+      const q = Renderer.cellScreen(a.cells[a.cells.length - 1]);
+      this.el = h('div', null,
+        h('div', { class: 'tutmsg' }, 'Tap an arrow to slide it out the way it points. If something blocks it, you lose a ♥.'),
+        h('div', { class: 'ripple', style: 'left:' + q.x + 'px;top:' + q.y + 'px' }),
+        h('div', { class: 'hand', style: 'left:' + q.x + 'px;top:' + q.y + 'px' }, '👆'));
+      $('#tut').append(this.el);
+      Renderer.setHint(a);
+    } else if (Object.keys(st.lockOf).length && !Storage.get('tutLock')) {
+      this.el = h('div', { class: 'tutmsg bottom' }, '🔒 A locked arrow can\'t move until the arrow with the same-colour 🔑 key is out.');
+      $('#tut').append(this.el); this.lockTip = true;
+    } else if (!Renderer.isLocked() && !Storage.get('tut3d')) {
+      this.el3d = h('div', { class: 'tutmsg bottom' }, '↻ Drag to rotate, pinch to zoom. Arrows slide over edges!');
+      $('#tut').append(this.el3d);
+    }
+  },
+  dismiss(silent) {
+    if (!this.el) return;
+    this.el.remove(); this.el = null; Renderer.clearHint();
+    if (!silent) Storage.set(this.lockTip ? 'tutLock' : 'tutorialDone', true);
+    this.lockTip = false;
+  },
+  drag(silent) {
+    if (!this.el3d) return;
+    this.el3d.remove(); this.el3d = null;
+    if (!silent) Storage.set('tut3d', true);
+  }
+};
+
+/* =====================================================================
+ * 9. DAILY (reward streak + daily challenge helpers)
+ * ===================================================================== */
+const Daily = {
+  canClaim() { return todayStr() > Storage.get('lastReward'); },      // dates compare as text; a clock set back can't claim again
+  nextStreak() { return Storage.get('lastReward') === yesterdayStr() ? Storage.get('streak') + 1 : 1; },
+  rewardFor(streak) { return 20 + 10 * Math.min(streak - 1, 6); },    // 20 ... 80 coins
+  claim() {
+    if (!this.canClaim()) return;
+    const st = this.nextStreak();
+    Storage.patch({ streak: st, bestStreak: Math.max(st, Storage.get('bestStreak')), lastReward: todayStr() });
+    Game.addCoins(this.rewardFor(st));
+  },
+  challengeDone() { return Storage.get('dailyChallengeDate') === todayStr(); },
+  // one scored try a day: the first move on a day's board uses it
+  tried(d) { d = d || todayStr(); return d <= Storage.get('dailyTryDate') || d <= Storage.get('dailyChallengeDate'); }   // a day already played, or earlier
+};
+
+/* =====================================================================
+ * 10. GAME  (state + rules)
+ * ===================================================================== */
+const Game = {
+  state: null,
+
+  init() {
+    // Kit first: theme default, then BP.init wires the skin and the store that owns purchases.
+    if (BPS.get('theme', null) == null) BPS.set('theme', window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    BP.init(BPS, { id: 'arrow-escape', name: 'Arrow Escape', version: '2.2.0', pkg: PLAY_ID });
+    IAP.repair();
+    IAP.migrate();
+    BP.sfx.enable(!!Storage.get('sound'));
+    $('#btnMenu').innerHTML = BP.icons.gear;
+    $('#btnCoins .sd').innerHTML = BP.icons.sawdust;
+    Renderer.init(); Renderer.onDrag = () => Tutorial.drag();
+    $('#btnMenu').onclick = () => { Sfx.unlock(); UI.menu(); };
+    $('#btnCoins').onclick = () => { Sfx.unlock(); if (Flags.on('shop')) UI.shop(); };
+    $('#btnHint').onclick = () => { Sfx.unlock(); this.requestHint(); };
+    $('#btnUndo').onclick = () => { Sfx.unlock(); this.requestUndo(); };
+    $('#btnRestart').onclick = () => { Sfx.unlock(); this.restart(); };
+    this.startLevel(Storage.get('level'), false);
+    if (Daily.canClaim() && Flags.on('daily.reward')) UI.dailyReward();
+    if (location.hash === '#test') UI.selfTestScreen();
+    if (location.hash === '#flags') Flags.debugPanel();
+    Flags.start();
+    Back.start();
+  },
+
+  // Boards are the same every time for a bench and settings, so a few are kept; building one can take
+  // a noticeable moment on a phone for the bigger benches.
+  boards: new Map(),
+  board(n, cfg) {
+    const key = n + '|' + (cfg.threeD ? 1 : 0) + (cfg.animals ? 1 : 0);
+    let lv = this.boards.get(key);
+    if (!lv) { lv = LevelGenerator.forLevel(n, cfg); this.boards.set(key, lv); while (this.boards.size > 4) this.boards.delete(this.boards.keys().next().value); }
+    return lv;
+  },
+  prebuild(n) { try { if (n >= 1 && n <= Storage.get('level')) this.board(n, Flags.levelCfg()); } catch (e) { /* built again on start */ } },
+
+  addCoins(n) { Storage.set('coins', Storage.get('coins') + n); UI.updateHud(); },
+  spend(n) { if (Storage.get('coins') < n) return false; Storage.set('coins', Storage.get('coins') - n); UI.updateHud(); return true; },
+
+  startLevel(n, announce) {
+    const cfg = Flags.levelCfg();                                       // animals only when the shape pack is owned
+    const info = LevelGenerator.stageInfo(n, { threeD: true, animals: true });
+    const shapeBench = Flags.on('3d') && Flags.on('3d.animals') && info.kind === 'shape';
+    this.begin({ mode: 'level', num: n, level: this.board(n, cfg) }, announce !== false);
+    // First level of a shape bench without the pack: offer ad or purchase. "Not now" keeps the cube version.
+    if (shapeBench && !cfg.animals && info.first) UI.shapesGate(n, () => this.startLevel(n, announce));
+  },
+  startDaily() {
+    if (!Flags.on('daily.challenge')) { UI.toast('Daily challenge is coming soon'); return; }
+    const d = todayStr(); this.begin({ mode: 'daily', num: d, level: LevelGenerator.forDaily(d, Flags.levelCfg()) }, false);
+    if (this.state.practice) UI.toast(Daily.challengeDone() ? 'Practice run: you cleared today\'s challenge' : 'Practice run: today\'s scored try is used');
+  },
+  restart() { const s = this.state; if (s) this.begin({ mode: s.mode, num: s.num, level: s.level }, false); },
+
+  begin(cfg, announce) {
+    const lv = cfg.level, S = lv.S;
+    const st = this.state = {
+      mode: cfg.mode, num: cfg.num, level: lv, S: S, info: lv.stage,
+      arrows: lv.arrows.map(a => ({ id: a.id, cells: a.cells, heads: a.heads, arr: a.arr, ray: a.ray, ended: a.ended, hue: a.hue, removed: false })),
+      occ: new Int16Array(S.n).fill(-1), lives: 3, perfect: true, moves: 0, over: false, stack: [], left: lv.arrows.length,
+      practice: cfg.mode === 'daily' && Daily.tried(cfg.num), scored: false, hint: -1, lockOf: {}, badges: {}
+    };
+    let pair = 0;
+    for (const L in (lv.locks || {})) {
+      const K = lv.locks[L];
+      st.lockOf[L] = K;
+      st.badges[L] = { kind: 'lock', pair: pair, other: K }; st.badges[K] = { kind: 'key', pair: pair, other: +L }; pair++;
+    }
+    st.arrows.forEach(a => a.cells.forEach(c => { st.occ[c] = a.id; }));
+    const fresh = announce && cfg.mode === 'level' && lv.stage.first && cfg.num > 1;
+    Renderer.build(st, { spin: fresh });
+    UI.updateHud();
+    Tutorial.maybe();
+    if (fresh) UI.toast(lv.stage.kind === 'box' ? 'New side unlocked! (' + lv.stage.sides + ' of 6)' : 'New shape: ' + lv.stage.label);
+  },
+
+  blocker(a) {
+    const st = this.state, k = st.lockOf[a.id];
+    if (k !== undefined && !st.arrows[k].removed) return st.arrows[k];   // locked: its key arrow is in the way
+    for (const c of a.ray) { const id = st.occ[c]; if (id !== -1) return st.arrows[id]; }
+    return null;
+  },
+  freeArrows() { return this.state.arrows.filter(a => !a.removed && !this.blocker(a)); },
+
+  tap(cell) {
+    const st = this.state; if (!st || st.over) return;
+    Sfx.unlock();
+    Tutorial.dismiss();
+    if (cell < 0) return;
+    const id = st.occ[cell]; if (id === -1) return;
+    if (st.mode === 'daily' && !st.practice && !st.scored) { st.scored = true; Storage.set('dailyTryDate', st.num); }
+    const a = st.arrows[id], b = this.blocker(a);
+    this.clearHint();
+    st.moves++;
+    if (b) this.blocked(a, b); else this.remove(a);
+    if (b && st.lockOf[a.id] === b.id) UI.toast('Locked! Get the arrow with the matching key out first.');
+  },
+  blocked(a, b) {
+    const st = this.state;
+    st.lives--; st.perfect = false;
+    Renderer.shake(a, b); Sfx.error(); Haptics.error();
+    UI.updateHud();
+    if (st.lives <= 0) { st.over = true; setTimeout(() => { if (this.state === st && st.over && st.lives <= 0) UI.fail(); }, 650); }
+  },
+  remove(a) {
+    const st = this.state;
+    a.removed = true; st.left--; st.stack.push(a.id);
+    a.cells.forEach(c => { st.occ[c] = -1; });
+    Renderer.slideOut(a); Renderer.pop(a); Sfx.slide(); Haptics.tap();
+    UI.updateHud();
+    if (st.left === 0) this.win();
+  },
+
+  win() {
+    const st = this.state; st.over = true;
+    const par = st.arrows.length;
+    const stars = st.moves <= par ? 3 : st.moves <= par * 1.5 ? 2 : 1;  // 3 = no wasted taps, 2 = within 1.5x par
+    const score = Math.max(0, par * 100 - (st.moves - par) * 60);
+    let reward = 0, xp = 0;
+    if (st.mode === 'daily') {
+      // One scored try a day: only the run that made the board's first move pays, and it is
+      // credited to the board's own date (a board started before midnight counts for that day).
+      if (st.scored && Storage.get('dailyChallengeDate') !== st.num) {
+        reward = 40 + (st.perfect ? 10 : 0); xp = 30 + stars * 5;
+        Storage.patch({ dailyChallengeDate: st.num, dailyDone: Storage.get('dailyDone') + 1 });
+      }
+    } else {
+      // Studio rule: XP and Sawdust for the first clear, then only XP for new stars. Replays pay nothing more.
+      // XP is paid once per bench and star, even across a Reset progress (Sawdust is wiped by a reset, so it pays again).
+      const starMap = Object.assign({}, Storage.get('stars')), had = starMap[st.num] || 0;
+      const paidMap = Object.assign({}, Storage.get('xpPaid')), paid = paidMap[st.num] || 0;
+      const first = st.num >= Storage.get('level');
+      if (first) reward = 8 + Math.round(par / 3) + (st.perfect ? 5 : 0);
+      xp = (first && !paid ? 10 : 0) + Math.max(0, stars - Math.max(had, paid)) * 5;
+      if (stars > had) { starMap[st.num] = stars; Storage.set('stars', starMap); }
+      if (stars > paid) { paidMap[st.num] = stars; Storage.set('xpPaid', paidMap); }
+      Storage.patch({ level: Math.max(Storage.get('level'), st.num + 1), best: Math.max(Storage.get('best'), st.num), sinceAd: Storage.get('sinceAd') + 1,
+        cleared: Storage.get('cleared') + (first ? 1 : 0), perfect: Storage.get('perfect') + (stars === 3 && had < 3 ? 1 : 0) });
+    }
+    if (st.num === 1) Storage.set('tutorialDone', true);
+    if (reward) this.addCoins(reward);
+    if (xp) BP.XP(BPS).add(xp);
+    setTimeout(() => {
+      if (this.state !== st) return;
+      Haptics.win();                                     // the kit's result card plays the win sound itself
+      UI.win({ stars: stars, score: score, par: par, xp: xp, reward: reward, mode: st.mode, num: st.num });
+      const nextN = st.mode === 'daily' ? Storage.get('level') : Math.min(st.num + 1, Storage.get('level'));
+      setTimeout(() => { if (this.state === st) this.prebuild(nextN); }, 1200);   // after the card's animation
+    }, 750);
+  },
+  next() {
+    const st = this.state;
+    if (st.mode === 'daily') { this.startLevel(Storage.get('level'), false); return; }
+    const n = Math.min(st.num + 1, Storage.get('level'));   // after a replay, the following bench, not the furthest one
+    this.startLevel(n, n >= Storage.get('level'));     // no interstitials: the next bench starts straight away
+  },
+
+  /* ---- power-ups ---- */
+  requestHint() {
+    if (!Flags.on('powerup.hint')) { UI.toast('Hints are off right now'); return; }
+    const st = this.state; if (!st || st.over) return;
+    const shown = st.hint >= 0 ? st.arrows[st.hint] : null;
+    if (shown && !shown.removed && !this.blocker(shown)) { Renderer.setHint(shown); Renderer.focusCell(shown.cells[shown.cells.length - 1]); return; }   // already paid for
+    if (this.spend(COST.hint)) this.applyHint(); else UI.needCoins('hint');
+  },
+  applyHint() {
+    const st = this.state; if (!st || st.over) return;
+    const free = this.freeArrows(); if (!free.length) return;
+    // prefer the free arrow that is in the way of the most other arrows
+    let best = free[0], bestN = -1;
+    for (const f of free) {
+      let n = 0;
+      for (const g of st.arrows) {
+        if (g.removed || g === f) continue;
+        for (const c of g.ray) if (st.occ[c] === f.id) { n++; break; }
+      }
+      if (n > bestN) { bestN = n; best = f; }
+    }
+    st.hint = best.id; Renderer.setHint(best); Renderer.focusCell(best.cells[best.cells.length - 1]); Sfx.coin();
+  },
+  clearHint() { if (this.state) this.state.hint = -1; Renderer.clearHint(); },
+  canUndo() { const st = this.state; return !!st && !st.over && st.stack.length > 0; },
+  requestUndo() {
+    if (!Flags.on('powerup.undo')) { UI.toast('Undo is off right now'); return; }
+    if (!this.canUndo()) { UI.toast('Nothing to undo'); return; }
+    if (this.spend(COST.undo)) this.applyUndo(); else UI.needCoins('undo');
+  },
+  applyUndo() {
+    if (!this.canUndo()) return;
+    const st = this.state, a = st.arrows[st.stack.pop()];
+    a.removed = false; st.left++;
+    a.cells.forEach(c => { st.occ[c] = a.id; });
+    this.clearHint();                                   // the arrow put back may block the hinted one
+    Renderer.restore(a); Renderer.focusCell(a.cells[a.cells.length - 1]); Sfx.click(); UI.updateHud();
+  },
+  grantLife() {
+    const st = this.state; if (!st) return;
+    if (st.over && st.lives <= 0) { st.over = false; st.lives = 1; }   // continue after fail
+    else st.lives = Math.min(MAX_LIVES, st.lives + 1);
+    Sfx.coin(); UI.updateHud();
+  }
+};
+
+/* =====================================================================
+ * 11. ANDROID BACK AND ESCAPE
+ * Every screen here is a pop-up over the board. Back closes the top pop-up with its own safe
+ * button (Close, Cancel, Not now ...), or its only button; the win card goes on to Next.
+ * "Out of lives" has no safe way out, so Back leaves it open. With no pop-up open, Android Back
+ * closes the app (cleared benches are saved); Escape on a keyboard never closes the app.
+ * ===================================================================== */
+const Back = (function () {
+  const SAFE = /^(close|cancel|not now|no|ok|done|back)$/i;
+  function topOverlay() {
+    const ovs = Array.from(document.querySelectorAll('.bp-overlay')).filter(o => !o.classList.contains('bp-out'));
+    return ovs[ovs.length - 1] || null;
+  }
+  // true = handled (or nothing safe to do); false = nothing open, so Android may close the app
+  function handle() {
+    const top = topOverlay();
+    if (!top) return false;
+    const row = top.querySelector('.bp-modal-actions'), btns = row ? Array.from(row.querySelectorAll('button')) : [];
+    const label = b => String(b.textContent).trim();
+    let pick = btns.find(b => SAFE.test(label(b)));
+    if (!pick && top.querySelector('.bp-modal--result')) pick = btns.find(b => label(b) === 'Next');
+    if (!pick && btns.length === 1 && !top.querySelector('input') && !top.querySelector('textarea')) pick = btns[0];
+    if (pick && !pick.disabled) pick.click();
+    return true;
+  }
+  function start() {
+    if (!Flags.on('backButton')) return;
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.repeat) { e.preventDefault(); handle(); } });
+    const C = window.Capacitor, A = C && C.Plugins && C.Plugins.App;
+    if (A && typeof A.addListener === 'function') {
+      try { A.addListener('backButton', () => { if (!handle() && typeof A.exitApp === 'function') A.exitApp(); }); } catch (e) { /* old plugin */ }
+    }
+  }
+  return { handle: handle, start: start };
+})();
+
+window.ArrowEscape = { Back: Back, Flags: Flags, Game: Game, LevelGenerator: LevelGenerator, UI: UI, Storage: Storage, AdService: AdService, IAP: IAP, Daily: Daily, Renderer: Renderer };
+Game.init();
+})();
+</script>
+</body>
+</html>

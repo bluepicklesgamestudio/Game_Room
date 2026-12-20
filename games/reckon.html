@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#12233b">
+<title>Reckon</title>
+<!--BP:CSS--><style id="bp-ui-css">
+/* ==========================================================================
+   Blue Pickles UI kit — bp-ui.css  v1.2.2
+   The Workshop look: blueprint backgrounds, pegboard teal, sawdust tan,
+   pickle green. Tokens first, components second. No external fonts/assets.
+   ========================================================================== */
+
+/* ---------- 1. TOKENS ---------- */
+:root {
+  /* brand palette */
+  --bp-pickle: #5fa33b;
+  --bp-pickle-dark: #3e7a22;
+  --bp-pickle-light: #9bd36b;
+  --bp-teal: #2f8f9d;
+  --bp-teal-dark: #1f6a75;
+  --bp-blueprint: #1b3556;
+  --bp-blueprint-deep: #12233b;
+  --bp-sawdust: #e8d3a8;
+  --bp-wood: #b9824a;
+  --bp-wood-dark: #8a5a2b;
+  --bp-gold: #f2b632;
+  --bp-gold-dark: #b9851a;
+  --bp-danger: #d9534f;
+  --bp-danger-dark: #9c3330;
+  --bp-ink: #14202c;
+  --bp-paper: #fff8e7;
+
+  /* Pip the mascot is a BLUE pickle (studio name: Blue Pickles). The pickle-green
+     tokens above stay the brand accent for buttons; Pip uses his own tokens. */
+  --bp-pip: #3f9be6;
+  --bp-pip-dark: #1f62a8;
+  --bp-pip-light: #a6d6fa;
+
+  /* semantic (dark "night shift" is the default) */
+  --bp-bg: var(--bp-blueprint-deep);
+  --bp-bg2: var(--bp-blueprint);
+  --bp-surface: #243f66;
+  --bp-surface2: #2c4a77;
+  --bp-text: #f6f1e3;
+  --bp-muted: #a9b9cf;
+  --bp-line: rgba(255, 255, 255, .12);
+  --bp-grid: rgba(255, 255, 255, .045);
+  --bp-accent: var(--bp-pickle);
+  --bp-accent-dark: var(--bp-pickle-dark);
+  --bp-accent-ink: #0f2208;
+
+  /* shape + motion */
+  --bp-radius: 18px;
+  --bp-radius-sm: 12px;
+  --bp-shadow: 0 6px 0 rgba(0, 0, 0, .25), 0 12px 26px rgba(0, 0, 0, .25);
+  --bp-tap: 48px;
+  --bp-gap: 12px;
+
+  /* type: rounded system stacks, no downloads. Drop a base64 @font-face into
+     bp-fonts.css (optional) and the build script inlines it. */
+  --bp-font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --bp-font-display: "Baloo 2", "Arial Rounded MT Bold", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bp-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* safe areas (notches / Android gesture bar) */
+  --bp-safe-t: env(safe-area-inset-top, 0px);
+  --bp-safe-b: env(safe-area-inset-bottom, 0px);
+  --bp-safe-l: env(safe-area-inset-left, 0px);
+  --bp-safe-r: env(safe-area-inset-right, 0px);
+}
+
+/* light "daylight shop" theme */
+:root[data-bp-theme="light"] {
+  --bp-bg: var(--bp-paper);
+  --bp-bg2: #f3e6c4;
+  --bp-surface: #ffffff;
+  --bp-surface2: #fbf1d6;
+  --bp-text: var(--bp-ink);
+  --bp-muted: #5b6b7b;
+  --bp-line: rgba(20, 32, 44, .14);
+  --bp-grid: rgba(27, 53, 86, .07);
+  --bp-shadow: 0 6px 0 rgba(20, 32, 44, .16), 0 12px 22px rgba(20, 32, 44, .12);
+}
+
+/* ---------- 2. BASE ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html.bp-app, body.bp-app {
+  margin: 0;
+  height: 100%;
+  background: var(--bp-bg);
+  color: var(--bp-text);
+  font-family: var(--bp-font);
+  font-size: 16px;
+  line-height: 1.35;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* the phone-shaped column; centers on tablets/desktop */
+.bp-shell {
+  position: relative;
+  max-width: 520px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--bp-safe-t) var(--bp-safe-r) var(--bp-safe-b) var(--bp-safe-l);
+  overflow: hidden;
+}
+
+/* backgrounds: blueprint grid (default) or pegboard dots */
+.bp-bg {
+  background-color: var(--bp-bg);
+  background-image:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.bp-bg--peg {
+  background-color: var(--bp-teal-dark);
+  background-image: radial-gradient(rgba(0, 0, 0, .28) 3px, transparent 3.5px);
+  background-size: 26px 26px;
+}
+.bp-bg--wood {
+  background-color: var(--bp-wood);
+  background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 38px),
+                    repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 9px);
+}
+
+/* ---------- 3. TYPE ---------- */
+.bp-h1, .bp-h2, .bp-h3, .bp-display {
+  font-family: var(--bp-font-display);
+  font-weight: 800;
+  letter-spacing: .2px;
+  margin: 0;
+  line-height: 1.1;
+}
+.bp-display { font-size: 44px; }
+.bp-h1 { font-size: 32px; }
+.bp-h2 { font-size: 24px; }
+.bp-h3 { font-size: 18px; }
+.bp-sub { color: var(--bp-muted); font-size: 14px; }
+.bp-small { font-size: 12px; color: var(--bp-muted); }
+.bp-num { font-family: var(--bp-font-display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.bp-mono { font-family: var(--bp-font-mono); }
+
+/* ---------- 4. LAYOUT HELPERS ---------- */
+.bp-row { display: flex; align-items: center; gap: var(--bp-gap); }
+.bp-col { display: flex; flex-direction: column; gap: var(--bp-gap); }
+.bp-center { display: flex; align-items: center; justify-content: center; }
+.bp-grow { flex: 1 1 auto; min-height: 0; }
+.bp-wrap { flex-wrap: wrap; }
+.bp-pad { padding: 16px; }
+.bp-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.bp-hide { display: none !important; }
+.bp-spacer { flex: 1; }
+
+/* ---------- 5. BUTTONS (chunky, pressable) ---------- */
+.bp-btn {
+  --_c: var(--bp-accent);
+  --_d: var(--bp-accent-dark);
+  --_t: var(--bp-accent-ink);
+  appearance: none;
+  border: 0;
+  min-height: var(--bp-tap);
+  padding: 0 22px;
+  border-radius: 14px;
+  background: var(--_c);
+  color: var(--_t);
+  font: 800 18px/1 var(--bp-font-display);
+  letter-spacing: .3px;
+  box-shadow: 0 5px 0 var(--_d), 0 8px 14px rgba(0, 0, 0, .2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform .06s ease, box-shadow .06s ease, filter .15s;
+}
+.bp-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--_d), 0 2px 6px rgba(0, 0, 0, .2); }
+.bp-btn:disabled, .bp-btn[aria-disabled="true"] { filter: grayscale(.8) brightness(.8); pointer-events: none; }
+.bp-btn:focus-visible { outline: 3px solid var(--bp-gold); outline-offset: 3px; }
+.bp-btn svg { width: 22px; height: 22px; flex: none; }
+
+.bp-btn--teal   { --_c: var(--bp-teal);   --_d: var(--bp-teal-dark);   --_t: #fff; }
+.bp-btn--wood   { --_c: var(--bp-wood);   --_d: var(--bp-wood-dark);   --_t: #2a1a08; }
+.bp-btn--gold   { --_c: var(--bp-gold);   --_d: var(--bp-gold-dark);   --_t: #3a2a05; }
+.bp-btn--danger { --_c: var(--bp-danger); --_d: var(--bp-danger-dark); --_t: #fff; }
+.bp-btn--ghost  { --_c: transparent; --_d: transparent; --_t: var(--bp-text); box-shadow: inset 0 0 0 2px var(--bp-line); }
+.bp-btn--ghost:active { transform: none; background: var(--bp-line); box-shadow: inset 0 0 0 2px var(--bp-line); }
+
+.bp-btn--lg    { min-height: 60px; padding: 0 30px; font-size: 22px; border-radius: 18px; }
+.bp-btn--sm    { min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
+.bp-btn--block { display: flex; width: 100%; }
+.bp-btn--icon  { width: var(--bp-tap); padding: 0; }
+
+/* "watch an ad" buttons: always gold + a play badge, so players learn the pattern */
+.bp-btn--reward::before {
+  content: "";
+  width: 18px; height: 18px; flex: none;
+  background: #3a2a05;
+  clip-path: polygon(20% 8%, 20% 92%, 92% 50%);
+}
+
+/* ---------- 6. CARDS, CHIPS, BARS ---------- */
+.bp-card {
+  background: var(--bp-surface);
+  border-radius: var(--bp-radius);
+  padding: 16px;
+  box-shadow: var(--bp-shadow);
+  border: 2px solid var(--bp-line);
+}
+.bp-card--wood { background: var(--bp-wood); color: #2a1a08; border-color: var(--bp-wood-dark); }
+.bp-card--paper { background: var(--bp-paper); color: var(--bp-ink); border-color: var(--bp-sawdust); }
+
+.bp-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 12px;
+  border-radius: 16px;
+  background: var(--bp-surface);
+  border: 2px solid var(--bp-line);
+  font: 800 14px/1 var(--bp-font-display);
+  white-space: nowrap;
+}
+.bp-chip svg { width: 16px; height: 16px; }
+.bp-chip--gold { background: var(--bp-gold); color: #3a2a05; border-color: var(--bp-gold-dark); }
+
+.bp-bar { height: 12px; border-radius: 6px; background: var(--bp-line); overflow: hidden; }
+.bp-bar > i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, var(--bp-pickle-dark), var(--bp-pickle-light)); transition: width .35s ease; }
+
+/* ---------- 7. TOP BAR / HUD ---------- */
+.bp-topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  min-height: 60px;
+  background: linear-gradient(var(--bp-bg2), transparent);
+}
+.bp-topbar .bp-title { font: 800 20px/1 var(--bp-font-display); flex: 1; text-align: center; }
+.bp-hud { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 6px 12px; }
+
+/* ---------- 8. STARS ---------- */
+.bp-stars { display: inline-flex; gap: 2px; vertical-align: middle; }
+.bp-stars svg { width: 22px; height: 22px; fill: var(--bp-line); stroke: rgba(0, 0, 0, .25); stroke-width: 1; stroke-linejoin: round; }
+.bp-stars svg.on { fill: var(--bp-gold); stroke: var(--bp-gold-dark); }
+.bp-stars--lg svg { width: 44px; height: 44px; }
+.bp-stars--sm svg { width: 14px; height: 14px; }
+.bp-stars--pop svg.on { animation: bp-star-pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.bp-stars--pop svg.on:nth-child(2) { animation-delay: .18s; }
+.bp-stars--pop svg.on:nth-child(3) { animation-delay: .36s; }
+
+/* ---------- 9. LEVEL GRID ---------- */
+.bp-levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 12px 16px 24px; }
+.bp-lv {
+  appearance: none; border: 0; cursor: pointer;
+  aspect-ratio: 1 / 1.08;
+  border-radius: 14px;
+  background: var(--bp-surface2);
+  color: var(--bp-text);
+  font: 800 22px/1 var(--bp-font-display);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .25);
+  transition: transform .06s, box-shadow .06s;
+}
+.bp-lv:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.bp-lv.done { background: var(--bp-teal); color: #fff; }
+.bp-lv.perfect { background: var(--bp-pickle); color: var(--bp-accent-ink); }
+.bp-lv.locked { background: var(--bp-surface); opacity: .55; pointer-events: none; }
+.bp-lv.locked svg.lock { width: 22px; height: 22px; fill: var(--bp-muted); }
+
+/* ---------- 10. SWITCH ---------- */
+.bp-switch { position: relative; width: 54px; height: 32px; flex: none; }
+.bp-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+.bp-switch span { position: absolute; inset: 0; border-radius: 16px; background: var(--bp-line); transition: background .15s; pointer-events: none; }
+.bp-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, .2); transition: transform .15s; }
+.bp-switch input:checked + span { background: var(--bp-pickle); }
+.bp-switch input:checked + span::after { transform: translateX(22px); }
+
+/* ---------- 11. OVERLAYS: modal, toast, splash ---------- */
+.bp-overlay {
+  position: fixed; inset: 0; z-index: 900;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: rgba(8, 16, 28, .66);
+  animation: bp-fade .16s ease both;
+}
+.bp-overlay.bp-out { animation: bp-fade-out .16s ease both; pointer-events: none; }   /* a closing window takes no taps */
+.bp-modal {
+  position: relative;
+  width: min(100%, 360px);
+  margin-top: 40px;
+  padding: 52px 20px 20px;
+  background: var(--bp-surface);
+  border-radius: 22px;
+  border: 3px solid var(--bp-line);
+  box-shadow: var(--bp-shadow);
+  text-align: center;
+  animation: bp-pop-in .28s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+.bp-modal-mascot { position: absolute; left: 50%; top: -58px; transform: translateX(-50%); }
+.bp-modal-body { margin: 10px 0 16px; color: var(--bp-muted); }
+.bp-modal-actions { display: flex; flex-direction: column; gap: 12px; }
+.bp-modal-actions .bp-btn { width: 100%; }
+.bp-modal--result .bp-stars { margin: 8px 0; }
+
+.bp-toast-wrap {
+  position: fixed; left: 0; right: 0; bottom: calc(24px + var(--bp-safe-b));
+  z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  pointer-events: none;
+}
+.bp-toast {
+  max-width: 86%;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: var(--bp-paper);
+  color: var(--bp-ink);
+  font: 800 15px/1.2 var(--bp-font-display);
+  box-shadow: var(--bp-shadow);
+  animation: bp-toast 2.4s ease both;
+}
+
+.bp-splash {
+  position: fixed; inset: 0; z-index: 1100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: var(--bp-blueprint-deep);
+  background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: #f6f1e3;
+  transition: opacity .35s ease;
+}
+.bp-splash.bp-out { opacity: 0; pointer-events: none; }
+.bp-splash .bp-mascot { animation: bp-hop .9s ease both; }
+
+/* ---------- 12. LOGO + MASCOT ---------- */
+.bp-logo { font: 800 20px/1 var(--bp-font-display); letter-spacing: .5px; text-transform: uppercase; }
+.bp-logo b { color: #6cc4d3; font-weight: 800; }
+.bp-logo i { color: var(--bp-pickle-light); font-style: normal; }
+.bp-mascot { display: block; overflow: visible; }
+.bp-mascot--cheer { animation: bp-wiggle .7s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+.bp-mascot--idle  { animation: bp-float 2.6s ease-in-out infinite; }
+
+/* ---------- 12b. STUDIO: game tiles, shelf, feedback ---------- */
+.bp-icon-tile { border-radius: 22%; display: flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 4px 0 rgba(0, 0, 0, .28); border: 2px solid rgba(255, 255, 255, .25); }
+.bp-icon-tile svg { width: 70%; height: 70%; }
+.bp-shelf { display: flex; gap: 12px; overflow-x: auto; padding: 4px 16px 14px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.bp-shelf::-webkit-scrollbar { display: none; }
+.bp-tile { appearance: none; border: 0; background: var(--bp-surface); color: var(--bp-text); border-radius: var(--bp-radius-sm); padding: 12px 10px; width: 104px; flex: none; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer; box-shadow: 0 4px 0 rgba(0, 0, 0, .22); }
+.bp-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .22); }
+.bp-tile-name { font: 800 13px/1.1 var(--bp-font-display); }
+.bp-tile-tag { font-size: 11px; color: var(--bp-muted); line-height: 1.15; }
+.bp-footer { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 20px; }
+.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 38px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
+.bp-pill.on { background: var(--bp-accent); color: var(--bp-accent-ink); border-color: var(--bp-accent-dark); }
+.bp-textarea { width: 100%; border-radius: var(--bp-radius-sm); border: 2px solid var(--bp-line); background: var(--bp-bg); color: var(--bp-text); font: 16px/1.35 var(--bp-font); padding: 10px 12px; resize: none; -webkit-user-select: text; user-select: text; }
+.bp-textarea:focus { outline: 3px solid var(--bp-gold); outline-offset: 1px; }
+
+/* ---------- 13. ANIMATION ---------- */
+@keyframes bp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bp-fade-out { to { opacity: 0; } }
+@keyframes bp-pop-in { from { transform: scale(.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bp-star-pop { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes bp-toast { 0% { transform: translateY(16px); opacity: 0; } 10%, 85% { transform: none; opacity: 1; } 100% { transform: translateY(-6px); opacity: 0; } }
+@keyframes bp-wiggle { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes bp-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes bp-hop { 0% { transform: translateY(40px) scale(.7); opacity: 0; } 60% { transform: translateY(-12px) scale(1.05); opacity: 1; } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+</style><!--/BP:CSS-->
+<style>
+  /* game-specific layout only; every color and font is a kit token (skins override the tokens) */
+  .rk-modal { padding-top: 22px; }
+  .rk-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .rk-title { font: 800 40px/1 var(--bp-font-display); letter-spacing: .5px; }
+  .rk-tag { color: var(--bp-muted); font-size: 14px; }
+  .rk-xpbar { flex: 1; min-width: 40px; }
+  .rk-streaks { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rk-big { font: 800 20px/1.1 var(--bp-font-display); }
+  .rk-play { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 14px 10px; gap: 10px; }
+  .rk-target { text-align: center; background: var(--bp-surface); border: 2px solid var(--bp-line); border-radius: var(--bp-radius); box-shadow: var(--bp-shadow); padding: 8px 12px 10px; }
+  .rk-label { font: 800 12px/1 var(--bp-font-display); letter-spacing: 2px; color: var(--bp-muted); }
+  .rk-tnum { font-size: clamp(44px, 16vw, 68px); line-height: 1.05; color: var(--bp-accent); }
+  .rk-target.win .rk-tnum { animation: bp-star-pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .rk-meta { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .rk-coach { min-height: 40px; text-align: center; font-size: 15px; line-height: 1.25; color: var(--bp-text); display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+  .rk-coach.warn { color: var(--bp-gold); }
+  .rk-steps { min-height: 62px; max-height: 62px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; font: 800 15px/1.25 var(--bp-font-display); color: var(--bp-muted); font-variant-numeric: tabular-nums; }
+  .rk-steps div:last-child { color: var(--bp-text); }
+  .rk-board { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(58px, 88px); gap: 10px; align-content: center; }
+  .rk-tile { appearance: none; border: 0; border-radius: 16px; background: var(--bp-surface2); color: var(--bp-text); font: 800 clamp(22px, 8vw, 36px)/1 var(--bp-font-display); font-variant-numeric: tabular-nums; box-shadow: 0 5px 0 rgba(0,0,0,.28); cursor: pointer; transition: transform .08s, box-shadow .08s, background .12s; min-width: 0; padding: 0 4px; }
+  .rk-tile:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.28); }
+  .rk-tile.sel { background: var(--bp-accent); color: var(--bp-accent-ink); box-shadow: 0 5px 0 var(--bp-accent-dark); transform: translateY(-3px); }
+  .rk-tile.hint { outline: 4px solid var(--bp-gold); outline-offset: 2px; animation: rk-pulse 1s ease-in-out infinite; }
+  .rk-tile.new { animation: bp-pop-in .25s cubic-bezier(.2,1.4,.4,1) both; }
+  .rk-tile.shake, .rk-ops.shake { animation: rk-shake .3s; }
+  .rk-ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rk-op { appearance: none; border: 0; border-radius: 14px; min-height: 54px; background: var(--bp-surface); color: var(--bp-text); font: 800 28px/1 var(--bp-font-display); border: 2px solid var(--bp-line); box-shadow: 0 4px 0 rgba(0,0,0,.25); cursor: pointer; }
+  .rk-op:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.25); }
+  .rk-op.on { background: var(--bp-accent); color: var(--bp-accent-ink); border-color: var(--bp-accent-dark); }
+  .rk-op.hint { outline: 4px solid var(--bp-gold); outline-offset: 2px; }
+  .rk-op.off { opacity: .35; }
+  .rk-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .rk-acts .bp-btn { padding: 0 8px; font-size: 16px; }
+  .rk-look { appearance: none; border: 3px solid var(--bp-line); border-radius: var(--bp-radius-sm); background: var(--bp-surface); color: var(--bp-text); padding: 10px; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; cursor: pointer; font: 800 14px/1.1 var(--bp-font-display); min-width: 0; }
+  .rk-look.eq { border-color: var(--bp-accent); }
+  .rk-look.locked { opacity: .6; }
+  .rk-swatch { display: flex; gap: 4px; }
+  .rk-swatch i { width: 18px; height: 18px; border-radius: 50%; display: block; border: 2px solid rgba(255,255,255,.25); }
+  .rk-looks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .rk-badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .rk-badge { border: 2px solid var(--bp-line); border-radius: var(--bp-radius-sm); padding: 8px; font: 800 13px/1.15 var(--bp-font-display); text-align: center; opacity: .45; }
+  .rk-badge.got { opacity: 1; border-color: var(--bp-gold); }
+  .rk-textarea { min-height: 96px; }
+  .rk-twist { background: var(--bp-bg2); border: 2px dashed var(--bp-accent); border-radius: var(--bp-radius-sm); padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; text-align: center; font-size: 14px; }
+  .rk-twist b { font: 800 16px/1.1 var(--bp-font-display); color: var(--bp-accent); }
+  .rk-quad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rk-quad .bp-btn { padding: 0 6px; font-size: 14px; white-space: nowrap; }
+  .rk-select { width: auto; min-width: 110px; padding: 6px 8px; -webkit-user-select: auto; }
+  .rk-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .rk-dow { text-align: center; font: 800 12px/1 var(--bp-font-display); color: var(--bp-muted); padding: 4px 0; }
+  .rk-day { appearance: none; border: 2px solid var(--bp-line); border-radius: 10px; background: var(--bp-surface); color: var(--bp-text); font: 800 15px/1 var(--bp-font-display); min-height: 50px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; min-width: 0; }
+  .rk-day.today { border-color: var(--bp-accent); }
+  .rk-day.done { background: var(--bp-surface2); }
+  .rk-day.none { opacity: .28; cursor: default; }
+  .rk-day.locked { opacity: .7; }
+  .rk-day svg.lock { width: 14px; height: 14px; fill: var(--bp-muted); }
+  .rk-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .rk-trio .bp-btn { padding: 0 6px; font-size: 14px; white-space: nowrap; }
+  .rk-kid .rk-tile { font-size: clamp(30px, 11vw, 46px); border-radius: 20px; }
+  .rk-kid .rk-board { grid-auto-rows: minmax(76px, 104px); }
+  .rk-kid .rk-op.off { opacity: .15; }
+  .rk-diffs { display: flex; flex-direction: column; gap: 10px; }
+  .rk-diff { text-align: left; }
+  .rk-clock.low { color: var(--bp-gold); }
+  @keyframes rk-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  @keyframes rk-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 60% { transform: translateX(7px); } }
+  @media (max-width: 330px) {
+    .rk-play { padding: 0 8px 8px; gap: 6px; }
+    .rk-board { gap: 6px; }
+    .rk-ops { gap: 6px; } .rk-acts { gap: 6px; }
+    .rk-title { font-size: 32px; }
+    .rk-scroll { padding: 8px 10px 16px; }
+  }
+  @media (max-height: 640px) {
+    .rk-steps { min-height: 40px; max-height: 40px; }
+    .rk-tnum { font-size: clamp(34px, 12vw, 48px); }
+  }
+</style>
+</head>
+<body>
+<div class="bp-shell bp-bg" id="app"></div>
+
+<!--BP:JS--><script id="bp-ui-js">
+/* ==========================================================================
+   Blue Pickles UI kit — bp-ui.js  v1.2.2   (no dependencies, works offline)
+   Sections: palette · helpers · storage · flags · progress (wallet/xp/streak/
+   badges/daily) · sfx · icons · mascot · ui · ads · skins · theme
+   Game code talks to BP.*; BP never touches game rules.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var BP = root.BP = root.BP || {};
+  BP.version = '1.2.2';
+  BP.studio = 'Blue Pickles Game Studio';
+  BP.mascotName = 'Pip';                       // working name; rename freely
+  BP.currency = { name: 'Sawdust' };           // per-game for now (see README)
+
+  /* ---------- palette (mirror of the CSS tokens, for canvas drawing) ---------- */
+  BP.PALETTE = {
+    pickle: '#5fa33b', pickleDark: '#3e7a22', pickleLight: '#9bd36b',
+    pip: '#3f9be6', pipDark: '#1f62a8', pipLight: '#a6d6fa',
+    teal: '#2f8f9d', tealDark: '#1f6a75',
+    blueprint: '#1b3556', blueprintDeep: '#12233b',
+    sawdust: '#e8d3a8', wood: '#b9824a', woodDark: '#8a5a2b',
+    gold: '#f2b632', danger: '#d9534f', ink: '#14202c', paper: '#fff8e7', text: '#f6f1e3'
+  };
+  /* BP.color('pickleDark') -> live value of --bp-pickle-dark (follows skins/themes) */
+  BP.color = function (name) {
+    var css = '--bp-' + name.replace(/([A-Z])/g, '-$1').toLowerCase();
+    try {
+      var v = root.getComputedStyle(root.document.documentElement).getPropertyValue(css).trim();
+      if (v) return v;
+    } catch (e) { /* no DOM */ }
+    return BP.PALETTE[name] || '#000';
+  };
+
+  /* ---------- tiny DOM helper ---------- */
+  function h(tag, attrs, kids) {
+    var e = root.document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'html') e.innerHTML = v;           // trusted strings only
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) {
+      if (c == null) return;
+      e.appendChild(typeof c === 'string' ? root.document.createTextNode(c) : c);
+    });
+    return e;
+  }
+  BP.h = h;
+
+  /* ====================================================================
+     STORAGE — namespaced, JSON, safe when localStorage is blocked,
+     with versioned migrations so old saves keep working.
+     ==================================================================== */
+  BP.Store = function (gameId) {
+    var prefix = 'bp.' + gameId + '.', mem = {}, ls = null, warned = false;   // BP.onStorageFail(e) is called once if storage fills up
+    try { ls = root.localStorage; ls.setItem('__bp', '1'); ls.removeItem('__bp'); } catch (e) { ls = null; }
+    var api = {
+      get: function (k, d) {
+        try {
+          /* a value that could not be written to full storage lives in memory: read it first */
+          var raw = (prefix + k) in mem ? mem[prefix + k] : ls ? ls.getItem(prefix + k) : null;
+          return (raw == null) ? d : JSON.parse(raw);
+        } catch (e) { return d; }
+      },
+      set: function (k, v) {
+        var s = JSON.stringify(v);
+        try { if (ls) { ls.setItem(prefix + k, s); delete mem[prefix + k]; } else mem[prefix + k] = s; }
+        catch (e) { mem[prefix + k] = s; if (!warned) { warned = true; try { if (BP.onStorageFail) BP.onStorageFail(e); } catch (x) { } } }
+        return v;
+      },
+      remove: function (k) { try { if (ls) ls.removeItem(prefix + k); } catch (e) { } delete mem[prefix + k]; },
+      update: function (k, fn, d) { return api.set(k, fn(api.get(k, d))); },
+      /* steps = { 2: function(store){...}, 3: function(store){...} } — runs each once, in order */
+      migrate: function (steps) {
+        var cur = api.get('_schema', 1);
+        Object.keys(steps).map(Number).sort(function (a, b) { return a - b; }).forEach(function (v) {
+          if (v > cur) { steps[v](api); cur = v; api.set('_schema', cur); }
+        });
+        return cur;
+      }
+    };
+    return api;
+  };
+
+  /* ====================================================================
+     FEATURE FLAGS — every feature behind one switch (see CONFIG in a game).
+     Overrides persist only when you call set() (dev menu / remote config).
+     ==================================================================== */
+  BP.Flags = function (defaults, store) {
+    var f = {};
+    Object.keys(defaults).forEach(function (k) { f[k] = !!defaults[k]; });
+    var ov = store ? store.get('flagOverrides', {}) : {};
+    Object.keys(ov).forEach(function (k) { if (k in f) f[k] = !!ov[k]; });
+    return {
+      on: function (k) { return !!f[k]; },
+      set: function (k, v) {
+        f[k] = !!v;
+        if (store) { var o = store.get('flagOverrides', {}); o[k] = !!v; store.set('flagOverrides', o); }
+      },
+      all: function () { return Object.assign({}, f); }
+    };
+  };
+
+  /* ====================================================================
+     PROGRESS — Sawdust wallet, XP/levels, daily streak, badges, daily seed
+     ==================================================================== */
+  BP.rng = function (seed) {                   // mulberry32: same seed -> same sequence
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  };
+  BP.dayKey = function (d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  };
+  BP.dailySeed = function (d) { return parseInt(BP.dayKey(d).replace(/-/g, ''), 10); };
+
+  BP.Wallet = function (store) {
+    var subs = [];
+    function bal() { return store.get('sawdust', 0); }
+    function emit() { subs.forEach(function (f) { f(bal()); }); }
+    return {
+      balance: bal,
+      add: function (n) { store.set('sawdust', bal() + n); emit(); return bal(); },
+      spend: function (n) { if (bal() < n) return false; store.set('sawdust', bal() - n); emit(); return true; },
+      onChange: function (f) { subs.push(f); }
+    };
+  };
+
+  BP.XP = function (store) {
+    function need(l) { return 100 + (l - 1) * 50; }
+    function calc(total) {
+      var l = 1, left = total;
+      while (left >= need(l)) { left -= need(l); l++; }
+      return { level: l, into: left, need: need(l), total: total };
+    }
+    return {
+      get: function () { return calc(store.get('xp', 0)); },
+      add: function (n) {
+        var before = calc(store.get('xp', 0)), t = store.get('xp', 0) + n;
+        store.set('xp', t);
+        var after = calc(t);
+        after.leveledUp = after.level > before.level;
+        return after;
+      }
+    };
+  };
+
+  BP.Streak = function (store) {
+    var blank = { count: 0, best: 0, last: null };
+    return {
+      get: function () { return store.get('streak', blank); },
+      /* call once per app open or per daily-challenge completion */
+      touch: function () {
+        var s = store.get('streak', blank), today = BP.dayKey();
+        if (s.last === today) return { count: s.count, best: s.best, isNew: false };
+        var y = new Date(); y.setDate(y.getDate() - 1);
+        s.count = (s.last === BP.dayKey(y)) ? s.count + 1 : 1;
+        s.best = Math.max(s.best, s.count);
+        s.last = today;
+        store.set('streak', s);
+        return { count: s.count, best: s.best, isNew: true };
+      }
+    };
+  };
+
+  BP.Badges = function (store, defs) {          // defs: [{id, name, desc}]
+    return {
+      defs: defs,
+      has: function (id) { return store.get('badges', []).indexOf(id) >= 0; },
+      all: function () { return store.get('badges', []).slice(); },
+      award: function (id) {                    // true only the first time
+        var b = store.get('badges', []);
+        if (b.indexOf(id) >= 0) return false;
+        b.push(id); store.set('badges', b); return true;
+      }
+    };
+  };
+
+  /* ====================================================================
+     SFX — tiny WebAudio synth ("workshop kit"). No audio files.
+     Browsers need a user gesture first; the first tap unlocks it.
+     ==================================================================== */
+  BP.sfx = (function () {
+    var ctx = null, enabled = true, vol = 0.6;
+    function ensure() {
+      if (!ctx) { var C = root.AudioContext || root.webkitAudioContext; if (C) { try { ctx = new C(); } catch (e) { } } }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function tone(freq, at, dur, type, gain, slideTo) {
+      var c = ensure(); if (!c || !enabled) return;
+      var o = c.createOscillator(), g = c.createGain(), s = c.currentTime + at;
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, s);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, s + dur);
+      g.gain.setValueAtTime(0.0001, s);
+      g.gain.exponentialRampToValueAtTime((gain || 0.3) * vol, s + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(s); o.stop(s + dur + 0.03);
+    }
+    var kit = {
+      tap:    function () { tone(520, 0, .06, 'triangle', .25); },
+      knock:  function () { tone(180, 0, .09, 'square', .22, 90); },                 // wood tap
+      pop:    function () { tone(300, 0, .12, 'sine', .35, 900); },                  // screw / bubble pop
+      drill:  function () { tone(140, 0, .25, 'sawtooth', .14, 260); },
+      coin:   function () { tone(880, 0, .07, 'square', .2); tone(1320, .07, .12, 'square', .2); },
+      unlock: function () { [523, 659, 784].forEach(function (f, i) { tone(f, i * .07, .14, 'triangle', .28); }); },
+      win:    function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * .1, .2, 'triangle', .3); }); },
+      lose:   function () { tone(330, 0, .2, 'sawtooth', .2, 160); tone(220, .18, .3, 'sawtooth', .2, 110); },
+      error:  function () { tone(200, 0, .12, 'square', .2); tone(160, .1, .14, 'square', .2); },
+      star:   function () { tone(988, 0, .1, 'triangle', .3); tone(1319, .08, .16, 'triangle', .3); }
+    };
+    return {
+      play: function (n) { if (kit[n]) kit[n](); },
+      names: function () { return Object.keys(kit); },
+      enable: function (b) { enabled = !!b; },
+      isOn: function () { return enabled; },
+      volume: function (v) { vol = Math.max(0, Math.min(1, v)); },
+      unlock: ensure
+    };
+  })();
+
+  BP.haptic = function (ms) { try { if (root.navigator && root.navigator.vibrate) root.navigator.vibrate(ms || 15); } catch (e) { } };
+
+  /* ====================================================================
+     ICONS — inline SVG strings, all use currentColor / token fills
+     ==================================================================== */
+  BP.icons = {
+    star:    '<svg viewBox="0 0 24 24"><polygon points="12,2 15,9 22,9.5 16.5,14.5 18.5,22 12,18 5.5,22 7.5,14.5 2,9.5 9,9"/></svg>',
+    sawdust: '<svg viewBox="0 0 24 24"><path fill="#e8d3a8" stroke="#8a5a2b" stroke-width="1.5" stroke-linejoin="round" d="M3 19 L8 9 L12 14 L16 7 L21 19 Z"/></svg>',
+    heart:   '<svg viewBox="0 0 24 24"><path fill="#d9534f" d="M12 21 C5 15 2 11.5 2 8 A5 5 0 0 1 12 6.5 A5 5 0 0 1 22 8 C22 11.5 19 15 12 21Z"/></svg>',
+    lock:    '<svg class="lock" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2h1.5A1.5 1.5 0 0 1 20 11.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5v-8A1.5 1.5 0 0 1 5.5 10Zm2 0h6V8a3 3 0 0 0-6 0Z"/></svg>',
+    back:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 3.5 7 12l8.5 8.5 2-2L11 12l6.5-6.5z"/></svg>',
+    gear:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Zm8.4 5.2-1.7-.3a7 7 0 0 0-.6-1.4l1-1.4-1.9-1.9-1.4 1a7 7 0 0 0-1.4-.6L14 7.6h-2.7l-.3 1.5a7 7 0 0 0-1.4.6l-1.4-1-1.9 1.9 1 1.4c-.3.4-.5.9-.6 1.4l-1.7.3v2.7l1.7.3c.1.5.3 1 .6 1.4l-1 1.4 1.9 1.9 1.4-1c.4.3.9.5 1.4.6l.3 1.7H14l.3-1.7c.5-.1 1-.3 1.4-.6l1.4 1 1.9-1.9-1-1.4c.3-.4.5-.9.6-1.4l1.7-.3z"/></svg>',
+    sound:   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
+    mute:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9zm13 .6 1.4-1.4 2.1 2.1 2.1-2.1L23 9.6 20.9 11.7 23 13.8l-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1z"/></svg>',
+    play:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z"/></svg>',
+    retry:   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V2L7 6.5 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg>',
+    hint:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2zM9 19h6v1.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20.5z"/></svg>',
+    chat:    '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>'
+  };
+
+  /* ====================================================================
+     MASCOT — Pip the pickle in safety goggles. Original art.
+     BP.mascot('happy'|'cheer'|'think'|'sad', {size, idle}) -> SVG string
+     ==================================================================== */
+  BP.mascot = function (mood, o) {
+    o = o || {}; mood = mood || 'happy';
+    var size = o.size || 96;
+    var G = 'var(--bp-pip,#3f9be6)', GD = 'var(--bp-pip-dark,#1f62a8)', GL = 'var(--bp-pip-light,#a6d6fa)';
+    var BL = 'var(--bp-blueprint,#1b3556)', INK = '#14202c';
+    var dx = 0, dy = 0;
+    if (mood === 'think') { dx = 3; dy = -2.5; } else if (mood === 'sad') { dy = 2.5; }
+    var armStyle = 'fill="none" stroke="' + GD + '" stroke-width="7" stroke-linecap="round"';
+    var arms = mood === 'cheer'
+      ? '<path ' + armStyle + ' d="M32 90 Q14 82 12 58"/><path ' + armStyle + ' d="M88 90 Q106 82 108 58"/>'
+      : mood === 'think'
+        ? '<path ' + armStyle + ' d="M32 92 Q20 104 24 120"/><path ' + armStyle + ' d="M88 94 Q98 84 84 78"/>'
+        : '<path ' + armStyle + ' d="M32 92 Q18 104 22 120"/><path ' + armStyle + ' d="M88 92 Q102 104 98 120"/>';
+    var mouth = {
+      happy: '<path d="M46 92 Q60 106 74 92" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>',
+      cheer: '<path d="M44 90 Q60 120 76 90 Z" fill="' + INK + '"/><ellipse cx="60" cy="104" rx="7" ry="4" fill="#e0707a"/>',
+      think: '<path d="M50 96 Q60 92 70 97" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>',
+      sad:   '<path d="M46 101 Q60 88 74 101" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>'
+    }[mood] || '';
+    var svg =
+      '<svg class="bp-mascot bp-mascot--' + (o.idle ? 'idle' : mood) + '" viewBox="0 0 120 156" width="' + size + '" height="' + Math.round(size * 1.3) + '" role="img" aria-label="' + BP.mascotName + ' the pickle">' +
+      '<ellipse cx="46" cy="142" rx="15" ry="7" fill="' + BL + '"/><ellipse cx="74" cy="142" rx="15" ry="7" fill="' + BL + '"/>' +
+      arms +
+      '<rect x="28" y="12" width="64" height="126" rx="32" fill="' + G + '" stroke="' + GD + '" stroke-width="3"/>' +
+      '<ellipse cx="60" cy="12" rx="8" ry="5" fill="' + GD + '"/>' +
+      '<rect x="36" y="26" width="7" height="68" rx="3.5" fill="' + GL + '" opacity=".55"/>' +
+      '<g fill="' + GD + '" opacity=".5"><circle cx="40" cy="34" r="2.5"/><circle cx="80" cy="28" r="2.5"/><circle cx="85" cy="76" r="2.5"/><circle cx="36" cy="112" r="2.5"/><circle cx="82" cy="114" r="2.5"/></g>' +
+      /* goggles */
+      '<rect x="22" y="50" width="76" height="9" rx="4.5" fill="' + BL + '"/><rect x="57" y="52" width="6" height="6" fill="' + BL + '"/>' +
+      '<circle cx="46" cy="55" r="14" fill="#d7f1f6" stroke="' + BL + '" stroke-width="5"/>' +
+      '<circle cx="74" cy="55" r="14" fill="#d7f1f6" stroke="' + BL + '" stroke-width="5"/>' +
+      '<circle cx="' + (46 + dx) + '" cy="' + (55 + dy) + '" r="4.8" fill="' + INK + '"/><circle cx="' + (74 + dx) + '" cy="' + (55 + dy) + '" r="4.8" fill="' + INK + '"/>' +
+      '<circle cx="' + (44 + dx) + '" cy="' + (53 + dy) + '" r="1.6" fill="#fff"/><circle cx="' + (72 + dx) + '" cy="' + (53 + dy) + '" r="1.6" fill="#fff"/>' +
+      mouth +
+      (mood === 'think' ? '<text x="98" y="40" font-size="20" font-weight="800" fill="var(--bp-gold,#f2b632)" font-family="sans-serif">?</text>' : '') +
+      (mood === 'sad' ? '<path d="M96 66 Q100 74 96 78 Q92 74 96 66Z" fill="#7fd3e6"/>' : '') +
+      '</svg>';
+    return svg;
+  };
+
+  BP.logo = function () {
+    return h('div', { class: 'bp-logo', html: '<b>Blue</b> <i>Pickles</i>' });
+  };
+
+  /* ====================================================================
+     UI — buttons, stars, toasts, modals, splash, level grid, results
+     ==================================================================== */
+  var ui = BP.ui = {};
+
+  ui.button = function (label, o) {
+    o = o || {};
+    var cls = 'bp-btn' + (o.kind && o.kind !== 'primary' ? ' bp-btn--' + o.kind : '') + (o.size ? ' bp-btn--' + o.size : '') + (o.block ? ' bp-btn--block' : '') + (o.icon && !label ? ' bp-btn--icon' : '');
+    var b = h('button', { class: cls, type: 'button', 'aria-label': o.aria || label || null });
+    if (o.icon) b.innerHTML = BP.icons[o.icon] || '';
+    if (label) b.appendChild(root.document.createTextNode(label));
+    b.addEventListener('click', function (e) {
+      BP.sfx.unlock(); BP.sfx.play('tap'); BP.haptic(8);
+      if (o.onClick) o.onClick(e);
+    });
+    return b;
+  };
+
+  ui.stars = function (n, o) {
+    o = o || {};
+    var max = o.max || 3, s = h('span', { class: 'bp-stars' + (o.size ? ' bp-stars--' + o.size : '') + (o.pop ? ' bp-stars--pop' : ''), 'aria-label': n + ' of ' + max + ' stars' });
+    for (var i = 0; i < max; i++) s.insertAdjacentHTML('beforeend', BP.icons.star.replace('<svg', '<svg class="' + (i < n ? 'on' : '') + '"'));
+    return s;
+  };
+
+  ui.chip = function (text, o) {
+    o = o || {};
+    var c = h('span', { class: 'bp-chip' + (o.gold ? ' bp-chip--gold' : '') });
+    if (o.icon) c.innerHTML = BP.icons[o.icon] || '';
+    var t = h('span', null, [String(text)]); c.appendChild(t);
+    c.setText = function (v) { v = String(v); if (t.textContent !== v) t.textContent = v; };   // skip no-op writes (cheaper redraws)
+    return c;
+  };
+
+  ui.toast = function (msg, ms) {
+    var wrap = root.document.querySelector('.bp-toast-wrap');
+    if (!wrap) { wrap = h('div', { class: 'bp-toast-wrap' }); root.document.body.appendChild(wrap); }
+    var t = h('div', { class: 'bp-toast', role: 'status' }, [msg]);
+    wrap.appendChild(t);
+    setTimeout(function () { t.remove(); }, ms || 2400);
+  };
+
+  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick}], dismissable, cls}) */
+  ui.modal = function (o) {
+    var ov = h('div', { class: 'bp-overlay' });
+    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true' });
+    if (o.mascot) card.appendChild(h('div', { class: 'bp-modal-mascot', html: BP.mascot(o.mascot, { size: 84 }) }));
+    if (o.title) card.appendChild(h('h2', { class: 'bp-h2' }, [o.title]));
+    if (o.body) {
+      var b = h('div', { class: 'bp-modal-body' });
+      if (typeof o.body === 'string') b.textContent = o.body; else b.appendChild(o.body);
+      card.appendChild(b);
+    }
+    var closed = false;
+    var api = {
+      el: card,
+      closed: function () { return closed; },
+      close: function () { if (closed) return; closed = true; ov.classList.add('bp-out'); setTimeout(function () { ov.remove(); }, 170); }
+    };
+    var row = h('div', { class: 'bp-modal-actions' });
+    (o.buttons || [{ label: 'OK' }]).forEach(function (bt) {
+      /* one press per window: a fast double tap must not run the action twice */
+      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { if (closed) return; api.close(); if (bt.onClick) bt.onClick(); } }));
+    });
+    card.appendChild(row);
+    ov.appendChild(card);
+    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov) api.close(); });
+    root.document.body.appendChild(ov);
+    return api;
+  };
+
+  /* end-of-level card. info: {win, stars, score, par, xp, sawdust, onNext, onRetry, onHome} */
+  ui.result = function (i) {
+    var body = h('div', null, [
+      ui.stars(i.win ? i.stars : 0, { size: 'lg', pop: true }),
+      h('div', { class: 'bp-num', style: 'font-size:20px;color:var(--bp-text)' }, [
+        (i.score != null ? 'Score ' + i.score : '') + (i.par != null ? '  ·  Par ' + i.par : '')
+      ]),
+      h('div', { class: 'bp-row bp-center', style: 'margin-top:10px' }, [
+        i.xp ? ui.chip('+' + i.xp + ' XP') : null,
+        i.sawdust ? ui.chip('+' + i.sawdust, { icon: 'sawdust', gold: true }) : null
+      ])
+    ]);
+    BP.sfx.play(i.win ? 'win' : 'lose');
+    var buttons = [];
+    if (i.win && i.onNext) buttons.push({ label: 'Next', kind: 'primary', size: 'lg', onClick: i.onNext });
+    if (i.onRetry) buttons.push({ label: 'Retry', kind: i.win ? 'teal' : 'primary', size: i.win ? null : 'lg', icon: 'retry', onClick: i.onRetry });
+    if (i.onHome) buttons.push({ label: 'Menu', kind: 'ghost', onClick: i.onHome });
+    return ui.modal({ title: i.win ? (i.stars === 3 ? BP.say('perfectTitle') : BP.say('winTitle')) : BP.say('loseTitle'), mascot: i.win ? 'cheer' : 'sad', body: body, buttons: buttons, cls: 'bp-modal--result' });
+  };
+
+  /* splash({title, tagline, ms, onDone}) — studio sting + game name */
+  ui.splash = function (o) {
+    o = o || {};
+    var s = h('div', { class: 'bp-splash' }, [
+      h('div', { html: BP.mascot('happy', { size: 110 }) }),
+      BP.logo(),
+      o.title ? h('div', { class: 'bp-display' }, [o.title]) : null,
+      o.tagline ? h('div', { class: 'bp-sub' }, [o.tagline]) : null
+    ]);
+    root.document.body.appendChild(s);
+    var done = false;
+    function end() {
+      if (done) return; done = true;
+      s.classList.add('bp-out');
+      setTimeout(function () { s.remove(); if (o.onDone) o.onDone(); }, 380);
+    }
+    s.addEventListener('click', function () { BP.sfx.unlock(); end(); });
+    setTimeout(end, o.ms || 1600);
+    return { close: end };
+  };
+
+  /* topbar({title, onBack, right:[Node]}) */
+  ui.topbar = function (o) {
+    var bar = h('div', { class: 'bp-topbar' });
+    if (o.onBack) bar.appendChild(ui.button('', { kind: 'ghost', icon: 'back', aria: 'Back', onClick: o.onBack }));
+    else bar.appendChild(h('div', { style: 'width:var(--bp-tap)' }));
+    bar.appendChild(h('div', { class: 'bp-title' }, [o.title || '']));
+    var right = h('div', { class: 'bp-row' }, o.right || []);
+    if (!(o.right && o.right.length)) right.style.width = 'var(--bp-tap)';
+    bar.appendChild(right);
+    return bar;
+  };
+
+  /* levelGrid(container, {count, state(i)->{stars,locked}, onPick(i)}) ; i is 0-based */
+  ui.levelGrid = function (container, o) {
+    var grid = h('div', { class: 'bp-levels' });
+    function draw() {
+      grid.innerHTML = '';
+      for (var i = 0; i < o.count; i++) (function (i) {
+        var st = o.state(i) || {};
+        var cls = 'bp-lv' + (st.locked ? ' locked' : st.stars >= 3 ? ' perfect' : st.stars > 0 ? ' done' : '');
+        var cell = h('button', { class: cls, type: 'button', 'aria-label': 'Level ' + (i + 1) + (st.locked ? ' locked' : '') });
+        if (st.locked) cell.innerHTML = BP.icons.lock; else cell.appendChild(root.document.createTextNode(String(i + 1)));
+        if (!st.locked) cell.appendChild(ui.stars(st.stars || 0, { size: 'sm' }));
+        cell.addEventListener('click', function () { BP.sfx.play('tap'); o.onPick(i); });
+        grid.appendChild(cell);
+      })(i);
+    }
+    draw(); container.appendChild(grid);
+    return { refresh: draw, el: grid };
+  };
+
+  /* switch({label, checked, onChange}) -> row with label + toggle */
+  ui.switchRow = function (o) {
+    var input = h('input', { type: 'checkbox', checked: o.checked ? true : null });
+    input.addEventListener('change', function () { BP.sfx.play('tap'); o.onChange(input.checked); });
+    return h('label', { class: 'bp-row', style: 'justify-content:space-between;padding:8px 0' }, [
+      h('span', { class: 'bp-h3' }, [o.label]),
+      h('span', { class: 'bp-switch' }, [input, h('span')])
+    ]);
+  };
+
+  /* rewardedButton({label, placement, onReward}) — gold "watch an ad" button */
+  ui.rewardedButton = function (o) {
+    var b = ui.button(o.label || 'Watch ad', { kind: 'gold', block: o.block !== false });
+    b.classList.add('bp-btn--reward');
+    var pending = false;                                    // one ad at a time, even on a double tap
+    b.addEventListener('click', function () {
+      if (pending) return; pending = true;
+      BP.ads.showRewarded(o.placement || 'generic', function (ok) {
+        pending = false;
+        if (ok) { BP.sfx.play('unlock'); o.onReward(); } else if (o.onFail) o.onFail(); else ui.toast('No ad available right now');
+      });
+    });
+    return b;
+  };
+
+  /* ====================================================================
+     ADS — rewarded only, always opt-in. There is deliberately no
+     interstitial API: gameplay is never blocked by a forced ad.
+     Plug in AdMob (or any SDK) with BP.ads.setProvider({showRewarded(placement, cb)}).
+     ==================================================================== */
+  BP.ads = {
+    provider: null,
+    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    setProvider: function (p) { this.provider = p; },
+    showRewarded: function (placement, cb) {
+      if (this.provider && this.provider.showRewarded) return this.provider.showRewarded(placement, function (ok) { cb(!!ok); });
+      if (!this.devFallback) return cb(false);                 // production with no SDK: never hand out free rewards
+      ui.modal({
+        title: 'Ad preview', mascot: 'think',
+        body: 'Dev stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
+        buttons: [
+          { label: 'Watch (skip)', kind: 'gold', onClick: function () { cb(true); } },
+          { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }
+        ]
+      });
+    }
+  };
+
+  /* ====================================================================
+     SKINS + THEME — cosmetics are just token overrides on :root, so one
+     purchase restyles every kit component (and canvas via BP.color()).
+     ==================================================================== */
+  BP.SKINS = [
+    { id: 'blueprint', name: 'Blueprint', price: 0, vars: {} },
+    { id: 'walnut',    name: 'Walnut Bench', price: 150, vars: { '--bp-bg': '#2b1b10', '--bp-bg2': '#3a2616', '--bp-surface': '#5a3a22', '--bp-surface2': '#6b4528', '--bp-grid': 'rgba(255,220,170,.05)', '--bp-accent': '#e0a75a', '--bp-accent-dark': '#9a6a2a', '--bp-accent-ink': '#2a1a08' } },
+    { id: 'maple',     name: 'Maple Top', price: 150, vars: { '--bp-bg': '#f4e3bf', '--bp-bg2': '#ead19a', '--bp-surface': '#fff3d6', '--bp-surface2': '#f0d9a6', '--bp-text': '#2a1a08', '--bp-muted': '#6b5a3c', '--bp-line': 'rgba(42,26,8,.16)', '--bp-grid': 'rgba(138,90,43,.1)' } },
+    { id: 'filament',  name: 'Filament Orange', price: 250, vars: { '--bp-bg': '#1a1410', '--bp-bg2': '#2a1d12', '--bp-surface': '#3b2a1a', '--bp-surface2': '#4a3520', '--bp-accent': '#ff7a1a', '--bp-accent-dark': '#b24d00', '--bp-accent-ink': '#2a1200' } },
+    { id: 'pegboard',  name: 'Pegboard', price: 200, vars: { '--bp-bg': '#1f6a75', '--bp-bg2': '#2f8f9d', '--bp-surface': '#2a7f8b', '--bp-surface2': '#33909c', '--bp-grid': 'rgba(0,0,0,.12)' } }
+  ];
+  BP.Skins = function (store, defs) {
+    defs = defs || BP.SKINS;
+    function find(id) { return defs.filter(function (s) { return s.id === id; })[0]; }
+    var api = {
+      list: function () { return defs; },
+      owned: function (id) { var s = find(id); return !!s && (s.price === 0 || store.get('skinsOwned', []).indexOf(id) >= 0); },
+      unlock: function (id) { var o = store.get('skinsOwned', []); if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
+      equipped: function () { return store.get('skin', 'blueprint'); },
+      equip: function (id) {
+        if (!api.owned(id)) return false;
+        store.set('skin', id); api.apply(id); return true;
+      },
+      apply: function (id) {
+        var s = find(id || api.equipped()) || defs[0], el = root.document.documentElement;
+        defs.forEach(function (d) { Object.keys(d.vars).forEach(function (k) { el.style.removeProperty(k); }); });
+        Object.keys(s.vars).forEach(function (k) { el.style.setProperty(k, s.vars[k]); });
+      }
+    };
+    return api;
+  };
+
+  BP.theme = {
+    set: function (name) { root.document.documentElement.setAttribute('data-bp-theme', name === 'light' ? 'light' : 'dark'); },
+    get: function () { return root.document.documentElement.getAttribute('data-bp-theme') || 'dark'; },
+    toggle: function () { var n = BP.theme.get() === 'dark' ? 'light' : 'dark'; BP.theme.set(n); return n; }
+  };
+
+  /* ====================================================================
+     STUDIO — house voice, game registry (cross-promo), feedback
+     Edit BP.studioInfo once; every game picks it up on the next build.
+     ==================================================================== */
+  BP.studioInfo = {
+    feedbackEmail: 'bluepicklesgamestudio@gmail.com',                        // <- set to the studio account address (empty = copy-to-clipboard fallback)
+    storeUrl: 'market://details?id=',          // + game package; iOS later: itms-apps://...
+    webStoreUrl: 'https://play.google.com/store/apps/details?id='
+  };
+
+  /* Shared language: same voice in every game. Use BP.say('key', {n: 3}).
+     Defaults are studio-neutral. Plank Pop's workshop voice is a copy skin: BP.useCopySkin('workshop'). */
+  BP.copy = {
+    tagline:       'Small games, made with care.',
+    madeBy:        'Made by Blue Pickles Game Studio',
+    winTitle:      ['Nice work!', 'Well played!', 'Nailed it!'],
+    perfectTitle:  'Perfect!',
+    loseTitle:     'So close!',
+    hintAsk:       'Need a hand? Tap Hint to see the next move.',
+    hintAd:        'Watch a short ad for a hint',
+    reviveAd:      'Watch a short ad for an extra life',
+    unlockAd:      'Watch a short ad to unlock',
+    adFail:        'No ad available right now. Try again soon.',
+    streak:        '{n} day streak',
+    streakLost:    'Streak reset. Fresh start!',
+    levelUp:       'Level up! You are now level {n}.',
+    comingSoon:    'Coming soon!',
+    moreTitle:     'More from Blue Pickles',
+    feedbackTitle: 'Tell us what you think',
+    feedbackBody:  'Found a bug? Got an idea? We read every note.',
+    feedbackThanks:'Thanks! Your note is on its way.',
+    rateAsk:       'Enjoying it? A quick rating helps a small studio a lot.',
+    noForcedAds:   'Ads are always optional here.',
+    /* ads + purchases: free to play, supported by optional ads, buy to skip the wait */
+    freeWithAds:   'Free to play, supported by optional ads.',
+    adsExplain:    'Watching an ad is always your choice. Ads never interrupt a level.',
+    unlockTitle:   'Unlock {item}',
+    unlockChoose:  'Watch a short ad or buy it to keep it forever.',
+    unlockOr:      'or',
+    buyUnlock:     'Buy for {price}',
+    adUnlock:      'Watch ad to unlock',
+    adProgress:    'Ad {n} of {total}',
+    owned:         'Unlocked!',
+    supportAsk:    'Buying supports a small studio and removes the wait.',
+    removeAds:     'Remove ads',
+    removeAdsBody: 'One purchase turns off the optional ad offers and unlocks everything ad-gated.',
+    unlockAll:     'Unlock everything',
+    restore:       'Restore purchases',
+    restoreDone:   'Purchases restored.',
+    restoreNone:   'No purchases found on this account.',
+    buyFail:       'Purchase did not go through. You were not charged.',
+    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.'
+  };
+  /* Copy skins: a game's own voice, layered over the neutral defaults (like token skins for colours). */
+  BP.COPY_SKINS = {
+    workshop: {                                   // Plank Pop only
+      tagline:       'Small games, built with sawdust.',
+      winTitle:      ['Nice work!', 'Smooth cut!', 'Nailed it!'],
+      perfectTitle:  'Perfect cut!',
+      hintAsk:       'Need a hand? Pip can show the next move.',
+      streakLost:    'Streak reset. Fresh sawdust, fresh start!',
+      comingSoon:    'Coming soon to the workshop!',
+      moreTitle:     'More from the Workshop',
+      feedbackTitle: 'Tell Pip what you think',
+      feedbackThanks:'Thanks! Your note is on the workbench.'
+    }
+  };
+  BP.useCopySkin = function (name) {
+    var sk = BP.COPY_SKINS[name]; if (!sk) return false;
+    Object.keys(sk).forEach(function (k) { BP.copy[k] = sk[k]; });
+    return true;
+  };
+  BP.say = function (key, vars) {
+    var v = BP.copy[key];
+    if (Array.isArray(v)) v = v[Math.floor(Math.random() * v.length)];
+    v = String(v == null ? key : v);
+    Object.keys(vars || {}).forEach(function (k) { v = v.split('{' + k + '}').join(vars[k]); });
+    return v;
+  };
+
+  /* Studio catalog. promo:false = never shown on the shelf (name/theme not store-safe yet). */
+  BP.glyphs = {
+    blocks: '<rect x="8" y="26" width="14" height="14" rx="2"/><rect x="26" y="18" width="14" height="22" rx="2"/><circle cx="15" cy="16" r="5"/>',
+    plank:  '<rect x="6" y="19" width="36" height="12" rx="3"/><circle cx="16" cy="25" r="3.5" fill="none"/><circle cx="32" cy="25" r="3.5" fill="none"/><path d="M13.5 25h5M32 22.5v5" fill="none"/>',
+    arrow:  '<path d="M10 24h24M26 14l10 10-10 10" fill="none"/>',
+    puck:   '<ellipse cx="24" cy="24" rx="17" ry="8" fill="none" transform="rotate(-25 24 24)"/><circle cx="24" cy="24" r="6"/>',
+    gate:   '<circle cx="24" cy="24" r="14" fill="none"/><circle cx="24" cy="24" r="6" fill="none"/><circle cx="10" cy="10" r="2.5"/><circle cx="38" cy="38" r="2.5"/>',
+    bearing:'<circle cx="14" cy="24" r="6"/><circle cx="34" cy="24" r="6"/><path d="M21 24h6" fill="none" stroke-dasharray="2 3"/>',
+    dots:   '<circle cx="12" cy="12" r="3"/><circle cx="36" cy="12" r="3"/><circle cx="12" cy="36" r="3"/><circle cx="36" cy="36" r="3"/><path d="M12 12h24v24" fill="none"/>',
+    four:   '<circle cx="9" cy="24" r="4.5"/><circle cx="20" cy="24" r="4.5"/><circle cx="31" cy="24" r="4.5"/><circle cx="42" cy="24" r="4.5"/>',
+    chess:  '<circle cx="24" cy="13" r="5.5"/><path d="M18 22h12l3 14H15z"/><rect x="12" y="37" width="24" height="5" rx="2"/>',
+    sum:    '<text x="24" y="33" font-size="26" font-weight="800" text-anchor="middle" font-family="sans-serif" stroke="none">22</text>',
+    nom:    '<circle cx="24" cy="25" r="16"/><path d="M14 27 Q24 36 34 27" fill="none" stroke="#14202c"/><circle cx="18" cy="20" r="2.5" fill="#14202c" stroke="none"/><circle cx="30" cy="20" r="2.5" fill="#14202c" stroke="none"/>',
+    generic:'<circle cx="24" cy="24" r="12" fill="none"/>'
+  };
+  BP.GAMES = [
+    { id: 'plank-pop',     name: 'Plank Pop',          tagline: 'Unscrew the fun',          color: '#b9824a', glyph: 'plank',   status: 'soon', pkg: '' },
+    { id: 'arrow-escape',  name: 'Arrow Escape',       tagline: 'Slide every arrow free',   color: '#2f8f9d', glyph: 'arrow',   status: 'soon', pkg: '' },
+    { id: 'orbit-puck',    name: 'Orbit Puck',         tagline: 'Space air hockey',         color: '#5b4fc4', glyph: 'puck',    status: 'soon', pkg: '' },
+    { id: 'drift-gate',    name: 'Drift Gate',         tagline: 'Zero-g team battles',      color: '#1b3556', glyph: 'gate',    status: 'soon', pkg: '' },
+    { id: 'bearing-clash', name: 'Bearing Clash',      tagline: 'Fire. Bounce. Score.',     color: '#8a8f98', glyph: 'bearing', status: 'soon', pkg: '' },
+    { id: 'dot-claim',     name: 'Dot Claim',          tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
+    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
+    { id: 'chess-trainer', name: 'Chess Trainer',      tagline: 'Learn openings by playing', color: '#3e7a22', glyph: 'chess',  status: 'soon', pkg: '' },
+    { id: 'nom-grid',      name: 'Nom Grid',           tagline: 'Munch the right numbers',  color: '#2f8f9d', glyph: 'nom',     status: 'soon', pkg: '' },
+    /* held back from the shelf until renamed / store-checked */
+    { id: 'block-dude',    name: 'Block Dude clone',   tagline: '', color: '#2f8f9d', glyph: 'blocks',  status: 'soon', pkg: '', promo: false },
+    { id: 'double-sum',    name: 'Double Sum 2048',    tagline: '', color: '#e0a75a', glyph: 'sum',     status: 'soon', pkg: '', promo: false },
+    { id: 'drug-warz',     name: 'Drug Warz',          tagline: '', color: '#444',    glyph: 'generic', status: 'soon', pkg: '', promo: false }
+  ];
+
+  /* ---------- purchases (IAP) ----------
+     BP.iap.setProvider({ purchase(sku, cb), restore(cb), price(sku) }) with the Capacitor billing plugin.
+     owned() is cached in the game's Store so the UI works offline; the provider stays the source of truth.
+     Same safety rule as ads: native build + no provider = nothing is granted. */
+  BP.iap = {
+    provider: null, store: null,
+    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    setProvider: function (p) { this.provider = p; },
+    attach: function (store) { this.store = store; },
+    owned: function (sku) { return !!this.store && this.store.get('iap', []).indexOf(sku) >= 0 || (sku !== 'remove_ads' && this.owned('remove_ads') && sku.indexOf('adgated:') === 0); },
+    grant: function (sku) { if (!this.store) return; var o = this.store.get('iap', []); if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
+    price: function (sku, fallback) { try { return (this.provider && this.provider.price && this.provider.price(sku)) || fallback || ''; } catch (e) { return fallback || ''; } },
+    purchase: function (sku, cb) {
+      var self = this;
+      function done(ok) { if (ok) self.grant(sku); cb(!!ok); }
+      if (this.provider && this.provider.purchase) return this.provider.purchase(sku, done);
+      if (!this.devFallback) return cb(false);
+      ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
+        buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+    },
+    restore: function (cb) {
+      var self = this;
+      if (this.provider && this.provider.restore) return this.provider.restore(function (skus) { (skus || []).forEach(function (s) { self.grant(s); }); cb((skus || []).length); });
+      cb(0);
+    }
+  };
+
+  /* The unlock prompt: ad path AND buy path side by side. Ad-free owners skip straight through.
+     BP.ui.unlockChoice({ sku, item:'Walnut Bench', price:'$1.99', placement, onUnlock }) */
+  ui.unlockChoice = function (o) {
+    if (BP.iap.owned(o.sku)) { o.onUnlock('owned'); return; }
+    var buying = false;
+    var body = h('div', { class: 'bp-col' }, [
+      h('div', null, [BP.say('unlockChoose')]),
+      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
+      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
+      ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
+        if (buying) return; buying = true;                  // one purchase flow at a time
+        BP.iap.purchase(o.sku, function (ok) { buying = false; if (ok) { modal.close(); BP.sfx.play('unlock'); ui.toast(BP.say('owned')); o.onUnlock('buy'); } else ui.toast(BP.say('buyFail')); });
+      } }),
+      h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')])
+    ]);
+    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: 'happy', body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
+    return modal;
+  };
+
+  /* Store/settings rows: "Remove ads" + "Restore purchases" + disclosure line */
+  ui.storeRows = function (container, o) {
+    o = o || {};
+    var wrap = h('div', { class: 'bp-col' });
+    if (!BP.iap.owned('remove_ads')) {
+      wrap.appendChild(h('div', { class: 'bp-card' }, [
+        h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
+        h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
+        ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
+          BP.iap.purchase('remove_ads', function (ok) { ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
+        } })
+      ]));
+    }
+    wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
+      BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
+    } }));
+    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
+    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('adsDisclosure')]));
+    if (container) container.appendChild(wrap);
+    return wrap;
+  };
+
+  /* app icon tile: BP.ui.gameIcon(game, size) -> Node */
+  ui.gameIcon = function (g, size) {
+    size = size || 64;
+    return h('div', {
+      class: 'bp-icon-tile', style: 'width:' + size + 'px;height:' + size + 'px;background:' + g.color,
+      html: '<svg viewBox="0 0 48 48" fill="#fff" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + (BP.glyphs[g.glyph] || BP.glyphs.generic) + '</svg>'
+    });
+  };
+
+  BP.openUrl = function (url) {
+    try { if (root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()) { root.open(url, '_system'); return; } } catch (e) { }
+    root.open(url, '_blank');
+  };
+
+  /* "More from the Workshop" shelf. Skips the current game and promo:false entries. */
+  ui.moreGames = function (container, o) {
+    o = o || {};
+    var cur = o.current || (BP.current && BP.current.id);
+    var wrap = h('div', { class: 'bp-shelf-wrap' }, [h('div', { class: 'bp-h3', style: 'padding:0 16px 8px' }, [BP.say('moreTitle')])]);
+    var shelf = h('div', { class: 'bp-shelf' });
+    BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }).forEach(function (g) {
+      var live = g.status === 'live' && g.pkg;
+      var tile = h('button', { class: 'bp-tile', type: 'button', 'aria-label': g.name + (live ? '' : ', coming soon') }, [
+        ui.gameIcon(g, 64),
+        h('div', { class: 'bp-tile-name' }, [g.name]),
+        h('div', { class: 'bp-tile-tag' }, [live ? g.tagline : 'Coming soon'])
+      ]);
+      tile.addEventListener('click', function () {
+        BP.sfx.play('tap');
+        if (live) BP.openUrl(BP.studioInfo.storeUrl + g.pkg); else ui.toast(BP.say('comingSoon'));
+      });
+      shelf.appendChild(tile);
+    });
+    wrap.appendChild(shelf);
+    if (container) container.appendChild(wrap);
+    return wrap;
+  };
+
+  /* Feedback: category + note -> email (or clipboard if no address is set yet). */
+  ui.feedback = function () {
+    var cat = 'idea', cats = [['bug', 'Bug'], ['idea', 'Idea'], ['love', 'Love it']];
+    var row = h('div', { class: 'bp-row bp-center bp-wrap' });
+    var pills = cats.map(function (c) {
+      var p = h('button', { class: 'bp-pill' + (c[0] === cat ? ' on' : ''), type: 'button' }, [c[1]]);
+      p.addEventListener('click', function () { cat = c[0]; pills.forEach(function (x) { x.classList.remove('on'); }); p.classList.add('on'); BP.sfx.play('tap'); });
+      row.appendChild(p); return p;
+    });
+    var ta = h('textarea', { class: 'bp-textarea', rows: '5', maxlength: '1200', placeholder: 'What happened, or what would make it better?' });
+    var body = h('div', { class: 'bp-col' }, [h('div', null, [BP.say('feedbackBody')]), row, ta]);
+    ui.modal({
+      title: BP.say('feedbackTitle'), mascot: 'happy', body: body, dismissable: true,
+      buttons: [
+        { label: 'Send', kind: 'primary', onClick: function () { BP.sendFeedback(cat, ta.value); } },
+        { label: 'Cancel', kind: 'ghost' }
+      ]
+    });
+  };
+  BP.sendFeedback = function (cat, text) {
+    text = (text || '').trim();
+    if (!text) { ui.toast('Write a quick note first'); return; }
+    var c = BP.current || {}, subject = '[' + (c.name || 'Blue Pickles') + '] ' + cat + ' feedback';
+    var info = '\n\n---\n' + (c.name || '') + ' v' + (c.version || '?') + ' · kit ' + BP.version + ' · ' + ((root.navigator && root.navigator.userAgent) || '').slice(0, 110);
+    var full = text + info, to = BP.studioInfo.feedbackEmail;
+    if (to) {
+      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full));
+      ui.toast(BP.say('feedbackThanks'));
+    } else {
+      try { root.navigator.clipboard.writeText(subject + '\n\n' + full); ui.toast('Copied. Set BP.studioInfo.feedbackEmail to send directly.'); }
+      catch (e) { ui.toast('Set BP.studioInfo.feedbackEmail to enable sending'); }
+    }
+  };
+  /* small ghost button for menus/settings; ui.feedbackButton() */
+  ui.feedbackButton = function (o) {
+    o = o || {};
+    return ui.button(o.label || 'Feedback', { kind: 'ghost', size: o.size || 'sm', icon: 'chat', onClick: ui.feedback });
+  };
+  ui.rateButton = function () {
+    return ui.button('Rate', { kind: 'ghost', size: 'sm', icon: 'star', onClick: function () {
+      var p = BP.current && BP.current.pkg;
+      if (p) BP.openUrl(BP.studioInfo.storeUrl + p); else ui.toast('Rating opens once the game is on Google Play');
+    } });
+  };
+
+  /* Standard menu footer: feedback, rate, studio line, optional shelf. */
+  ui.menuFooter = function (container, o) {
+    o = o || {};
+    var f = h('div', { class: 'bp-footer' });
+    if (o.shelf !== false) ui.moreGames(f);
+    f.appendChild(h('div', { class: 'bp-row bp-center' }, [ui.feedbackButton(), ui.rateButton()]));
+    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + ' · ' + BP.say('noForcedAds')]));
+    if (container) container.appendChild(f);
+    return f;
+  };
+
+  /* call once at startup: adds .bp-app, applies theme/skin, records which game this is.
+     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'}) */
+  BP.init = function (store, info) {
+    var d = root.document;
+    BP.current = info || BP.current || {};
+    if (store) BP.iap.attach(store);
+    d.documentElement.classList.add('bp-app'); d.body.classList.add('bp-app');
+    if (store) { BP.theme.set(store.get('theme', 'dark')); BP.Skins(store).apply(); }
+    root.addEventListener('pointerdown', function () { BP.sfx.unlock(); }, { once: true });
+  };
+
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><!--/BP:JS-->
+<script>
+/* ==========================================================================
+   Reckon core — pure rules, no DOM, no BP. Works in the browser and in node.
+   Layers in here: rules (applyOp), solver (subset DP), generator, calendar,
+   streak maths, save-data sanitizers.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  var R = {};
+  R.MAXV = 9999;                       // results above this are not allowed
+  R.OPS = ['+', '−', '×', '÷'];   // + − × ÷
+  R.OP_BIT = { '+': 1, '−': 2, '×': 4, '÷': 8 };
+  R.ALL = 15;
+
+  /* ---------------- 1. RULES ----------------
+     Two tiles -> one tile. Subtraction and division always put the bigger
+     number first, so the player never has to think about order.
+     Returns the result, or 0 when the move is not allowed. */
+  R.applyOp = function (a, b, op, mask) {
+    if (mask != null && !(mask & R.OP_BIT[op])) return 0;
+    var hi = a > b ? a : b, lo = a > b ? b : a, r = 0;
+    if (op === '+') r = a + b;
+    else if (op === '×') r = a * b;
+    else if (op === '−') r = hi - lo;           // 0 when equal -> not allowed
+    else if (op === '÷') r = (lo > 0 && hi % lo === 0) ? hi / lo : 0;
+    return (r >= 1 && r <= R.MAXV) ? r : 0;
+  };
+  /* the pair as displayed: bigger first for − and ÷ */
+  R.ordered = function (a, b, op) {
+    if ((op === '−' || op === '÷') && b > a) return [b, a];
+    return [a, b];
+  };
+  R.anyMove = function (vals, mask) {
+    for (var i = 0; i < vals.length; i++) for (var j = i + 1; j < vals.length; j++)
+      for (var k = 0; k < 4; k++) if (R.applyOp(vals[i], vals[j], R.OPS[k], mask)) return true;
+    return false;
+  };
+
+  /* ---------------- 2. SOLVER (subset DP) ----------------
+     res[S] = Map(value -> back pointer) for every value you can make by
+     combining ALL tiles in subset S. Any expression over S takes exactly
+     |S|-1 moves, so par = the smallest |S| that can make the target, minus 1.
+     Independent of how the game plays moves; tests check it against a plain
+     move-by-move brute force. */
+  function pop(x) { var c = 0; while (x) { c += x & 1; x >>= 1; } return c; }
+  R.solve = function (nums, mask) {
+    mask = mask == null ? R.ALL : mask;
+    var n = nums.length, full = (1 << n) - 1, res = new Array(full + 1), best = new Map();
+    var order = [];
+    for (var S = 1; S <= full; S++) order.push(S);
+    order.sort(function (a, b) { return pop(a) - pop(b) || a - b; });
+    order.forEach(function (S) {
+      var m = new Map(), size = pop(S);
+      if (size === 1) {
+        var idx = 31 - Math.clz32(S);
+        m.set(nums[idx], null);
+      } else {
+        var low = S & -S;
+        for (var A = (S - 1) & S; A > 0; A = (A - 1) & S) {
+          if (!(A & low)) continue;
+          var B = S ^ A; if (!B) continue;
+          var ra = res[A], rb = res[B];
+          ra.forEach(function (_, va) {
+            rb.forEach(function (_2, vb) {
+              var hi = va > vb ? va : vb, lo = va > vb ? vb : va, r;
+              if ((mask & 1) && (r = va + vb) <= R.MAXV && !m.has(r)) m.set(r, [A, va, '+', B, vb]);
+              if ((mask & 4) && (r = va * vb) <= R.MAXV && !m.has(r)) m.set(r, [A, va, '×', B, vb]);
+              if ((mask & 2) && hi > lo && !m.has(r = hi - lo)) m.set(r, hi === va ? [A, va, '−', B, vb] : [B, vb, '−', A, va]);
+              if ((mask & 8) && hi % lo === 0 && !m.has(r = hi / lo)) m.set(r, hi === va ? [A, va, '÷', B, vb] : [B, vb, '÷', A, va]);
+            });
+          });
+        }
+      }
+      res[S] = m;
+      m.forEach(function (_, v) { if (!best.has(v)) best.set(v, size - 1); });
+    });
+    return { nums: nums.slice(), mask: mask, res: res, best: best, full: full };
+  };
+  /* fewest moves to make `target` from the tiles, or -1 */
+  R.par = function (sol, target) { return sol.best.has(target) ? sol.best.get(target) : -1; };
+  /* a shortest list of moves [{a,op,b,r}] (values, in playable order), or null */
+  R.path = function (sol, target) {
+    var bestS = 0, bs = 99;
+    for (var S = 1; S <= sol.full; S++) {
+      var sz = pop(S);
+      if (sz < bs && sol.res[S].has(target)) { bestS = S; bs = sz; }
+    }
+    if (!bestS) return null;
+    var out = [];
+    (function walk(S, v) {
+      var bp = sol.res[S].get(v);
+      if (!bp) return;
+      walk(bp[0], bp[1]); walk(bp[3], bp[4]);
+      out.push({ a: bp[1], op: bp[2], b: bp[4], r: v });
+    })(bestS, target);
+    return out;
+  };
+
+  /* ---------------- 3. GENERATOR ----------------
+     Deterministic: same seed + spec -> same puzzle on every device.
+     spec = { n, par, mask, big (count of 25/50/75/100 tiles), tmin, tmax } */
+  R.rng = function (seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  };
+  var BIGS = [25, 50, 75, 100];
+  R.makePuzzle = function (seed, spec) {
+    var rnd = R.rng(seed), mask = spec.mask == null ? R.ALL : spec.mask;
+    for (var attempt = 0; attempt < 400; attempt++) {
+      var nums = [], bigs = spec.big || 0, i;
+      var pool = BIGS.slice();
+      for (i = 0; i < bigs; i++) nums.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+      while (nums.length < spec.n) nums.push(1 + Math.floor(rnd() * 10));
+      nums.sort(function (a, b) { return b - a; });
+      var sol = R.solve(nums, mask), cands = [];
+      sol.best.forEach(function (p, v) {
+        if (p === spec.par && v >= spec.tmin && v <= spec.tmax && R.ruleOk(spec.rule, v)) cands.push(v);
+      });
+      if (cands.length < 3) continue;
+      cands.sort(function (a, b) { return a - b; });
+      var target = cands[Math.floor(rnd() * cands.length)];
+      return { nums: nums, target: target, par: spec.par, mask: mask, rule: spec.rule || null, attempt: attempt };
+    }
+    throw new Error('no puzzle for seed ' + seed);
+  };
+
+  /* ---------------- 4. CONTENT: levels, daily ---------------- */
+  R.TUTORIAL = [
+    { nums: [3, 4], target: 7, mask: 1 },
+    { nums: [9, 4], target: 5, mask: 2 },
+    { nums: [6, 7], target: 42, mask: 4 },
+    { nums: [20, 4], target: 5, mask: 8 },
+    { nums: [2, 3, 4], target: 20, mask: 15 },
+    { nums: [5, 5, 2, 3], target: 17, mask: 15 }
+  ];
+  /* 8 blocks of 4 levels; every block adds exactly one new element */
+  R.BLOCKS = [
+    { n: 5, par: 2, mask: 3,  big: 0, tmin: 5,   tmax: 60  },   // + and −
+    { n: 5, par: 2, mask: 7,  big: 0, tmin: 10,  tmax: 120 },   // adds ×
+    { n: 5, par: 2, mask: 15, big: 0, tmin: 10,  tmax: 150 },   // adds ÷
+    { n: 5, par: 3, mask: 15, big: 0, tmin: 20,  tmax: 250 },   // par 3
+    { n: 6, par: 3, mask: 15, big: 0, tmin: 30,  tmax: 400 },   // six tiles
+    { n: 6, par: 4, mask: 15, big: 0, tmin: 30,  tmax: 400 },   // par 4
+    { n: 6, par: 3, mask: 15, big: 2, tmin: 100, tmax: 999 },   // big tiles
+    { n: 6, par: 4, mask: 15, big: 2, tmin: 100, tmax: 999 }    // big tiles, par 4
+  ];
+  R.LEVELS = 32;
+  R.levelSpec = function (i) { return R.BLOCKS[Math.floor(i / 4)]; };
+  R.levelSeed = function (i) { return 7001 + i * 31; };
+  /* weekday ramp, Monday easy -> Sunday hard (getDay: 0 = Sunday).
+     LEGACY_WEEK is what shipped days 2026-11-11..15 used; they keep it so old results stay valid.
+     WEEK adds a twist per weekday from TWIST_FROM on: a banned operator or a target shape. */
+  R.TWIST_FROM = '2026-11-16';
+  R.LEGACY_WEEK = {
+    1: { n: 4, par: 2, mask: 15, big: 0, tmin: 10,  tmax: 100, name: 'Mon' },
+    2: { n: 5, par: 2, mask: 15, big: 0, tmin: 20,  tmax: 150, name: 'Tue' },
+    3: { n: 5, par: 3, mask: 15, big: 0, tmin: 30,  tmax: 250, name: 'Wed' },
+    4: { n: 6, par: 3, mask: 15, big: 0, tmin: 50,  tmax: 400, name: 'Thu' },
+    5: { n: 6, par: 3, mask: 15, big: 2, tmin: 100, tmax: 700, name: 'Fri' },
+    6: { n: 6, par: 4, mask: 15, big: 0, tmin: 50,  tmax: 500, name: 'Sat' },
+    0: { n: 6, par: 4, mask: 15, big: 2, tmin: 150, tmax: 999, name: 'Sun' }
+  };
+  R.WEEK = {
+    1: { n: 4, par: 2, mask: 15, big: 0, tmin: 10,  tmax: 100, name: 'Mon', twist: 'Warm-up',      desc: 'No twist. Ease into the week.' },
+    2: { n: 5, par: 2, mask: 11, big: 0, tmin: 20,  tmax: 150, name: 'Tue', twist: 'No \u00d7',     desc: 'Multiplying is banned today.' },
+    3: { n: 5, par: 3, mask: 15, big: 0, tmin: 30,  tmax: 400, name: 'Wed', twist: 'Mirror target', desc: 'Today\u2019s target reads the same backwards.', rule: 'palin' },
+    4: { n: 6, par: 3, mask: 13, big: 0, tmin: 50,  tmax: 400, name: 'Thu', twist: 'No \u2212',     desc: 'Subtracting is banned today.' },
+    5: { n: 6, par: 3, mask: 15, big: 2, tmin: 100, tmax: 700, name: 'Fri', twist: 'Prime target',  desc: 'Today\u2019s target is a prime number.', rule: 'prime' },
+    6: { n: 6, par: 4, mask: 5,  big: 0, tmin: 50,  tmax: 500, name: 'Sat', twist: 'Only + and \u00d7', desc: 'Only adding and multiplying today.' },
+    0: { n: 6, par: 4, mask: 15, big: 2, tmin: 150, tmax: 999, name: 'Sun', twist: 'Big Reckon',    desc: 'Two big tiles and par 4. The week\u2019s hardest.' }
+  };
+  /* target-shape twists */
+  R.ruleOk = function (rule, v) {
+    if (!rule) return true;
+    if (rule === 'palin') { var t = String(v); return v >= 11 && t === t.split('').reverse().join(''); }
+    if (rule === 'prime') { if (v < 2) return false; for (var d = 2; d * d <= v; d++) if (v % d === 0) return false; return true; }
+    return false;
+  };
+  R.EPOCH = '2026-11-11';              // Reckon #1
+  R.dayNum = function (key) {          // #1 on EPOCH
+    var p = key.split('-').map(Number), e = R.EPOCH.split('-').map(Number);
+    return Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(e[0], e[1] - 1, e[2])) / 864e5) + 1;
+  };
+  R.weekday = function (key) { var p = key.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay(); };
+  R.addDays = function (key, d) {
+    var p = key.split('-').map(Number), t = new Date(Date.UTC(p[0], p[1] - 1, p[2] + d));
+    return t.getUTCFullYear() + '-' + ('0' + (t.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + t.getUTCDate()).slice(-2);
+  };
+  R.validKey = function (k) { return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && R.addDays(k, 0) === k; };
+  R.dailySeed = function (num) { return 910000 + num * 17; };
+  R.dailySpec = function (key) { return (key >= R.TWIST_FROM ? R.WEEK : R.LEGACY_WEEK)[R.weekday(key)]; };
+  R.generateDaily = function (key) {
+    var num = R.dayNum(key), p = R.makePuzzle(R.dailySeed(num), R.dailySpec(key));
+    p.num = num; p.key = key; return p;
+  };
+  /* table entry -> puzzle. Compact form: "target:n1,n2,..." (par/mask come from the weekday) */
+  R.fromEntry = function (key, s) {
+    var m = /^(\d+):([\d,]+)$/.exec(s || '');
+    if (!m) return null;
+    var nums = m[2].split(',').map(Number), spec = R.dailySpec(key);
+    return { nums: nums, target: +m[1], par: spec.par, mask: spec.mask, rule: spec.rule || null, num: R.dayNum(key), key: key };
+  };
+  /* sound check on any puzzle: solvable, par matches, target is not a given tile */
+  R.verify = function (p) {
+    if (!p || !Array.isArray(p.nums) || p.nums.length < 2 || p.nums.length > 6) return false;
+    if (!p.nums.every(function (x) { return Number.isInteger(x) && x >= 1 && x <= 100; })) return false;
+    if (!Number.isInteger(p.target) || p.target < 1 || p.target > R.MAXV) return false;
+    var sol = R.solve(p.nums, p.mask == null ? R.ALL : p.mask);
+    return R.par(sol, p.target) === p.par && p.nums.indexOf(p.target) < 0 && R.ruleOk(p.rule, p.target);
+  };
+  R.stars = function (moves, par) { return moves <= par ? 3 : moves <= par + 1 ? 2 : 1; };
+
+  /* ---------------- 4b. CALENDAR, ARCHIVE, FREEZE ---------------- */
+  R.ARCHIVE_FREE_DAYS = 3;             // the last 3 days before today are free to replay for score
+  R.FREEZE_MAX = 2;
+  R.daysBetween = function (a, b) {    // b - a in days
+    var p = a.split('-').map(Number), q = b.split('-').map(Number);
+    return Math.round((Date.UTC(q[0], q[1] - 1, q[2]) - Date.UTC(p[0], p[1] - 1, p[2])) / 864e5);
+  };
+  /* 'available' = a real daily exists for the day (from #1 up to today) */
+  R.dayState = function (key, today) {
+    if (!R.validKey(key) || key < R.EPOCH || key > today) return 'none';
+    if (key === today) return 'today';
+    return R.daysBetween(key, today) <= R.ARCHIVE_FREE_DAYS ? 'free' : 'locked';
+  };
+  /* month grid for 'YYYY-MM': leading blanks (Sunday first) and the day keys */
+  R.monthGrid = function (ym) {
+    var p = ym.split('-').map(Number), first = new Date(Date.UTC(p[0], p[1] - 1, 1)), n = new Date(Date.UTC(p[0], p[1], 0)).getUTCDate(), days = [];
+    for (var d = 1; d <= n; d++) days.push(ym + '-' + ('0' + d).slice(-2));
+    return { blanks: first.getUTCDay(), days: days };
+  };
+  R.addMonths = function (ym, k) { var p = ym.split('-').map(Number), t = new Date(Date.UTC(p[0], p[1] - 1 + k, 1)); return t.getUTCFullYear() + '-' + ('0' + (t.getUTCMonth() + 1)).slice(-2); };
+  /* one freeze for every 7 perfect days in a row, capped */
+  R.freezesAfter = function (freezes, pCount) { return (pCount > 0 && pCount % 7 === 0) ? Math.min(R.FREEZE_MAX, freezes + 1) : freezes; };
+
+  /* ---------------- 5. STREAKS ----------------
+     streak   = consecutive days with the daily finished
+     perfect  = consecutive dailies finished at par or better with no hint
+     Missing par resets only the perfect streak. Missing a day ends both,
+     unless the player saves it (bridging exactly one missed day). */
+  R.BADGES = [
+    { id: 'p3',  kind: 'perfect', days: 3,  xp: 50,  name: '3 perfect days' },
+    { id: 'p7',  kind: 'perfect', days: 7,  xp: 120, name: '7 perfect days' },
+    { id: 'p14', kind: 'perfect', days: 14, xp: 250, name: '14 perfect days' },
+    { id: 'p30', kind: 'perfect', days: 30, xp: 600, name: '30 perfect days' },
+    { id: 's3',  kind: 'streak',  days: 3,  xp: 30,  name: '3 day streak' },
+    { id: 's7',  kind: 'streak',  days: 7,  xp: 80,  name: '7 day streak' },
+    { id: 's14', kind: 'streak',  days: 14, xp: 160, name: '14 day streak' },
+    { id: 's30', kind: 'streak',  days: 30, xp: 400, name: '30 day streak' }
+  ];
+  R.blankStreak = function () { return { count: 0, best: 0, last: null, pCount: 0, pBest: 0, pLast: null }; };
+  /* what the counters show on `today` (a streak that already lapsed shows 0) */
+  R.streakView = function (s, today) {
+    /* t1: a last day one ahead of today means the player flew west after playing (local date went back);
+       the streak is still alive, not lost */
+    var y = R.addDays(today, -1), t1 = R.addDays(today, 1);
+    var live = s.last === today || s.last === y || s.last === t1, pLive = s.pLast === today || s.pLast === y || s.pLast === t1;
+    return {
+      count: live ? s.count : 0, best: s.best,
+      pCount: pLive ? s.pCount : 0, pBest: s.pBest,
+      doneToday: s.last === today,
+      /* missed exactly yesterday, with something worth saving */
+      saveable: s.last === R.addDays(today, -2) && s.count >= 2
+    };
+  };
+  /* finish today's daily. saved = the player bridged yesterday. Returns new state + new badge ids. */
+  R.finishDaily = function (s, today, perfect, saved) {
+    s = Object.assign(R.blankStreak(), s);
+    /* already counted today, or the streak is already one day ahead (time-zone travel west):
+       finishing an earlier day can't extend or break it */
+    if (s.last === today || s.last === R.addDays(today, 1)) return { s: s, badges: [], changed: false };
+    var y = R.addDays(today, -1), yy = R.addDays(today, -2);
+    var cont = s.last === y || (saved && s.last === yy);
+    s.count = cont ? s.count + 1 : 1;
+    s.best = Math.max(s.best, s.count);
+    s.last = today;
+    if (perfect) {
+      var pcont = s.pLast === y || (saved && s.pLast === yy);
+      s.pCount = pcont ? s.pCount + 1 : 1;
+      s.pBest = Math.max(s.pBest, s.pCount);
+      s.pLast = today;
+    } else { s.pCount = 0; s.pLast = null; }      // only the perfect streak resets
+    var got = [];
+    R.BADGES.forEach(function (b) {
+      var v = b.kind === 'perfect' ? s.pCount : s.count;
+      if (v >= b.days) got.push(b);
+    });
+    return { s: s, badges: got, changed: true };
+  };
+
+  /* ---------------- 6. SAVE-DATA SANITIZERS ----------------
+     Everything read back from storage goes through these first. */
+  var isInt = function (x, lo, hi) { return Number.isInteger(x) && x >= lo && x <= hi; };
+  R.clean = {
+    daily: function (o) {
+      var out = {};
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+      Object.keys(o).forEach(function (k) {
+        var r = o[k];
+        if (!R.validKey(k) || !r || typeof r !== 'object') return;
+        if (isInt(r.moves, 1, 60) && isInt(r.par, 1, 6) && isInt(r.stars, 1, 3))
+          out[k] = { moves: r.moves, par: r.par, stars: r.stars, hinted: r.hinted === true };
+      });
+      return out;
+    },
+    progress: function (o) {
+      var out = {};
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+      Object.keys(o).forEach(function (k) {
+        var i = Number(k);
+        if (isInt(i, 0, R.LEVELS - 1) && String(i) === k && isInt(o[k], 1, 3)) out[k] = o[k];
+      });
+      return out;
+    },
+    streak: function (o) {
+      var b = R.blankStreak();
+      if (!o || typeof o !== 'object') return b;
+      ['count', 'best', 'pCount', 'pBest'].forEach(function (k) { if (isInt(o[k], 0, 100000)) b[k] = o[k]; });
+      ['last', 'pLast'].forEach(function (k) { if (R.validKey(o[k])) b[k] = o[k]; });
+      return b;
+    },
+    badges: function (a) {
+      var ids = R.BADGES.map(function (b) { return b.id; });
+      return Array.isArray(a) ? a.filter(function (x, i) { return ids.indexOf(x) >= 0 && a.indexOf(x) === i; }) : [];
+    },
+    int: function (x, lo, hi, d) { return isInt(x, lo, hi) ? x : d; },
+    strList: function (a, allowed) {
+      return Array.isArray(a) ? a.filter(function (x, i) { return typeof x === 'string' && (!allowed || allowed.indexOf(x) >= 0) && a.indexOf(x) === i; }) : [];
+    },
+    keyList: function (a) { return Array.isArray(a) ? a.filter(function (k, i) { return R.validKey(k) && a.indexOf(k) === i; }).slice(-800) : []; },
+    reminder: function (o) {
+      var r = { on: false, hour: 9 };
+      if (o && typeof o === 'object') { if (o.on === true) r.on = true; if (isInt(o.hour, 0, 23)) r.hour = o.hour; }
+      return r;
+    },
+    flags: function (o, names) {
+      var out = {};
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return out;
+      Object.keys(o).forEach(function (k) { if (names.indexOf(k) >= 0 && typeof o[k] === 'boolean') out[k] = o[k]; });
+      return out;
+    }
+  };
+
+  /* ---------------- 7. SHARE LINE (spoiler-free) ---------------- */
+  R.shareText = function (o) {
+    // o: { num, stars, moves, par, streak, pCount }
+    var sq = '';
+    for (var i = 0; i < o.moves; i++) sq += i < o.par ? '🟩' : '🟨';
+    var stars = ''; for (var s = 0; s < 3; s++) stars += s < o.stars ? '★' : '☆';
+    return 'Reckon #' + o.num + ' ' + stars + '\n' + sq + ' ' + o.moves + ' moves (par ' + o.par + ')\n' +
+      '🔥 ' + o.streak + '  ◎ perfect ' + o.pCount;
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = R;
+  else root.Reckon = R;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+Reckon.DAILY=["136:10,7,7,2,2","335:8,7,7,6,1,1","111:50,25,7,7,5,5","363:10,9,8,7,3,1","719:100,25,10,4,3,1","48:6,4,2,1","22:10,9,7,6,4","121:10,9,8,8,5","209:10,10,9,6,6,2","127:50,25,9,7,5,5","349:9,8,7,6,4,1","385:75,50,8,1,1,1","71:10,10,9,8","23:10,9,7,4,2","151:10,8,7,2,1","155:10,10,10,5,5,1","199:75,50,9,7,6,4","182:7,5,5,4,4,3","245:100,75,9,8,8,6","30:6,3,2,1","22:10,10,6,6,4","33:8,7,6,2,1","161:10,9,8,7,7,7","467:100,75,7,6,3,2","179:9,9,8,7,3,2","410:50,25,8,4,3,3","14:8,4,4,2","24:9,8,7,7,1","44:6,5,5,2,1","126:6,4,3,3,1,1","269:75,25,8,6,3,2","449:8,8,5,3,2,1","564:50,25,8,8,7,3","23:10,4,3,2","21:9,9,8,4,4","77:10,5,4,2,1","102:10,7,5,5,1,1","541:75,50,9,7,4,3","302:9,8,7,7,7,3","861:100,25,10,9,8,1","50:7,5,3,2","22:10,8,7,6,4","111:8,7,4,2,1","325:10,8,8,6,5,4","367:75,50,10,7,5,2","217:10,7,5,5,4,1","791:75,50,7,6,3,2","70:9,8,7,2","23:10,8,7,5,2","161:10,7,6,4,1","220:10,10,7,7,6,6","179:75,50,7,4,2,2","328:10,7,6,6,4,2","460:50,25,8,8,3,2","60:6,5,2,1","23:8,8,7,6,4","44:10,9,7,3,1","108:10,9,8,3,3,1","503:100,25,9,4,3,3","133:8,6,4,4,1,1","944:100,75,9,7,4,1","21:8,5,2,1","22:9,8,8,5,4","121:10,9,4,3,1","210:9,8,7,5,4,3","503:100,50,10,7,5,1","470:10,6,6,4,3,2","273:100,50,7,6,4,1","55:9,8,7,1","20:10,7,6,6,3","55:7,5,5,5,1","216:8,6,5,4,2,1","653:100,75,9,8,2,1","75:6,6,6,2,2,1","577:100,75,7,6,1,1","78:7,7,6,6","26:10,10,8,6,6","222:7,6,6,5,2","80:6,4,3,2,1,1","229:75,50,10,9,4,4","374:9,8,6,6,5,1","970:100,75,7,7,5,4","24:10,9,7,7","20:10,8,6,3,2","282:8,7,6,6,5","65:10,7,6,6,6,2","379:75,25,8,6,4,1","123:6,4,4,3,3,2","765:100,25,10,10,5,2","29:7,6,4,1","21:10,9,8,8,4","171:10,9,7,5,3","82:9,7,7,5,5,4","601:100,25,7,4,2,1","335:10,7,6,3,2,1","321:100,25,10,8,4,2","28:10,9,9,8","22:10,10,6,5,2","77:10,8,5,2,2","264:8,7,6,4,3,1","271:75,50,9,7,5,4","439:10,9,8,7,5,2","937:100,25,9,7,3,1","34:9,7,6,4","21:9,7,6,5,3","121:10,8,7,4,1","52:9,5,4,3,1,1","127:50,25,7,6,3,2","284:10,9,4,3,2,2","864:100,75,9,8,6,5","36:8,6,3,3","24:10,7,7,6,2","55:9,7,3,2,2","120:10,9,9,7,6,1","463:75,25,10,9,6,3","312:9,7,4,3,3,3","708:75,25,7,6,6,2","42:6,5,4,2","20:9,7,6,5,4","88:8,7,5,3,2","82:9,8,6,6,5,2","503:75,50,10,10,2,1","107:9,9,8,6,3,3","532:75,25,9,8,6,1","50:5,5,2,1","25:10,9,6,4,4","252:6,6,5,4,3","77:10,9,9,9,7,4","139:75,25,6,4,2,1","480:10,10,9,9,7,2","362:75,25,10,10,8,7","17:9,7,5,3","27:10,9,8,6,4","272:8,7,6,4,1","115:10,9,8,8,5,2","127:50,25,8,7,4,3","238:9,9,8,7,3,1","233:100,75,10,9,1,1","27:5,4,3,2","25:10,10,5,4,2","252:10,9,4,3,1","69:8,7,6,3,1,1","307:100,25,8,7,2,1","385:9,9,7,3,1,1","774:75,50,8,3,2,1","27:9,6,6,5","24:10,8,6,5,2","99:10,6,6,4,1","78:9,4,3,2,2,1","127:100,50,10,6,4,2","69:9,3,2,2,1,1","664:75,50,5,4,2,1","42:9,7,3,1","22:10,7,6,5,4","33:10,10,5,2,1","276:10,7,6,6,6,3","463:100,75,10,10,4,3","454:8,7,7,7,6,5","940:75,25,10,9,8,3","96:8,4,3,3","23:10,8,7,6,5","77:9,8,8,6,3","96:7,7,4,4,3,1","139:100,75,7,6,6,2","174:10,7,6,2,2,1","493:100,25,6,6,5,4","16:10,7,3,1","25:9,9,8,7,2","131:10,10,9,4,3","128:10,8,4,3,2,2","541:75,25,8,8,6,5","171:10,6,6,4,3,3","281:75,25,6,5,5,5","21:10,5,4,4","23:8,8,8,7,4","33:10,9,6,6,2","121:9,8,7,6,4,1","257:50,25,10,6,5,2","95:9,7,4,2,2,2","697:50,25,3,3,2,1","80:10,6,4,2","20:10,7,6,4,1","161:7,6,5,3,1","126:10,9,6,5,3,1","149:100,75,9,9,5,4","348:7,6,5,4,4,3","732:75,50,7,5,1,1","63:8,7,7,5","23:9,8,6,5,4","161:7,7,6,6,5","101:9,8,7,6,3,2","197:75,50,6,4,4,2","236:9,8,8,7,4,1","305:75,50,8,4,2,2","25:9,4,4,2","23:10,10,5,3,1","99:9,8,5,4,4","84:6,5,4,4,2,2","193:75,50,10,10,4,3","284:8,8,7,5,3,1","496:75,25,10,8,8,2","13:8,6,1,1","25:9,8,8,7,4","99:6,5,5,3,3","168:10,8,6,6,5,3","241:50,25,7,5,5,2","492:9,8,6,6,4,3","974:50,25,10,6,4,3","32:7,6,6,4","21:9,8,8,7,5","141:9,9,7,4,3","308:10,10,10,8,3,2","419:100,75,8,4,4,3","273:8,8,7,7,2,2","372:100,25,8,8,3,2","49:9,7,6,2","24:10,10,5,4,2","88:10,7,4,3,1","150:10,8,6,6,5,1","443:100,25,7,7,7,6","63:8,8,6,5,2,2","782:100,25,4,4,3,2","72:10,9,7,1","21:10,9,6,5,3","33:5,4,4,4,3","171:10,9,8,7,3,1","313:50,25,9,4,4,2","377:10,8,8,7,6,5","654:75,50,7,6,5,5","33:8,7,5,3","29:10,10,9,2,1","77:10,8,5,2,1","245:7,6,5,3,3,1","103:100,25,9,9,9,4","270:9,8,8,7,6,4","985:75,25,10,6,5,3","50:8,7,5,2","22:10,10,6,4,2","343:7,7,4,4,3","207:9,6,5,3,2,1","199:100,25,10,8,2,2","228:7,7,5,4,4,1","331:50,25,10,10,9,6","15:9,9,3,3","24:9,8,7,5,3","111:9,8,5,2,1","70:10,8,5,5,5,3","503:100,50,8,4,3,3","158:10,9,9,6,2,1","311:75,50,8,8,7,4","12:6,5,5,3","23:10,8,5,5,4","77:6,5,4,3,2","380:9,8,5,4,4,4","311:100,50,4,3,2,1","94:5,4,3,3,2,1","866:75,50,10,9,3,2","20:10,9,9,7","21:10,9,7,6,2","111:9,7,4,3,2","224:9,8,5,4,2,1","307:75,25,10,7,3,1","166:9,6,5,4,2,1","710:50,25,10,9,2,1","33:8,7,6,5","27:10,10,7,4,1","77:8,8,6,5,3","355:10,7,6,5,2,1","577:100,50,10,7,6,5","495:10,10,7,6,5,4","582:50,25,9,7,6,6","12:8,6,3,1","26:10,9,7,5,1","161:10,7,7,5,4","252:10,10,9,9,8,8","401:75,50,8,6,5,2","285:9,9,7,5,3,1","241:75,50,6,5,5,5","12:5,4,2,1","24:10,10,10,5,4","55:9,9,9,6,3","224:10,8,8,4,4,1","137:75,25,10,4,3,1","325:9,9,7,3,1,1","741:75,25,8,6,5,3","88:8,6,5,2","23:10,8,8,5,3","44:8,5,5,3,2","177:10,7,7,3,1,1","379:100,50,9,8,3,3","469:8,8,7,5,2,2","650:75,25,4,4,1,1","31:10,7,4,3","20:10,9,9,3,2","252:10,9,6,4,1","78:7,5,5,5,3,1","367:100,50,9,6,6,4","274:10,8,7,6,6,4","509:100,50,6,6,5,2","11:10,9,5,4","22:10,8,6,6,2","121:10,9,6,5,2","98:10,5,5,4,2,1","101:75,25,8,4,4,2","236:10,9,8,4,3,1","828:75,50,10,9,2,1","13:8,6,1,1","21:10,8,7,3,3","222:10,8,6,3,1","380:10,8,6,4,2,1","251:75,25,9,2,1,1","298:9,9,8,6,4,1","556:75,25,8,4,3,2","12:7,3,3,2","22:9,9,8,4,3","33:6,4,4,4,1","244:10,9,8,6,4,1","137:75,25,10,6,2,2","462:9,9,7,6,4,3","353:50,25,3,3,2,1","22:9,8,6,2","21:10,8,7,6,3","99:9,4,3,3,2","90:9,9,8,8,4,3","331:100,25,9,8,7,5","178:8,4,4,3,2,2","563:75,50,8,4,4,1","43:8,5,3,1","24:9,8,7,4,3","66:10,10,8,8,3","384:10,8,8,5,2,1","179:100,50,10,7,7,4","144:8,7,7,3,1,1","788:100,75,9,6,6,4","72:9,9,6,2","27:9,9,9,7,4","99:9,6,6,3,2","111:7,5,4,3,2,1","271:75,25,7,7,3,2","289:9,8,8,6,3,1","777:100,25,9,6,5,1","28:10,9,9,6","26:9,9,8,5,4","121:10,8,7,4,4","106:10,10,10,9,8,8","233:100,25,10,10,10,7","173:9,9,8,6,2,1","648:50,25,7,5,2,1","37:7,6,5,1","27:10,9,8,8,8","121:9,9,8,6,1","90:9,4,4,3,3,3","547:100,75,10,7,3,1","301:7,5,5,5,3,1","488:100,50,9,8,6,1","24:9,5,3,3","21:9,7,6,5,4","272:8,8,4,2,1","257:10,8,7,5,5,1","509:100,50,9,7,3,1","203:8,7,6,6,3,1","394:100,25,6,5,5,2","26:6,4,3,2","23:8,8,7,6,1","77:10,8,8,6,2","104:9,8,3,1,1,1","359:75,50,9,6,5,3","462:7,7,5,4,2,2","988:50,25,7,5,3,2","80:9,9,7,5","28:10,10,8,7,1","111:10,9,6,2,1","176:8,7,4,3,3,1","241:100,25,10,6,5,4","217:9,7,5,5,1,1","527:50,25,7,7,3,1","47:10,7,5,3","22:10,9,6,5,3","99:8,8,7,4,3","151:7,7,7,4,3,2","197:75,25,10,8,6,2","426:10,9,6,5,4,1","583:75,25,7,5,2,2","87:10,10,9,3","25:10,9,8,8,5","44:10,9,3,3,3","153:10,8,7,5,5,1","199:100,50,10,10,8,1","289:10,10,9,5,5,4","972:75,50,6,4,2,1","43:7,7,6,4","22:8,8,8,6,4","101:10,10,6,5,5","106:10,9,8,8,2,1","139:75,50,10,6,5,4","271:10,10,8,7,5,1","439:100,50,8,6,1,1","56:9,6,3,2","21:8,8,7,5,1","88:9,8,7,5,1","108:10,10,6,5,4,2","283:75,25,8,8,4,2","225:10,10,7,6,5,1","821:100,50,6,3,3,2","17:10,8,6,3","20:9,9,8,7,3","151:10,9,8,4,1","90:7,7,6,6,4,2","139:75,50,6,4,4,4","326:7,6,5,4,4,4","519:50,25,9,7,3,1","52:10,8,4,3","23:9,9,8,7,7","141:10,9,7,5,3","242:10,8,7,6,4,2","113:100,75,10,10,4,1","155:10,10,7,3,3,2","604:75,25,10,5,4,4","42:9,5,3,2","24:10,8,6,6,1","44:7,4,2,2,1","129:10,9,8,4,2,1","571:75,50,10,8,4,2","112:10,9,7,3,1,1","257:100,25,7,4,3,3","30:8,6,4,3","20:10,9,8,5,3","171:10,10,8,7,1","115:9,9,7,7,6,1","601:75,25,6,6,3,1"];
+</script>
+<script>
+'use strict';
+/* =========================================================================
+   RECKON — daily number puzzle. Blue Pickles Game Studio.
+   Layers, top to bottom: 1 CONFIG · 2 STORAGE · 3 LOGIC · 4 RENDER · 5 UI · BOOT
+   Rules, solver, generator and streak maths live in Reckon (core.js, above).
+   ========================================================================= */
+const R = window.Reckon;
+const $ = BP.h;
+
+/* 1) CONFIG — every feature behind a flag ---------------------------------- */
+const GAME_ID = 'reckon';
+const APP_VERSION = '0.3.0';
+const REMOTE_FEATURES_URL = '';          // no remote settings file in this build
+const CONFIG = {
+  flags: {
+    tutorial: true,
+    daily: true,
+    practice: true,
+    hints: true,
+    perfectStreak: true,
+    streakSave: true,
+    doubleXp: true,
+    looks: true,
+    share: true,
+    stats: true,
+    crossPromo: true,
+    feedbackButton: true,
+    calendar: true,           // month calendar of stars
+    archive: true,            // replay past dailies for score (3 days free, older by ad or buy)
+    freeze: true,             // earn a streak freeze per 7 perfect days
+    reminder: true,           // opt-in daily reminder (needs the native provider)
+    settings: true,
+    endless: true,            // unlimited puzzles: Kids, Easy, Medium, Hard (v0.3.0)
+    rush: true,               // two-minute rush with a best score (v0.3.0)
+    kidMode: true,            // Settings switch: Kids puzzles first, + and - only, bigger tiles (v0.3.0)
+    /* money flags: all OFF in the beta build. Hooks are free while these are off. */
+    purchases: false,
+    themeUnlocks: false,
+    ads: false,
+    rewardedAds: false,
+    iap: false,
+    adUnlocks: false,
+    unlockAll: false          // hidden "unlock all looks" purchase, off until release
+  },
+  xp: { perStar: 15, perfectBonus: 25, dailyBonus: 20, levelPerStar: 10, rushPerPoint: 10 },
+  rushSeconds: 120
+};
+/* unlimited puzzles: puzzle i of a difficulty is always the same board (seed = base + i * 37) */
+const ENDLESS = {
+  kids:   { name: 'Kids',   desc: 'Small numbers, + and \u2212 only', spec: { n: 4, par: 2, mask: 3,  big: 0, tmin: 5,   tmax: 30  }, base: 510000 },
+  easy:   { name: 'Easy',   desc: '4 tiles, par 2',                spec: { n: 4, par: 2, mask: 15, big: 0, tmin: 10,  tmax: 100 }, base: 520000 },
+  medium: { name: 'Medium', desc: '5 tiles, par 3',                spec: { n: 5, par: 3, mask: 15, big: 0, tmin: 30,  tmax: 300 }, base: 530000 },
+  hard:   { name: 'Hard',   desc: '6 tiles with big numbers, par 4', spec: { n: 6, par: 4, mask: 15, big: 2, tmin: 150, tmax: 999 }, base: 540000 }
+};
+const ENDLESS_IDS = Object.keys(ENDLESS);
+
+/* Studio wording that belongs to another game's skin stays out of this one.
+   (The kit's default strings mention a workshop; these overrides keep Reckon neutral.) */
+Object.assign(BP.copy, {
+  moreTitle: 'More from Blue Pickles',
+  comingSoon: 'Coming soon!',
+  feedbackTitle: 'Send feedback',
+  feedbackThanks: 'Thanks! Your note is on its way.'
+});
+
+const HOOKS = {
+  hint:   { title: 'Need a hint?', body: 'Shows your next move. A hinted daily still counts, but not toward your perfect streak.', adLabel: 'Watch ad for a hint', sku: 'hint_pack', price: '$0.99', buyWord: 'Buy 5 hints', freeLabel: 'Show me (free in beta)' },
+  dxp:    { title: 'Double your XP?', body: 'Earn the same XP again for this puzzle.', adLabel: 'Watch ad for Double XP', sku: 'double_xp', price: '$0.49', buyWord: 'Buy Double XP', freeLabel: 'Double it (free in beta)' },
+  streak: { title: 'Save your streak?', body: 'You missed yesterday. Save it and today keeps your streak going.', adLabel: 'Watch ad to save it', sku: 'streak_save', price: '$0.99', buyWord: 'Buy streak save', freeLabel: 'Save it (free in beta)', no: 'Let it go' },
+  archive:{ title: 'Unlock this day?', body: 'Replay an older daily for score. Archive days never change your streak.', adLabel: 'Watch ad to unlock this day', sku: 'archive_pass', price: '$1.99', buyWord: 'Buy archive pass (all days)', freeLabel: 'Unlock (free in beta)' }
+};
+
+const SKINS = [
+  { id: 'night',  name: 'Night',  level: 1,  price: 0, vars: {}, dots: ['--bp-bg', '--bp-surface2', '--bp-accent'] },
+  { id: 'dusk',   name: 'Dusk',   level: 2,  price: 1, vars: { '--bp-bg': '#1d1633', '--bp-bg2': '#2c2150', '--bp-surface': '#3a2d66', '--bp-surface2': '#4a3a82', '--bp-accent': '#b58cff', '--bp-accent-dark': '#7a52d1', '--bp-accent-ink': '#1a0b3a', '--bp-grid': 'rgba(200,170,255,.05)' } },
+  { id: 'mint',   name: 'Mint',   level: 3,  price: 1, vars: { '--bp-bg': '#e3f6ea', '--bp-bg2': '#c8ecd5', '--bp-surface': '#ffffff', '--bp-surface2': '#d4f0de', '--bp-text': '#11301f', '--bp-muted': '#4b6b58', '--bp-line': 'rgba(17,48,31,.15)', '--bp-grid': 'rgba(30,120,70,.08)', '--bp-accent': '#2e9e5b', '--bp-accent-dark': '#1f7040', '--bp-accent-ink': '#04210f' } },
+  { id: 'ember',  name: 'Ember',  level: 4,  price: 1, vars: { '--bp-bg': '#1f1210', '--bp-bg2': '#331a14', '--bp-surface': '#4a251a', '--bp-surface2': '#5f3022', '--bp-accent': '#ff8a3d', '--bp-accent-dark': '#b54f10', '--bp-accent-ink': '#2a1000', '--bp-grid': 'rgba(255,170,120,.05)' } },
+  { id: 'ocean',  name: 'Ocean',  level: 5,  price: 1, vars: { '--bp-bg': '#08262e', '--bp-bg2': '#0d3a47', '--bp-surface': '#124d5e', '--bp-surface2': '#19637a', '--bp-accent': '#3fd0e0', '--bp-accent-dark': '#1a8fa0', '--bp-accent-ink': '#022229', '--bp-grid': 'rgba(120,220,240,.05)' } },
+  { id: 'paper',  name: 'Paper',  level: 6,  price: 1, vars: { '--bp-bg': '#fbf4e2', '--bp-bg2': '#f1e5c4', '--bp-surface': '#fffdf6', '--bp-surface2': '#f4e9cc', '--bp-text': '#2a2418', '--bp-muted': '#6d6246', '--bp-line': 'rgba(42,36,24,.16)', '--bp-grid': 'rgba(120,90,40,.08)', '--bp-accent': '#d9822b', '--bp-accent-dark': '#9c5a14', '--bp-accent-ink': '#2a1400' } },
+  { id: 'berry',  name: 'Berry',  level: 8,  price: 1, vars: { '--bp-bg': '#2a0f22', '--bp-bg2': '#431735', '--bp-surface': '#5c2048', '--bp-surface2': '#752a5c', '--bp-accent': '#ff5fa8', '--bp-accent-dark': '#b32d6c', '--bp-accent-ink': '#2e0518', '--bp-grid': 'rgba(255,150,200,.05)' } },
+  { id: 'slate',  name: 'Slate',  level: 10, price: 1, vars: { '--bp-bg': '#1c2128', '--bp-bg2': '#2a313b', '--bp-surface': '#353e4a', '--bp-surface2': '#434e5d', '--bp-accent': '#9fb4cc', '--bp-accent-dark': '#5f7790', '--bp-accent-ink': '#0e1620', '--bp-grid': 'rgba(180,200,230,.05)' } },
+  { id: 'citrus', name: 'Citrus', level: 12, price: 1, vars: { '--bp-bg': '#1c1e0a', '--bp-bg2': '#2c3010', '--bp-surface': '#3f4516', '--bp-surface2': '#525a1e', '--bp-accent': '#f1e04a', '--bp-accent-dark': '#a39a14', '--bp-accent-ink': '#262300', '--bp-grid': 'rgba(240,230,120,.05)' } },
+  { id: 'mono',   name: 'Mono',   level: 15, price: 1, vars: { '--bp-bg': '#000000', '--bp-bg2': '#111111', '--bp-surface': '#1c1c1c', '--bp-surface2': '#2a2a2a', '--bp-text': '#ffffff', '--bp-muted': '#bbbbbb', '--bp-line': 'rgba(255,255,255,.3)', '--bp-grid': 'rgba(255,255,255,.06)', '--bp-accent': '#ffffff', '--bp-accent-dark': '#888888', '--bp-accent-ink': '#000000' } }
+];
+const SKIN_IDS = SKINS.map(s => s.id);
+
+/* 2) STORAGE — the only layer that touches BP.Store. Nothing read back is
+      trusted: heal() fixes the shape of every key before the game starts. ---- */
+const store = BP.Store(GAME_ID);
+const Save = {
+  heal() {
+    const flagNames = Object.keys(CONFIG.flags);
+    store.set('flagOverrides', R.clean.flags(store.get('flagOverrides', null), flagNames));
+    store.set('iap', R.clean.strList(store.get('iap', null)));
+    store.set('skinsOwned', R.clean.strList(store.get('skinsOwned', null), SKIN_IDS));
+    const skin = store.get('skin', null); if (SKIN_IDS.indexOf(skin) < 0) store.set('skin', 'night');
+    store.set('theme', store.get('theme', null) === 'light' ? 'light' : 'dark');
+    store.set('xp', R.clean.int(store.get('xp', null), 0, 10000000, 0));
+    store.set('hints', R.clean.int(store.get('hints', null), 0, 999, 0));
+    store.set('daily', R.clean.daily(store.get('daily', null)));
+    store.set('progress', R.clean.progress(store.get('progress', null)));
+    store.set('streak', R.clean.streak(store.get('streak', null)));
+    store.set('badges', R.clean.badges(store.get('badges', null)));
+    store.set('freezes', R.clean.int(store.get('freezes', null), 0, R.FREEZE_MAX, 0));
+    store.set('archiveUnlocked', R.clean.keyList(store.get('archiveUnlocked', null)));
+    store.set('reminder', R.clean.reminder(store.get('reminder', null)));
+    store.set('reminderAsked', store.get('reminderAsked', null) === true);
+    store.set('tutorialDone', store.get('tutorialDone', null) === true);
+    store.set('sound', store.get('sound', null) !== false);
+    const hd = store.get('hintedDay', null); if (!R.validKey(hd)) store.remove('hintedDay');
+    const sp = store.get('streakPending', null); if (!sp || !R.validKey(sp.key)) store.remove('streakPending'); else store.set('streakPending', { key: sp.key, perfect: sp.perfect === true });
+    store.set('endless', Save.endless());
+    store.set('rushBest', Save.rushBest());
+    store.set('kidMode', store.get('kidMode', null) === true);
+    const sc = store.get('_schema', null); if (!Number.isInteger(sc) || sc < 1) store.set('_schema', 1);
+  },
+  daily: () => R.clean.daily(store.get('daily', null)),
+  setDaily(key, rec) { const d = Save.daily(); d[key] = rec; store.set('daily', d); },
+  progress: () => R.clean.progress(store.get('progress', null)),
+  setStars(i, s) { const p = Save.progress(); if ((p[i] || 0) < s) { p[i] = s; store.set('progress', p); } },
+  streak: () => R.clean.streak(store.get('streak', null)),
+  setStreak(s) { store.set('streak', R.clean.streak(s)); },
+  badges: () => R.clean.badges(store.get('badges', null)),
+  addBadge(id) { const b = Save.badges(); if (b.indexOf(id) < 0) { b.push(id); store.set('badges', b); return true; } return false; },
+  hints: () => R.clean.int(store.get('hints', null), 0, 999, 0),
+  setHints(n) { store.set('hints', Math.max(0, Math.min(999, n))); },
+  hintedDay: () => { const d = store.get('hintedDay', null); return R.validKey(d) ? d : null; },
+  tutorialDone: () => store.get('tutorialDone', null) === true,
+  freezes: () => R.clean.int(store.get('freezes', null), 0, R.FREEZE_MAX, 0),
+  setFreezes(n) { store.set('freezes', Math.max(0, Math.min(R.FREEZE_MAX, n))); },
+  archiveUnlocked: () => R.clean.keyList(store.get('archiveUnlocked', null)),
+  addArchiveUnlock(k) { const l = Save.archiveUnlocked(); if (R.validKey(k) && l.indexOf(k) < 0) { l.push(k); store.set('archiveUnlocked', l); } },
+  reminder: () => R.clean.reminder(store.get('reminder', null)),
+  setReminder(r) { store.set('reminder', R.clean.reminder(r)); },
+  /* endless: { kids: { i: next puzzle number, last: stars on puzzle i - 1 }, ... } */
+  endless() {
+    const o = store.get('endless', null), out = {};
+    ENDLESS_IDS.forEach(d => { const e = o && typeof o === 'object' && !Array.isArray(o) ? o[d] : null;
+      out[d] = { i: R.clean.int(e && e.i, 0, 10000000, 0), last: R.clean.int(e && e.last, 0, 3, 0) }; });
+    return out;
+  },
+  setEndless(d, e) { const all = Save.endless(); all[d] = e; store.set('endless', all); },
+  rushBest() { const o = store.get('rushBest', null), ok = o && typeof o === 'object' && !Array.isArray(o);
+    return { easy: R.clean.int(ok && o.easy, 0, 999, 0), kids: R.clean.int(ok && o.kids, 0, 999, 0) }; },
+  setRushBest(kind, n) { const b = Save.rushBest(); b[kind] = n; store.set('rushBest', b); },
+  kidMode: () => flags.on('kidMode') && store.get('kidMode', null) === true
+};
+Save.heal();
+store.migrate({ /* 2: s => { ...upgrade an old save shape here... } */ });
+const flags = BP.Flags(CONFIG.flags, store);
+const xp = BP.XP(store);
+const skins = BP.Skins(store, SKINS);
+
+/* Reminder: the web build has no way to schedule a notification, so a native wrapper plugs a
+   provider in: ReckonReminder.setProvider({ schedule(hour, text, { ask, from }) -> Promise<bool>, cancel() }).
+   "from" is the first day to remind (a YYYY-MM-DD key): tomorrow once today's puzzle is done.
+   With no provider the setting is just stored. */
+const Reminder = {
+  provider: null,
+  setProvider(p) { this.provider = p; },
+  supported() { return !!(this.provider && this.provider.schedule); },
+  /* opts.ask === false: re-schedule quietly (app start), never pop the permission dialog */
+  async apply(opts) {
+    if (!this.supported()) return false;
+    const r = Save.reminder();
+    try {
+      const t = today(), from = Save.daily()[t] ? R.addDays(t, 1) : t;
+      if (r.on) return !!(await this.provider.schedule(r.hour, 'Today\u2019s Reckon is ready.', { ask: !(opts && opts.ask === false), from }));
+      if (this.provider.cancel) await this.provider.cancel();
+      return true;
+    } catch (e) { return false; }
+  }
+};
+window.ReckonReminder = Reminder;
+
+/* 3) LOGIC — game state and rules glue, no DOM ------------------------------ */
+const today = () => (window.__rkToday && R.validKey(window.__rkToday)) ? window.__rkToday : BP.dayKey();
+const levelCache = {};
+function levelPuzzle(i) {
+  if (!levelCache[i]) { const p = R.makePuzzle(R.levelSeed(i), R.levelSpec(i)); p.title = 'Level ' + (i + 1); levelCache[i] = p; }
+  return levelCache[i];
+}
+function dailyFor(key) {
+  const num = R.dayNum(key), entry = (num >= 1 && R.DAILY) ? R.DAILY[num - 1] : null;
+  let p = entry ? R.fromEntry(key, entry) : null;
+  if (!p || !R.verify(p)) p = R.generateDaily(key);       // beyond the table, or a bad entry: make it on the spot
+  return p;
+}
+function endlessPuzzle(d, i) {
+  const E = ENDLESS[d];
+  for (let k = 0; k < 5; k++) { try { return R.makePuzzle(E.base + i * 37 + k * 7919, E.spec); } catch (e) { } }
+  return R.makePuzzle(E.base, E.spec);
+}
+function rushPuzzle(kind) {
+  const spec = ENDLESS[kind === 'kids' ? 'kids' : 'easy'].spec;
+  for (let k = 0; k < 5; k++) { try { return R.makePuzzle((Math.random() * 2147483647) >>> 0, spec); } catch (e) { } }
+  return endlessPuzzle(kind === 'kids' ? 'kids' : 'easy', 0);
+}
+const COACH = [
+  'Tap 3, tap +, tap 4. Two tiles become one. Make 7.',
+  'Subtraction: the bigger number always goes first. Make 5.',
+  '× multiplies. Make 42.',
+  '÷ divides, but only when it comes out even. Make 5.',
+  'Now chain moves: combine two, then use the result. Make 20.',
+  'Par is the fewest moves possible. Hit it for 3 stars. Make 17 in 2 moves.'
+];
+let G = null;           // current puzzle state
+
+function newGame(mode, puzzle, meta) {
+  G = {
+    mode, puzzle, meta: meta || {}, ended: false,
+    tiles: puzzle.nums.map((v, i) => ({ id: i + 1, v })), nextId: puzzle.nums.length + 1,
+    hist: [], steps: [], sel: null, op: null, hint: null, hinted: false, note: ''
+  };
+  return G;
+}
+const snapshot = () => ({ tiles: G.tiles.map(t => ({ id: t.id, v: t.v })), steps: G.steps.slice() });
+function selectTile(id) {
+  if (G.ended) return 'ignored';
+  if (G.sel === id) { G.sel = null; G.op = null; return 'deselected'; }
+  if (G.sel == null) { G.sel = id; return 'selected'; }
+  if (G.op == null) { G.sel = id; return 'switched'; }
+  return move(G.sel, id, G.op);
+}
+function selectOp(op) {
+  if (G.ended) return 'ignored';
+  if (!(G.puzzle.mask & R.OP_BIT[op])) return 'off';
+  if (G.sel == null) return 'needtile';
+  G.op = (G.op === op) ? null : op;
+  return 'op';
+}
+function move(idA, idB, op) {
+  const A = G.tiles.find(t => t.id === idA), B = G.tiles.find(t => t.id === idB);
+  if (!A || !B || A === B) { G.sel = null; G.op = null; return 'bad'; }
+  const r = R.applyOp(A.v, B.v, op, G.puzzle.mask);
+  G.sel = null; G.op = null;
+  if (!r) return 'illegal';
+  G.hist.push(snapshot()); G.hint = null; G.note = '';
+  const pair = R.ordered(A.v, B.v, op), nt = { id: G.nextId++, v: r, fresh: true };
+  const ia = G.tiles.indexOf(A);
+  G.tiles = G.tiles.filter(t => t !== A && t !== B);
+  G.tiles.splice(Math.min(ia, G.tiles.length), 0, nt);
+  G.steps.push(pair[0] + ' ' + op + ' ' + pair[1] + ' = ' + r);
+  if (r === G.puzzle.target) { G.ended = true; return 'win'; }
+  if (!R.anyMove(G.tiles.map(t => t.v), G.puzzle.mask)) return 'stuck';
+  return 'ok';
+}
+function undo() {
+  if (G.ended || !G.hist.length) return false;
+  const s = G.hist.pop(); G.tiles = s.tiles; G.steps = s.steps; G.sel = null; G.op = null; G.hint = null; G.note = ''; return true;
+}
+function reset() {
+  if (G.ended) return false;
+  G.tiles = G.puzzle.nums.map((v, i) => ({ id: i + 1, v })); G.nextId = G.puzzle.nums.length + 1;
+  G.hist = []; G.steps = []; G.sel = null; G.op = null; G.hint = null; G.note = ''; return true;
+}
+/* next step of a shortest solution from the board as it is now, or null if the board is a dead end */
+function hintStep() {
+  const vals = G.tiles.map(t => t.v), path = R.path(R.solve(vals, G.puzzle.mask), G.puzzle.target);
+  if (!path || !path.length) return null;
+  const s = path[0], a = G.tiles.find(t => t.v === s.a), b = G.tiles.find(t => t.v === s.b && t !== a);
+  if (!a || !b) return null;
+  return { a: a.id, b: b.id, av: s.a, bv: s.b, op: s.op };
+}
+function gainXp(n) {
+  const r = xp.add(n), fresh = syncSkins();
+  if (r.leveledUp) BP.ui.toast(BP.say('levelUp', { n: r.level }));
+  if (fresh.length) setTimeout(() => BP.ui.toast('New look unlocked: ' + fresh.join(', ')), 900);
+  return r;
+}
+function syncSkins() {
+  const lv = xp.get().level, got = [];
+  SKINS.forEach(s => { if (s.level <= lv && !skins.owned(s.id)) { skins.unlock(s.id); got.push(s.name); } });
+  return got;
+}
+
+/* 4) RENDER — draws state into the DOM ------------------------------------- */
+const app = document.getElementById('app');
+let ui = {};            // handles to the live play-screen elements
+let screenName = '';
+let shownDay = '';
+function clear() { app.innerHTML = ''; ui = {}; }
+
+function renderPlay() {
+  const B = ui.board; if (!B) return;
+  B.innerHTML = '';
+  G.tiles.forEach(t => {
+    const b = $('button', { class: 'rk-tile' + (G.sel === t.id ? ' sel' : '') + (G.hint && (G.hint.a === t.id || G.hint.b === t.id) ? ' hint' : '') + (t.fresh ? ' new' : ''), type: 'button', 'aria-label': 'Tile ' + t.v + (G.sel === t.id ? ', selected' : '') }, [String(t.v)]);
+    t.fresh = false;
+    b.addEventListener('click', () => onTile(t.id, b));
+    B.appendChild(b);
+  });
+  ui.ops.forEach(o => {
+    o.el.className = 'rk-op' + (G.op === o.op ? ' on' : '') + (G.puzzle.mask & R.OP_BIT[o.op] ? '' : ' off') + (G.hint && G.hint.op === o.op ? ' hint' : '');
+    o.el.setAttribute('aria-pressed', G.op === o.op ? 'true' : 'false');
+  });
+  ui.steps.innerHTML = '';
+  G.steps.slice(-3).forEach(s => ui.steps.appendChild($('div', null, [s])));
+  ui.moves.setText('Moves ' + G.steps.length);
+  ui.undo.disabled = !G.hist.length || G.ended;
+  ui.reset.disabled = !G.hist.length || G.ended;
+  const msg = G.note || (G.meta.coach || '');
+  ui.coach.textContent = msg;
+  ui.coach.className = 'rk-coach' + (G.note && G.noteWarn ? ' warn' : '');
+}
+
+/* 5) UI — screens, built from kit parts ------------------------------------ */
+function setScreen(name) { screenName = name; clear(); }
+
+function soundButton() {
+  const on = store.get('sound', true) !== false;
+  const b = BP.ui.button('', { kind: 'ghost', icon: on ? 'sound' : 'mute', aria: on ? 'Sound on' : 'Sound off', onClick: () => {
+    const now = !(store.get('sound', true) !== false);
+    store.set('sound', now); BP.sfx.enable(now); b.innerHTML = BP.icons[now ? 'sound' : 'mute']; b.setAttribute('aria-label', now ? 'Sound on' : 'Sound off');
+  } });
+  return b;
+}
+
+function openFeedback() {
+  let cat = 'idea';
+  const row = $('div', { class: 'bp-row bp-center bp-wrap' });
+  const pills = [['bug', 'Bug'], ['idea', 'Idea'], ['love', 'Love it']].map(c => {
+    const p = $('button', { class: 'bp-pill' + (c[0] === cat ? ' on' : ''), type: 'button' }, [c[1]]);
+    p.addEventListener('click', () => { cat = c[0]; pills.forEach(x => x.classList.remove('on')); p.classList.add('on'); });
+    row.appendChild(p); return p;
+  });
+  const ta = $('textarea', { class: 'bp-textarea rk-textarea', rows: '4', maxlength: '1200', placeholder: 'What happened, or what would make it better?' });
+  BP.ui.modal({ title: BP.say('feedbackTitle'), cls: 'rk-modal', dismissable: true,
+    body: $('div', { class: 'bp-col' }, [$('div', null, [BP.say('feedbackBody')]), row, ta]),
+    buttons: [{ label: 'Send', kind: 'primary', onClick: () => BP.sendFeedback(cat, ta.value) }, { label: 'Cancel', kind: 'ghost' }] });
+}
+
+function footer(parent) {
+  const f = $('div', { class: 'bp-footer' });
+  if (flags.on('crossPromo')) BP.ui.moreGames(f);
+  const row = $('div', { class: 'bp-row bp-center' });
+  if (flags.on('feedbackButton')) row.appendChild(BP.ui.button('Feedback', { kind: 'ghost', size: 'sm', icon: 'chat', onClick: openFeedback }));
+  row.appendChild(BP.ui.rateButton());
+  f.appendChild(row);
+  f.appendChild($('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + ' · ' + BP.say('noForcedAds')]));
+  parent.appendChild(f);
+}
+
+/* ----- reward hooks: ad OR buy; free while the money flags are off ----- */
+function offer(kind, onGrant, onDecline, confirmWhenFree) {
+  const H = HOOKS[kind], money = flags.on('rewardedAds') || flags.on('purchases');
+  if (!money && !confirmWhenFree) { onGrant('free'); return; }
+  let m;
+  const done = how => { m.close(); onGrant(how); };
+  const body = $('div', { class: 'bp-col' }, [$('div', null, [H.body])]);
+  if (flags.on('rewardedAds')) body.appendChild(BP.ui.rewardedButton({ label: H.adLabel, placement: kind, onReward: () => done('ad') }));
+  if (flags.on('purchases')) body.appendChild(BP.ui.button(H.buyWord + ' · ' + BP.iap.price(H.sku, H.price), { block: true, onClick: () => BP.iap.purchase(H.sku, ok => ok ? done('buy') : BP.ui.toast(BP.say('buyFail'))) }));
+  if (!money) body.appendChild(BP.ui.button(H.freeLabel, { kind: 'gold', block: true, onClick: () => done('free') }));
+  m = BP.ui.modal({ title: H.title, body, cls: 'rk-modal', dismissable: kind !== 'streak',
+    buttons: [{ label: H.no || 'Not now', kind: 'ghost', onClick: () => { if (onDecline) onDecline(); } }] });
+  if (kind === 'streak' && m.el && m.el.parentNode) m.el.parentNode.setAttribute('data-rk-hold', '1');
+}
+
+/* ----- menu ----- */
+function showMenu() {
+  setScreen('menu'); shownDay = today();
+  const key = shownDay, num = R.dayNum(key), spec = R.dailySpec(key), sv = Save.streak(), view = R.streakView(sv, key);
+  const recs = Save.daily(), rec = recs[key], lv = xp.get();
+  app.appendChild(BP.ui.topbar({ title: '', right: [flags.on('settings') ? settingsButton() : soundButton()] }));
+  const sc = $('div', { class: 'rk-scroll' });
+  app.appendChild(sc);
+  sc.appendChild($('div', { class: 'bp-col', style: 'gap:4px;text-align:center' }, [$('div', { class: 'rk-title' }, ['Reckon']), $('div', { class: 'rk-tag' }, ['One number. Fewest moves.'])]));
+
+  const bar = $('div', { class: 'bp-bar rk-xpbar' }, [$('i')]);
+  bar.firstChild.style.width = Math.round(100 * lv.into / lv.need) + '%';
+  sc.appendChild($('div', { class: 'bp-row' }, [BP.ui.chip('Lv ' + lv.level, { gold: true }), bar, BP.ui.chip(lv.into + '/' + lv.need + ' XP')]));
+
+  if (flags.on('daily')) {
+    const card = $('div', { class: 'bp-card bp-col' });
+    card.appendChild($('div', { class: 'bp-row', style: 'justify-content:space-between' }, [
+      $('div', { class: 'bp-h2' }, [num >= 1 ? 'Daily #' + num : 'Daily']), BP.ui.chip(spec.name + ' · Par ' + spec.par)]));
+    if (spec.twist) card.appendChild($('div', { class: 'rk-twist' }, [$('b', null, ['Twist: ' + spec.twist]), $('span', null, [spec.desc])]));
+    if (rec) {
+      card.appendChild($('div', { class: 'bp-row bp-center' }, [BP.ui.stars(rec.stars, { size: 'lg' })]));
+      card.appendChild($('div', { class: 'rk-big', style: 'text-align:center' }, [rec.moves + ' moves · par ' + rec.par + (rec.hinted ? ' · hint used' : '')]));
+      if (flags.on('share')) card.appendChild(BP.ui.button('Share result', { block: true, kind: 'teal', onClick: () => shareDaily(key) }));
+      card.appendChild(BP.ui.button('Play again (no score)', { block: true, kind: 'ghost', size: 'sm', onClick: () => startDaily(true) }));
+    } else {
+      card.appendChild($('div', { class: 'bp-sub', style: 'text-align:center' }, ['A new puzzle every day. Same one for everybody.']));
+      card.appendChild(BP.ui.button('Play today’s puzzle', { size: 'lg', block: true, onClick: () => startDaily(false) }));
+    }
+    const st = $('div', { class: 'rk-streaks bp-center' }, [BP.ui.chip('🔥 ' + view.count + ' day streak')]);
+    if (flags.on('perfectStreak')) st.appendChild(BP.ui.chip('◎ ' + view.pCount + ' perfect', { gold: view.pCount > 0 }));
+    if (flags.on('freeze') && Save.freezes() > 0) st.appendChild(BP.ui.chip('\u2744 ' + Save.freezes() + ' freeze' + (Save.freezes() > 1 ? 's' : '')));
+    card.appendChild(st);
+    if (!rec && flags.on('streakSave') && view.saveable) card.appendChild($('div', { class: 'bp-small', style: 'text-align:center' }, [Save.freezes() > 0 && flags.on('freeze') ? 'You missed yesterday. A streak freeze will save it when you finish today.' : 'You missed yesterday. Finish today’s puzzle to keep your streak alive.']));
+    sc.appendChild(card);
+  }
+  if (flags.on('practice')) {
+    const pr = Save.progress(), done = Object.keys(pr).length;
+    sc.appendChild(BP.ui.button('Practice · ' + done + '/' + R.LEVELS + ' solved', { block: true, kind: 'teal', onClick: showLevels }));
+  }
+  if (Save.kidMode() && flags.on('endless')) sc.appendChild(BP.ui.button('Kids puzzles', { block: true, size: 'lg', onClick: () => startEndless('kids') }));
+  const more = $('div', { class: 'rk-quad' });
+  if (flags.on('endless')) more.appendChild(BP.ui.button('Unlimited', { kind: 'teal', block: true, onClick: showEndless }));
+  if (flags.on('rush')) more.appendChild(BP.ui.button('2-min Rush', { kind: 'teal', block: true, onClick: startRush }));
+  if (more.children.length) sc.appendChild(more);
+  const row = $('div', { class: 'rk-quad' });
+  if (flags.on('calendar')) row.appendChild(BP.ui.button('Calendar', { kind: 'ghost', size: 'sm', block: true, onClick: () => showCalendar() }));
+  if (flags.on('looks')) row.appendChild(BP.ui.button('Looks', { kind: 'ghost', size: 'sm', block: true, onClick: showLooks }));
+  if (flags.on('stats')) row.appendChild(BP.ui.button('Stats', { kind: 'ghost', size: 'sm', block: true, onClick: showStats }));
+  row.appendChild(BP.ui.button('How to play', { kind: 'ghost', size: 'sm', block: true, onClick: () => startTutorial(0) }));
+  sc.appendChild(row);
+  footer(sc);
+}
+
+/* ----- practice levels ----- */
+function showLevels() {
+  setScreen('levels');
+  app.appendChild(BP.ui.topbar({ title: 'Practice', onBack: showMenu }));
+  const sc = $('div', { class: 'bp-grow bp-scroll' }); app.appendChild(sc);
+  const pr = Save.progress();
+  BP.ui.levelGrid(sc, {
+    count: R.LEVELS,
+    state: i => ({ stars: pr[i] || 0, locked: i > 0 && !(pr[i - 1] > 0) }),
+    onPick: i => { if (i > 0 && !(pr[i - 1] > 0)) { BP.ui.toast('Solve level ' + i + ' first'); return; } startLevel(i); }   // the kit grid fires on locked cells too
+  });
+}
+
+/* ----- looks (cosmetics unlocked with XP) ----- */
+function showLooks() {
+  setScreen('looks');
+  app.appendChild(BP.ui.topbar({ title: 'Looks', onBack: showMenu }));
+  const sc = $('div', { class: 'rk-scroll' }); app.appendChild(sc);
+  const lv = xp.get().level, eq = skins.equipped();
+  sc.appendChild($('div', { class: 'bp-sub', style: 'text-align:center' }, ['Earn XP by solving puzzles to unlock new looks. You are level ' + lv + '.']));
+  const grid = $('div', { class: 'rk-looks' }); sc.appendChild(grid);
+  SKINS.forEach(s => {
+    const owned = skins.owned(s.id);
+    const dots = ['--bp-bg', '--bp-surface2', '--bp-accent'].map(k => $('i', { style: 'background:' + (s.vars[k] || ({ '--bp-bg': '#12233b', '--bp-surface2': '#2c4a77', '--bp-accent': '#5fa33b' })[k]) }));
+    const b = $('button', { class: 'rk-look' + (eq === s.id ? ' eq' : '') + (owned ? '' : ' locked'), type: 'button' }, [
+      $('div', { class: 'rk-swatch' }, dots), $('div', null, [s.name]),
+      $('div', { class: 'bp-small' }, [eq === s.id ? 'Equipped' : owned ? 'Tap to use' : 'Level ' + s.level])]);
+    b.addEventListener('click', () => {
+      if (owned) { skins.equip(s.id); BP.sfx.play('unlock'); showLooks(); return; }
+      if (flags.on('adUnlocks') || flags.on('themeUnlocks')) {
+        BP.ui.unlockChoice({ sku: 'look:' + s.id, item: s.name + ' look', price: '$0.99', onUnlock: () => { skins.unlock(s.id); skins.equip(s.id); showLooks(); } });
+      } else BP.ui.toast('Reach level ' + s.level + ' to unlock ' + s.name);
+    });
+    grid.appendChild(b);
+  });
+  if (flags.on('unlockAll') && flags.on('purchases')) {
+    sc.appendChild(BP.ui.button('Unlock all looks', { block: true, onClick: () => BP.iap.purchase('unlock_all_looks', ok => { if (ok) { SKINS.forEach(s => skins.unlock(s.id)); showLooks(); } else BP.ui.toast(BP.say('buyFail')); }) }));
+  }
+}
+
+/* ----- stats + trophies ----- */
+function showStats() {
+  setScreen('stats');
+  app.appendChild(BP.ui.topbar({ title: 'Stats', onBack: showMenu }));
+  const sc = $('div', { class: 'rk-scroll' }); app.appendChild(sc);
+  const recs = Save.daily(), keys = Object.keys(recs), sv = Save.streak(), pr = Save.progress();
+  const solved = keys.length, perfect = keys.filter(k => recs[k].moves <= recs[k].par && !recs[k].hinted).length;
+  const mv = keys.reduce((a, k) => a + recs[k].moves, 0), pv = keys.reduce((a, k) => a + recs[k].par, 0);
+  const stars = Object.keys(pr).reduce((a, k) => a + pr[k], 0);
+  const stat = (label, val) => $('div', { class: 'bp-row', style: 'justify-content:space-between' }, [$('span', { class: 'bp-sub' }, [label]), $('span', { class: 'rk-big' }, [String(val)])]);
+  sc.appendChild($('div', { class: 'bp-card bp-col' }, [
+    stat('Dailies solved', solved), stat('Perfect dailies', perfect),
+    stat('Average moves vs par', solved ? '+' + ((mv - pv) / solved).toFixed(1) : '–'),
+    stat('Best streak', sv.best), stat('Best perfect streak', sv.pBest),
+    stat('Streak freezes held', Save.freezes() + '/' + R.FREEZE_MAX),
+    stat('Practice stars', stars + '/' + R.LEVELS * 3),
+    flags.on('endless') ? stat('Unlimited puzzles solved', ENDLESS_IDS.reduce((a, d) => a + Save.endless()[d].i, 0)) : null,
+    flags.on('rush') ? stat('Best 2-min Rush', Math.max(Save.rushBest().easy, Save.rushBest().kids)) : null]));
+  sc.appendChild($('div', { class: 'bp-h3' }, ['Trophies']));
+  const have = Save.badges(), grid = $('div', { class: 'rk-badges' });
+  R.BADGES.forEach(b => grid.appendChild($('div', { class: 'rk-badge' + (have.indexOf(b.id) >= 0 ? ' got' : '') }, [(b.kind === 'perfect' ? '◎ ' : '🔥 ') + b.name, $('div', { class: 'bp-small' }, ['+' + b.xp + ' XP'])])));
+  sc.appendChild(grid);
+}
+
+/* ----- settings ----- */
+function settingsButton() { return BP.ui.button('', { kind: 'ghost', icon: 'gear', aria: 'Settings', onClick: showSettings }); }
+function hourLabel(h) { return (h % 12 === 0 ? 12 : h % 12) + ':00 ' + (h < 12 ? 'AM' : 'PM'); }
+function showSettings() {
+  const body = $('div', { class: 'bp-col', style: 'text-align:left' });
+  body.appendChild(BP.ui.switchRow({ label: 'Sound', checked: store.get('sound', true) !== false, onChange: on => { store.set('sound', on); BP.sfx.enable(on); } }));
+  if (flags.on('kidMode')) {
+    body.appendChild(BP.ui.switchRow({ label: 'Kid mode', checked: Save.kidMode(), onChange: on => { store.set('kidMode', on); applyKidMode(); if (screenName === 'menu') showMenu(); } }));
+    body.appendChild($('div', { class: 'bp-small' }, ['Kids puzzles first, small numbers, + and \u2212 only, bigger tiles. The daily stays the same for everyone.']));
+  }
+  if (flags.on('reminder')) {
+    const r = Save.reminder();
+    let sw = null;
+    const apply = async () => {
+      const ok = await Reminder.apply();
+      if (!Reminder.supported()) BP.ui.toast('Reminders work in the Android app. Your choice is saved.');
+      else if (!ok && Save.reminder().on) {         // permission refused: don't leave the switch saying on
+        Save.setReminder({ on: false, hour: Save.reminder().hour });
+        const inp = sw && sw.querySelector('input'); if (inp) inp.checked = false;
+        BP.ui.toast('Notifications are blocked in system settings, so the reminder is off.');
+      }
+    };
+    const sel = $('select', { class: 'bp-textarea rk-select', 'aria-label': 'Reminder time' });
+    for (let h = 6; h <= 22; h++) sel.appendChild($('option', { value: String(h) }, [hourLabel(h)]));
+    sel.value = String(r.hour);
+    sw = BP.ui.switchRow({ label: 'Daily reminder', checked: r.on, onChange: on => { Save.setReminder({ on, hour: Save.reminder().hour }); apply(); } });
+    body.appendChild(sw);
+    body.appendChild($('div', { class: 'bp-row', style: 'justify-content:space-between' }, [$('span', { class: 'bp-sub' }, ['Time']), sel]));
+    sel.addEventListener('change', () => { Save.setReminder({ on: Save.reminder().on, hour: +sel.value }); if (Save.reminder().on) apply(); });
+    body.appendChild($('div', { class: 'bp-small' }, [Reminder.supported() ? 'One reminder a day, and only if you turn it on.' : 'Reminders need the Android app. You can still pick your time now.']));
+  }
+  BP.ui.modal({ title: 'Settings', body, cls: 'rk-modal', dismissable: true, buttons: [{ label: 'Done' }] });
+}
+function maybeAskReminder() {          // once, after the first finished daily, and only where reminders can work
+  if (!flags.on('reminder') || !Reminder.supported() || store.get('reminderAsked', false) === true) return;
+  store.set('reminderAsked', true);
+  BP.ui.modal({ title: 'Daily reminder?', cls: 'rk-modal', body: 'We can nudge you once a day when the new puzzle is ready. Change it any time in Settings.',
+    buttons: [{ label: 'Remind me at 9:00 AM', size: 'lg', onClick: () => { Save.setReminder({ on: true, hour: 9 }); Reminder.apply().then(ok => { if (!ok) Save.setReminder({ on: false, hour: 9 }); BP.ui.toast(ok ? 'Reminder set' : 'Notifications are blocked in system settings.'); }); } }, { label: 'No thanks', kind: 'ghost' }] });
+}
+
+/* ----- calendar + archive ----- */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function showCalendar(ym) {
+  const key = today(), cur = key.slice(0, 7), first = R.EPOCH.slice(0, 7);
+  if (!(typeof ym === 'string' && /^\d{4}-\d{2}$/.test(ym) && ym >= first && ym <= cur)) ym = cur;
+  setScreen('calendar');
+  app.appendChild(BP.ui.topbar({ title: 'Calendar', onBack: showMenu }));
+  const sc = $('div', { class: 'rk-scroll' }); app.appendChild(sc);
+  const recs = Save.daily(), g = R.monthGrid(ym), pass = BP.iap.owned('archive_pass'), un = Save.archiveUnlocked();
+  const prev = BP.ui.button('\u2039', { kind: 'ghost', size: 'sm', aria: 'Previous month', onClick: () => showCalendar(R.addMonths(ym, -1)) });
+  const next = BP.ui.button('\u203a', { kind: 'ghost', size: 'sm', aria: 'Next month', onClick: () => showCalendar(R.addMonths(ym, 1)) });
+  prev.disabled = ym <= first; next.disabled = ym >= cur;
+  sc.appendChild($('div', { class: 'bp-row', style: 'justify-content:space-between' }, [prev, $('div', { class: 'bp-h3' }, [MONTHS[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4)]), next]));
+  const grid = $('div', { class: 'rk-cal' }); sc.appendChild(grid);
+  ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(d => grid.appendChild($('div', { class: 'rk-dow' }, [d])));
+  for (let i = 0; i < g.blanks; i++) grid.appendChild($('div'));
+  let avail = 0, solved = 0;
+  g.days.forEach(k => {
+    const st = R.dayState(k, key), rec = recs[k], open = st === 'free' || st === 'today' || pass || un.indexOf(k) >= 0;
+    if (st !== 'none') { avail++; if (rec) solved++; }
+    const lockedNow = st === 'locked' && !open && !rec;
+    const b = $('button', { class: 'rk-day' + (st === 'today' ? ' today' : '') + (rec ? ' done' : '') + (st === 'none' ? ' none' : '') + (lockedNow ? ' locked' : ''), type: 'button',
+      'aria-label': k + (rec ? ', solved, ' + rec.stars + ' stars' : st === 'none' ? ', not available' : lockedNow ? ', locked' : ', not played') },
+      [String(+k.slice(8)), rec ? BP.ui.stars(rec.stars, { size: 'sm' }) : lockedNow ? $('span', { html: BP.icons.lock }) : null]);
+    if (st === 'none') b.disabled = true;
+    b.addEventListener('click', () => { BP.sfx.play('tap'); openDay(k); });
+    grid.appendChild(b);
+  });
+  sc.appendChild($('div', { class: 'bp-sub', style: 'text-align:center' }, [solved + ' of ' + avail + ' days solved this month']));
+  sc.appendChild($('div', { class: 'bp-small', style: 'text-align:center' }, ['Older days are replays for stars and XP. They never change your streak.']));
+}
+function openDay(k) {
+  const key = today(), st = R.dayState(k, key), rec = Save.daily()[k];
+  if (st === 'none') return;
+  if (st === 'today') { startDaily(!!rec); return; }
+  if (!flags.on('archive')) { BP.ui.toast('The archive opens soon'); return; }
+  if (rec) { startDaily(true, k); return; }
+  if (st === 'free' || BP.iap.owned('archive_pass') || Save.archiveUnlocked().indexOf(k) >= 0) { startDaily(false, k); return; }
+  offer('archive', how => { if (how !== 'buy') Save.addArchiveUnlock(k); startDaily(false, k); });
+}
+
+/* ----- unlimited puzzles ----- */
+function applyKidMode() { app.classList.toggle('rk-kid', Save.kidMode()); }
+function showEndless() {
+  setScreen('endless');
+  app.appendChild(BP.ui.topbar({ title: 'Unlimited', onBack: showMenu }));
+  const sc = $('div', { class: 'rk-scroll' }); app.appendChild(sc);
+  sc.appendChild($('div', { class: 'bp-sub', style: 'text-align:center' }, ['As many puzzles as you like. XP for each new puzzle you solve, and for any extra stars when you try one again.']));
+  const list = $('div', { class: 'rk-diffs' }); sc.appendChild(list);
+  ENDLESS_IDS.forEach(d => {
+    const e = Save.endless()[d];
+    const b = BP.ui.button(ENDLESS[d].name + ' · puzzle ' + (e.i + 1), { block: true, kind: d === 'kids' ? 'gold' : 'teal', onClick: () => startEndless(d) });
+    list.appendChild(b);
+    list.appendChild($('div', { class: 'bp-small', style: 'text-align:center;margin-top:-6px' }, [ENDLESS[d].desc + (e.i ? ' · ' + e.i + ' solved' : '')]));
+  });
+}
+function startEndless(d, idx) {
+  const e = Save.endless()[d], i = idx == null ? e.i : idx;
+  newGame('endless', endlessPuzzle(d, i), { title: ENDLESS[d].name + ' #' + (i + 1), diff: d, idx: i, coach: d === 'kids' ? 'Make the target with + and \u2212.' : '' });
+  buildPlay();
+}
+function winEndless() {
+  const d = G.meta.diff, idx = G.meta.idx, e = Save.endless()[d];
+  const moves = G.steps.length, par = G.puzzle.par, stars = R.stars(moves, par);
+  /* studio rule: XP for the first clear and for each NEW star; a replay at the same stars pays nothing */
+  const prev = idx === e.i ? 0 : idx === e.i - 1 ? e.last : 3;
+  if (idx === e.i) Save.setEndless(d, { i: idx + 1, last: stars });
+  else if (idx === e.i - 1) Save.setEndless(d, { i: e.i, last: Math.max(e.last, stars) });
+  const base = Math.max(0, stars - prev) * CONFIG.xp.levelPerStar;
+  if (base) gainXp(base);
+  const o = { stars, moves, par, xp: base, base }, body = resultBody(o); addDoubleXp(body, o);
+  BP.ui.modal({ title: stars === 3 ? 'Perfect!' : stars === 2 ? 'Nice work!' : 'Solved!', body, cls: 'rk-modal',
+    buttons: [{ label: 'Next puzzle', size: 'lg', onClick: () => startEndless(d) },
+      { label: 'Try again', kind: 'teal', icon: 'retry', onClick: () => startEndless(d, idx) },
+      { label: 'Back', kind: 'ghost', onClick: showEndless }] });
+}
+
+/* ----- two-minute rush: quick boards against the clock; XP only for beating your best ----- */
+let rush = null;
+function startRush() {
+  const kind = Save.kidMode() ? 'kids' : 'easy';
+  rush = { kind, left: CONFIG.rushSeconds, score: 0 };
+  nextRush(); rushTick(rush);
+}
+function nextRush() {
+  if (!rush) return;
+  newGame('rush', rushPuzzle(rush.kind), { title: '2-min Rush' + (rush.kind === 'kids' ? ' (Kids)' : ''), coach: rush.score ? '' : 'Solve as many as you can. Any number of moves counts.' });
+  buildPlay();
+}
+const clockText = n => Math.floor(n / 60) + ':' + ('0' + (n % 60)).slice(-2);
+function rushTick(r) {
+  setTimeout(() => {
+    if (rush !== r) return;
+    if (!document.hidden) r.left--;                 // the clock waits while the app is in the background
+    if (ui.clock) { ui.clock.setText(clockText(Math.max(0, r.left))); ui.clock.classList.toggle('low', r.left <= 10); }
+    if (r.left <= 0) endRush(); else rushTick(r);
+  }, 1000);
+}
+function winRush() {
+  if (!rush) return;
+  rush.score++; BP.sfx.play('star');
+  BP.ui.toast('Solved ' + rush.score);
+  nextRush();
+}
+function endRush() {
+  const r = rush; if (!r) return;
+  rush = null; if (G && G.mode === 'rush') G.ended = true;
+  const best = Save.rushBest()[r.kind], beat = r.score > best;
+  if (beat) Save.setRushBest(r.kind, r.score);
+  const xpGain = Math.max(0, r.score - best) * CONFIG.xp.rushPerPoint;
+  if (xpGain) gainXp(xpGain);
+  const body = $('div', { class: 'bp-col', style: 'align-items:center' }, [
+    $('div', { class: 'rk-tnum bp-num' }, [String(r.score)]),
+    $('div', { class: 'bp-sub' }, [r.score === 1 ? 'puzzle solved' : 'puzzles solved']),
+    $('div', { class: 'rk-big' }, [beat ? 'New best!' : 'Best: ' + best]),
+    xpGain ? BP.ui.chip('+' + xpGain + ' XP', { gold: true }) : $('div', { class: 'bp-small' }, ['XP comes from beating your best.'])]);
+  BP.ui.modal({ title: 'Time\u2019s up!', body, cls: 'rk-modal',
+    buttons: [{ label: 'Play again', size: 'lg', onClick: startRush }, { label: 'Menu', kind: 'ghost', onClick: showMenu }] });
+}
+
+/* ----- play screen ----- */
+function buildPlay() {
+  setScreen('play');
+  const p = G.puzzle, m = G.meta;
+  const right = [];
+  if (G.mode === 'tutorial') right.push(BP.ui.button('Skip', { kind: 'ghost', size: 'sm', onClick: () => { winPending = null; store.set('tutorialDone', true); showMenu(); } }));   // skipping drops a pending step window
+  app.appendChild(BP.ui.topbar({ title: m.title || '', onBack: leavePuzzle, right }));
+  const wrap = $('div', { class: 'rk-play' }); app.appendChild(wrap);
+  ui.target = $('div', { class: 'rk-target' }, [$('div', { class: 'rk-label' }, ['TARGET']), $('div', { class: 'rk-tnum bp-num' }, [String(p.target)])]);
+  wrap.appendChild(ui.target);
+  ui.moves = BP.ui.chip('Moves 0');
+  ui.clock = G.mode === 'rush' && rush ? BP.ui.chip(clockText(rush.left)) : null;
+  if (ui.clock) ui.clock.classList.add('rk-clock');
+  wrap.appendChild($('div', { class: 'rk-meta' }, G.mode === 'rush' ? [ui.clock, BP.ui.chip('Solved ' + (rush ? rush.score : 0), { gold: true })]
+    : [ui.moves, BP.ui.chip('Par ' + p.par, { gold: true }), m.twist ? BP.ui.chip(m.twist) : null]));
+  ui.coach = $('div', { class: 'rk-coach', role: 'status' }); wrap.appendChild(ui.coach);
+  ui.steps = $('div', { class: 'rk-steps', 'aria-live': 'polite' }); wrap.appendChild(ui.steps);
+  ui.board = $('div', { class: 'rk-board' }); wrap.appendChild(ui.board);
+  const ops = $('div', { class: 'rk-ops' }); ui.opsRow = ops;
+  ui.ops = R.OPS.map(op => {
+    const el = $('button', { class: 'rk-op', type: 'button', 'aria-label': ({ '+': 'plus', '−': 'minus', '×': 'times', '÷': 'divide' })[op] }, [op]);
+    el.addEventListener('click', () => onOp(op));
+    ops.appendChild(el); return { op, el };
+  });
+  wrap.appendChild(ops);
+  const acts = $('div', { class: 'rk-acts' }); wrap.appendChild(acts);
+  ui.undo = BP.ui.button('Undo', { kind: 'ghost', icon: 'retry', onClick: onUndo });
+  ui.reset = BP.ui.button('Reset', { kind: 'ghost', onClick: onReset });
+  acts.appendChild(ui.undo); acts.appendChild(ui.reset);
+  if (G.mode === 'rush') acts.appendChild(BP.ui.button('Skip', { kind: 'gold', onClick: () => { BP.sfx.play('tap'); nextRush(); } }));
+  else if (flags.on('hints') && G.mode !== 'tutorial') { ui.hint = BP.ui.button('Hint', { kind: 'gold', icon: 'hint', onClick: onHint }); acts.appendChild(ui.hint); }
+  else acts.appendChild($('div'));
+  renderPlay();
+}
+/* Back during the short pause after a win finishes the win at once: leaving first and then starting
+   today's puzzle again inside that pause used to throw the daily win away */
+let winPending = null;
+function leavePuzzle() { if (winPending) { winPending(); return; } if (G && G.mode === 'rush' && rush) { endRush(); return; } if (G && G.mode === 'endless') { showEndless(); return; } if (G && G.mode === 'level') showLevels(); else if (G && G.meta.archive) showCalendar(G.meta.key.slice(0, 7)); else showMenu(); }
+
+function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 350); }
+function onTile(id, el) {
+  BP.sfx.play('knock'); BP.haptic(8);
+  const r = selectTile(id);
+  afterMove(r, el);
+}
+function onOp(op) {
+  const r = selectOp(op);
+  if (r === 'needtile') { G.note = 'Pick a number first.'; G.noteWarn = true; }
+  else if (r === 'off') { G.note = G.mode === 'tutorial' ? 'Not yet. One new thing at a time.' : G.meta.twist ? 'Banned by today\u2019s twist.' : 'That one is not used in this puzzle.'; G.noteWarn = true; BP.sfx.play('error'); }
+  else { G.note = ''; BP.sfx.play('tap'); }
+  renderPlay();
+}
+function afterMove(r, el) {
+  if (r === 'illegal') {
+    BP.sfx.play('error'); BP.haptic(30);
+    G.note = 'No go. Results must be whole numbers above zero.'; G.noteWarn = true;
+    renderPlay(); shake(ui.board); return;
+  }
+  G.note = ''; G.noteWarn = false;
+  if (r === 'stuck') { G.note = 'No moves left. Undo or reset.'; G.noteWarn = true; BP.sfx.play('lose'); }
+  else if (r === 'ok') BP.sfx.play('pop');
+  renderPlay();
+  if (r === 'win') onWin();
+}
+function onUndo() { if (undo()) { BP.sfx.play('tap'); renderPlay(); } }
+function onReset() { if (reset()) { BP.sfx.play('tap'); renderPlay(); } }
+function onHint() {
+  if (G.ended) return;
+  const step = hintStep();
+  if (!step) { G.note = 'This board can’t reach the target. Undo to go back.'; G.noteWarn = true; renderPlay(); shake(ui.undo); return; }
+  const reveal = how => {
+    if (how === 'buy') Save.setHints(Save.hints() + 4);
+    G.hint = { a: step.a, b: step.b, op: step.op }; G.hinted = true;
+    if (G.mode === 'daily' && !G.meta.replay && !G.meta.archive) store.set('hintedDay', G.meta.key);   // the puzzle's day, not the clock's (midnight can pass mid-puzzle)
+    G.note = 'Try ' + step.av + ' ' + step.op + ' ' + step.bv; G.noteWarn = false;
+    BP.sfx.play('star'); renderPlay();
+  };
+  if (Save.hints() > 0) { Save.setHints(Save.hints() - 1); reveal('stock'); return; }
+  offer('hint', reveal);
+}
+
+/* ----- starting puzzles ----- */
+function startDaily(replay, pastKey) {
+  const key = pastKey || today(), p = dailyFor(key), spec = R.dailySpec(key);
+  newGame('daily', p, { title: (R.dayNum(key) >= 1 ? 'Daily #' + R.dayNum(key) : 'Daily') + (replay ? ' (practice)' : ''), key, replay: !!replay,
+    archive: key !== today(), twist: spec.twist || '', coach: spec.twist ? 'Twist: ' + spec.desc : '' });
+  buildPlay();
+}
+function startLevel(i) {
+  newGame('level', levelPuzzle(i), { title: 'Level ' + (i + 1), idx: i });
+  buildPlay();
+}
+function startTutorial(step) {
+  const t = R.TUTORIAL[step], p = { nums: t.nums.slice(), target: t.target, mask: t.mask };
+  p.par = R.par(R.solve(p.nums, p.mask), p.target);
+  newGame('tutorial', p, { title: 'How to play ' + (step + 1) + '/' + R.TUTORIAL.length, step, coach: COACH[step] });
+  buildPlay();
+}
+
+/* ----- finishing ----- */
+function onWin() {
+  BP.sfx.play('win'); BP.haptic(40);
+  ui.target.classList.add('win');
+  if (G.mode === 'rush') { winRush(); return; }       // the clock is running: next board at once
+  const g = G;
+  const finish = () => {
+    if (winPending !== finish) return; winPending = null;
+    if (G !== g) return;           // the player already started another puzzle
+    if (G.mode === 'tutorial') winTutorial();
+    else if (G.mode === 'endless') winEndless();
+    else if (G.mode === 'daily' && G.meta.archive && !G.meta.replay) winArchive();
+    else if (G.mode === 'daily' && !G.meta.replay) winDaily();
+    else winPractice();
+  };
+  winPending = finish;
+  setTimeout(finish, 650);
+}
+function winTutorial() {
+  const step = G.meta.step, last = step === R.TUTORIAL.length - 1;
+  BP.ui.modal({ title: last ? 'You’re ready!' : 'Got it!', cls: 'rk-modal',
+    body: last ? 'That is the whole game. Come back every day for a new puzzle.' : 'Nice. Next step.',
+    buttons: [{ label: last ? 'Let’s go' : 'Next', size: 'lg', onClick: () => { if (last) { const first = !Save.tutorialDone(); store.set('tutorialDone', true); if (first) gainXp(20); showMenu(); } else startTutorial(step + 1); } }] });
+}
+function resultBody(o) {
+  const body = $('div', { class: 'bp-col', style: 'align-items:center' });
+  body.appendChild(BP.ui.stars(o.stars, { size: 'lg', pop: true }));
+  body.appendChild($('div', { class: 'bp-num', style: 'font-size:20px;color:var(--bp-text)' }, [o.moves + ' moves · par ' + o.par]));
+  const chips = $('div', { class: 'bp-row bp-center bp-wrap' }); body.appendChild(chips);
+  o.xpChip = BP.ui.chip('+' + o.xp + ' XP', { gold: true }); chips.appendChild(o.xpChip);
+  return body;
+}
+function addDoubleXp(body, o) {
+  if (!flags.on('doubleXp') || o.xp <= 0) return;
+  let used = false;                // two offer windows opened by a double tap must not both pay out
+  const btn = BP.ui.button('Double XP', { kind: 'gold', block: true, icon: 'star', onClick: () => offer('dxp', () => {
+    if (used) return; used = true;
+    btn.disabled = true; o.xp *= 2; gainXp(o.base); o.xpChip.setText('+' + o.xp + ' XP'); BP.sfx.play('unlock');
+  }) });
+  body.appendChild(btn);
+}
+function winPractice() {
+  const moves = G.steps.length, par = G.puzzle.par, stars = R.stars(moves, par), isLevel = G.mode === 'level';
+  /* studio rule (Nov 27): XP for the first clear and for each NEW star; replays at the same stars pay nothing */
+  const prev = isLevel ? (Save.progress()[G.meta.idx] || 0) : 0;
+  if (isLevel) Save.setStars(G.meta.idx, stars);
+  const base = isLevel ? Math.max(0, stars - prev) * CONFIG.xp.levelPerStar : 0;
+  if (base) gainXp(base);
+  const o = { stars, moves, par, xp: base, base };
+  const body = resultBody(o); addDoubleXp(body, o);
+  const idx = G.meta.idx, buttons = [];
+  if (isLevel && idx + 1 < R.LEVELS) buttons.push({ label: 'Next level', size: 'lg', onClick: () => startLevel(idx + 1) });
+  buttons.push({ label: 'Try again', kind: 'teal', icon: 'retry', onClick: () => { G.mode === 'level' ? startLevel(idx) : startDaily(true, G.meta.key); } });
+  buttons.push({ label: 'Back', kind: 'ghost', onClick: leavePuzzle });
+  BP.ui.modal({ title: stars === 3 ? 'Perfect!' : stars === 2 ? 'Nice work!' : 'Solved!', body, buttons, cls: 'rk-modal' });
+}
+function winArchive() {
+  const key = G.meta.key, moves = G.steps.length, par = G.puzzle.par, stars = R.stars(moves, par);
+  if (!Save.daily()[key]) Save.setDaily(key, { moves: Math.max(1, moves), par, stars, hinted: G.hinted });
+  const base = stars * CONFIG.xp.levelPerStar; gainXp(base);
+  const o = { stars, moves, par, xp: base, base }, body = resultBody(o);
+  body.appendChild($('div', { class: 'bp-small' }, ['Archive days never change your streak.']));
+  addDoubleXp(body, o);
+  BP.ui.modal({ title: stars === 3 ? 'Perfect!' : stars === 2 ? 'Nice work!' : 'Solved!', body, cls: 'rk-modal',
+    buttons: [{ label: 'Calendar', size: 'lg', onClick: () => showCalendar(key.slice(0, 7)) }, { label: 'Menu', kind: 'ghost', onClick: showMenu }] });
+}
+function winDaily() {
+  const key = G.meta.key, moves = G.steps.length, par = G.puzzle.par;
+  const hinted = G.hinted || Save.hintedDay() === key;
+  const rec = { moves: Math.max(1, moves), par, stars: R.stars(moves, par), hinted };
+  const perfect = rec.moves <= rec.par && !hinted && flags.on('perfectStreak');
+  Save.setDaily(key, rec);                 // the win is kept even if the app closes at "Save your streak?"
+  Reminder.apply({ ask: false });          // today is done, so the reminder moves on to tomorrow
+  settleDaily(key, rec, perfect);
+}
+/* streak, XP and the result window for a recorded daily. "streakPending" marks a win whose
+   "Save your streak?" question is still open; resumePending() asks again on the next start. */
+function settleDaily(key, rec, perfect) {
+  const par = rec.par, hinted = rec.hinted;
+  const sv = Save.streak(), view = R.streakView(sv, key);
+  const apply = (saved, froze) => {
+    store.remove('streakPending');
+    const out = R.finishDaily(sv, key, perfect, saved);
+    Save.setStreak(out.s);
+    let earned = false;
+    if (out.changed && perfect && flags.on('freeze')) { const before = Save.freezes(), after = R.freezesAfter(before, out.s.pCount); if (after > before) { Save.setFreezes(after); earned = true; } }
+    let base = rec.stars * CONFIG.xp.perStar + CONFIG.xp.dailyBonus + (perfect ? CONFIG.xp.perfectBonus : 0);
+    const newBadges = out.badges.filter(b => (b.kind === 'streak' || flags.on('perfectStreak')) && Save.addBadge(b.id));
+    const bonus = newBadges.reduce((a, b) => a + b.xp, 0);
+    gainXp(base + bonus);
+    const o = { stars: rec.stars, moves: rec.moves, par, xp: base + bonus, base: base + bonus };
+    const body = resultBody(o);
+    body.appendChild($('div', { class: 'rk-streaks bp-center' }, [BP.ui.chip('🔥 ' + out.s.count + ' day streak'),
+      flags.on('perfectStreak') ? BP.ui.chip('◎ ' + out.s.pCount + ' perfect', { gold: out.s.pCount > 0 }) : null]));
+    if (hinted) body.appendChild($('div', { class: 'bp-small' }, ['Hint used, so no perfect-streak credit today.']));
+    else if (!perfect && flags.on('perfectStreak')) body.appendChild($('div', { class: 'bp-small' }, ['Over par, so the perfect streak starts again.']));
+    if (froze) body.appendChild($('div', { class: 'rk-big', style: 'color:var(--bp-gold)' }, ['\u2744 Streak freeze used. Your streak is safe.']));
+    if (earned) body.appendChild($('div', { class: 'rk-big', style: 'color:var(--bp-gold)' }, ['\u2744 You earned a streak freeze!']));
+    newBadges.forEach(b => body.appendChild($('div', { class: 'rk-big', style: 'color:var(--bp-gold)' }, ['Trophy: ' + b.name + ' (+' + b.xp + ' XP)'])));
+    if (newBadges.length) BP.sfx.play('unlock');
+    if (flags.on('share')) body.appendChild(BP.ui.button('Share result', { kind: 'teal', block: true, onClick: () => shareDaily(key) }));
+    addDoubleXp(body, o);
+    BP.ui.modal({ title: rec.stars === 3 ? 'Perfect!' : rec.stars === 2 ? 'Nice work!' : 'Solved!', body, cls: 'rk-modal',
+      buttons: [{ label: 'Done', size: 'lg', onClick: () => { showMenu(); maybeAskReminder(); } }] });
+  };
+  if (flags.on('freeze') && view.saveable && Save.freezes() > 0) { Save.setFreezes(Save.freezes() - 1); apply(true, true); }
+  else if (flags.on('streakSave') && view.saveable) { store.set('streakPending', { key, perfect }); offer('streak', () => apply(true), () => apply(false), true); }
+  else apply(false);
+}
+function resumePending() {
+  const p = store.get('streakPending', null);
+  if (!p || !R.validKey(p.key)) { store.remove('streakPending'); return; }
+  const rec = Save.daily()[p.key], sv = Save.streak();
+  if (!rec || (sv.last && sv.last >= p.key)) { store.remove('streakPending'); return; }
+  settleDaily(p.key, rec, p.perfect === true);
+}
+
+/* ----- sharing: spoiler-free, no numbers or operations ----- */
+function shareDaily(key) {
+  const rec = Save.daily()[key]; if (!rec) return;
+  const view = R.streakView(Save.streak(), key);
+  const text = R.shareText({ num: R.dayNum(key), stars: rec.stars, moves: rec.moves, par: rec.par, streak: view.count, pCount: view.pCount });
+  const fallback = () => {
+    const ta = $('textarea', { class: 'bp-textarea rk-textarea', rows: '4', readonly: true }); ta.value = text;
+    BP.ui.modal({ title: 'Copy your result', cls: 'rk-modal', dismissable: true, body: ta, buttons: [{ label: 'Close', kind: 'ghost' }] });
+    setTimeout(() => { try { ta.select(); } catch (e) { } }, 50);
+  };
+  try {
+    if (navigator.share) { navigator.share({ text }).catch(e => { if (!e || e.name !== 'AbortError') fallback(); }); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(() => BP.ui.toast('Result copied'), fallback); return; }
+  } catch (e) { }
+  fallback();
+}
+
+/* Android back button (app build): close the top window, else go back one screen.
+   Returns false on the main menu, so the wrapper can close the app. The streak-save offer
+   stays up (back must not throw a streak away); a result window takes its last button. */
+function back() {
+  const ovs = document.querySelectorAll('.bp-overlay:not(.bp-out)'), ov = ovs[ovs.length - 1];
+  if (ov) {
+    if (ov.getAttribute('data-rk-hold') === '1') return true;
+    ov.dispatchEvent(new MouseEvent('click', { bubbles: true }));          // closes it when it is dismissable
+    if (!ov.classList.contains('bp-out')) { const bs = ov.querySelectorAll('.bp-modal-actions .bp-btn'), last = bs[bs.length - 1]; if (last) last.click(); }
+    return true;
+  }
+  if (screenName === 'menu') return false;
+  if (screenName === 'play') { leavePuzzle(); return true; }
+  showMenu(); return true;
+}
+window.RECKON = { back };
+
+/* BOOT --------------------------------------------------------------------- */
+BP.init(store, { id: GAME_ID, name: 'Reckon', version: APP_VERSION, pkg: '' });
+skins.apply();
+applyKidMode();
+Reminder.apply({ ask: false });
+BP.sfx.enable(store.get('sound', true) !== false);
+syncSkins();
+document.addEventListener('visibilitychange', () => {       // a new day starts while the app sits open
+  if (document.hidden) return;
+  Reminder.apply({ ask: false });                            // keeps the reminder days rolling forward
+  if (screenName === 'menu' && shownDay !== today()) showMenu();
+});
+if (store.get('streakPending', null)) { showMenu(); resumePending(); }   // closed at "Save your streak?" last time
+else if (flags.on('tutorial') && !Save.tutorialDone()) startTutorial(0); else showMenu();
+if (window.__rkTest) window.__rk = { back, shareDaily, Reminder, showCalendar, state: () => G, store, flags, R, showMenu, startDaily, startLevel, startTutorial, Save, offer, winDaily, resumePending, showEndless, startEndless, endlessPuzzle, startRush, rushState: () => rush, ENDLESS, dailyFor, skins, xp, SKINS };
+</script>
+</body>
+</html>
