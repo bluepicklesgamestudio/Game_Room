@@ -1327,7 +1327,7 @@ const FEATURES={
   purchases:true,        // SETTINGS: Remove ads, Restore purchases, ad disclosure
   shelf:true,            // More from the Workshop shelf + Feedback/Rate footer
   progress:true,        // XP, levels, badges, streak chip, BADGES screen
-  skins:true,           // SKINS shelf: kit colour themes, bought with Sawdust or unlocked by ad/buy
+  skins:true,           // SKINS shelf: kit colour themes, bought with Stardust or unlocked by ad/buy
   extraTouch:true,      // out of touches: watch an ad for +1 touch, or buy unlimited extra touches
   abilities:true,       // tap to use a ship ability (Dart Dash, Bruiser Shield, Needle Magnet). VS CPU and Time Attack only
   ships:{                // ships for sale in the HANGAR
@@ -1406,6 +1406,8 @@ function applyStats(s){
 }
 
 /* ---------- global state ---------- */
+// v1.7.0: a space game's coins are Stardust (they were called Sawdust, the woodshop game's name)
+if(window.BP&&BP.currency)BP.currency.name='Stardust';
 const UI=['menu','modes','shop','levels','end','settings','help','badges','skins'];
 let helpNext=null,helpFrom='levels';
 const STREAK_REWARDS={7:{ship:'bruiser',coins:150},30:{ship:'hawk',coins:400}};
@@ -1545,7 +1547,7 @@ function resetRound(){
   clearFx(player);clearFx(cpu);
   puck.x=W/2;puck.y=H/2;puck.vx=puck.vy=0;trail=[];
   powerup=null;puTimer=240;wall={p:0,c:0};texts=[];
-  state='serve';stateT=60;msg='';stallT=0;
+  state='serve';stateT=60;msg='';stallT=0;aiAim={t:0,ox:0,oy:0};
 }
 function startVs(v){
   clearInput();
@@ -1561,7 +1563,7 @@ function startVs(v){
     bumpers=[{x:200,y:260,r:18},{x:200,y:440,r:18},{x:60,y:350,r:14},{x:340,y:350,r:14}];
     holes=[{x:140,y:350,r:70},{x:260,y:350,r:70}];
   }
-  resetRound();
+  resetRound();abilityTip();
 }
 function moveBarricadeSet(arr){return arr.map(o=>({x:o.x,y:o.y,w:o.w,h:o.h,hp:o.hp,x0:o.mx?o.mx[0]:o.x,x1:o.mx?o.mx[1]:o.x,sp:o.sp||0}));}
 // breakable blocks (hp) lose one hit per puck contact and disappear at 0
@@ -1729,7 +1731,7 @@ function startTime(){
   player=mkShip(def,W/2,H-90,-Math.PI/2,def.color);
   barricades=moveBarricadeSet([{x:150,y:75,w:100,h:14,mx:[20,280],sp:1.6}]);bumpers=[];holes=[];targets=[];
   resetSolo();puck.x=W/2;puck.y=H/2+60;
-  timeLeft=60*60;timeGoals=0;tStage=0;state='play';
+  timeLeft=60*60;timeGoals=0;tStage=0;state='play';abilityTip();
 }
 // Time Attack gets harder as the clock runs down: faster goalie at 40s left, a second goalie at 20s left.
 const TIME_SPEEDS=[1.6,2.3,3.0],TIME_BAR2={x:200,y:135,w:90,h:14,mx:[20,290],sp:-2.2};
@@ -1752,6 +1754,9 @@ function abilityOn(){
   return flagOn('abilities')&&!isDaily&&!isWeekly&&mode!=='skill'&&mode!=='target'&&!(mode==='vs'&&variant==='twop');
 }
 function abilityOf(s){return s&&s.base&&s.base.ability?s.base.ability:null;}
+// v1.7.0: say once how abilities work (a quick tap), the first time a game with one starts
+function abilityTip(){if(save.seenAbilityTip||!abilityOn()||!player)return;const k=abilityOf(player);if(!k)return;
+  save.seenAbilityTip=true;persist();toastMsg('Tip: a quick tap uses your ship\'s '+ABILITY[k].name);}
 function fireAbility(){
   if(!abilityOn()||state!=='play'||!player||!player.ab)return;
   const k=abilityOf(player);if(!k||player.ab.cd>0||player.fx.freeze>0)return;
@@ -1799,7 +1804,7 @@ function clientToLogical(e){
 }
 function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left),(e.clientY-r.top)];}
 cv.addEventListener('pointerdown',e=>{
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();}catch(_){}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended'&&ac.resume)ac.resume();}catch(_){}
   const [lx,ly]=clientToLogical(e);
   if(UI.includes(state)||state==='paused')return;
   if((mode==='skill'||mode==='target')&&ly<40&&lx>W-95){restartCurrent();return;}
@@ -2019,7 +2024,7 @@ function finishMatch(who){
   else{
     title=who==='p'?'YOU WIN!':'CPU WINS';
     if(who==='p'){save.coins+=50;matchCoins+=50;}
-    lines.push('+'+matchCoins+' Sawdust');
+    lines.push('+'+matchCoins+' Stardust');
   }
   if(variant==='twop')badge('twop');else if(who==='p')awardXP(20);
   persist();state='end';
@@ -2039,7 +2044,7 @@ const SURVIVAL_LIVES=3;let lives=0;
 function survivalGoal(who){
   if(who!=='p'&&lives>1){
     lives--;sfx.concede();if(!ac)beep(180,.4,'sawtooth',.1);buzz(40);
-    persist();state='goal';stateT=80;msg=lives===1?'LAST LIFE!':'LIFE LOST · '+lives+' LEFT';
+    persist();state='goal';stateT=80;msg=lives===1?'LAST LIFE!':lives+' LIVES LEFT';
     return;
   }
   if(who==='p'){
@@ -2051,7 +2056,7 @@ function survivalGoal(who){
     let nb=false;if(wave>save.best.survival){save.best.survival=wave;nb=true;}
     lives=0;persist();beep(150,.5,'sawtooth',.1);state='end';
     if(wave>=9)badge('survive9');awardXP(wave*2);
-    endInfo={title:'KNOCKED OUT',color:'bad',lines:[wave+' goals survived',nb?'NEW BEST!':'Best: '+save.best.survival,'+'+matchCoins+' Sawdust'],
+    endInfo={title:'KNOCKED OUT',color:'bad',lines:[wave+' goal'+(wave===1?'':'s')+' survived',nb?'NEW BEST!':'Best: '+save.best.survival,'+'+matchCoins+' Stardust'],
       retryLabel:'TRY AGAIN',retry:()=>startVs('survival')};
   }
 }
@@ -2078,7 +2083,7 @@ function skillGoal(who){
       const sr=STREAK_REWARDS[save.daily.streak];
       if(sr){
         if(!save.owned.includes(sr.ship)){save.owned.push(sr.ship);lines.push('Bonus ship: '+shipDef(sr.ship).name+'!');}
-        else{reward+=sr.coins;lines.push('Streak bonus: +'+sr.coins+' Sawdust');}
+        else{reward+=sr.coins;lines.push('Streak bonus: +'+sr.coins+' Stardust');}
       }
       save.coins+=reward;xpGain=25;
     }else lines.push('Already claimed today');
@@ -2097,7 +2102,7 @@ function skillGoal(who){
     if(st>old){reward=(old===0?10:0)+10*(st-old);save.coins+=reward;save.stars[level]=st;xpGain=10*(st-old);}
     if(level<LEVELS.length-1)next=()=>startSkillLevel(level+1,false);
   }
-  if(reward>0)lines.push('+'+reward+' Sawdust');
+  if(reward>0)lines.push('+'+reward+' Stardust');
   if(xpGain){awardXP(xpGain);lines.push('+'+xpGain+' XP');}
   badge('first-star');if(st===3)badge('perfect');if(isWeekly)badge('weekly');
   if(isDaily&&save.daily.streak>=7)badge('streak7');if(isDaily&&save.daily.streak>=30)badge('streak30');
@@ -2111,13 +2116,13 @@ function outOfTouches(why){
   const cleared=tRound-1;let nb=false;
   if(cleared>save.best.target){save.best.target=cleared;nb=true;}
   persist();state='end';beep(180,.4,'sawtooth',.1);
-  endInfo={title:why||'OUT OF TOUCHES',color:'bad',lines:[cleared+' round'+(cleared===1?'':'s')+' cleared',nb?'NEW BEST!':'Best: '+save.best.target,'+'+matchCoins+' Sawdust'],
+  endInfo={title:why||'OUT OF TOUCHES',color:'bad',lines:[cleared+' round'+(cleared===1?'':'s')+' cleared',nb?'NEW BEST!':'Best: '+save.best.target,'+'+matchCoins+' Stardust'],
     retryLabel:'TRY AGAIN',retry:startTarget};
 }
 function endTime(){
   let nb=false;if(timeGoals>save.best.time){save.best.time=timeGoals;nb=true;}
   persist();state='end';beep(400,.3,'triangle',.1);
-  endInfo={title:"TIME'S UP",color:'ink',lines:[timeGoals+' goal'+(timeGoals===1?'':'s'),nb?'NEW BEST!':'Best: '+save.best.time,'+'+matchCoins+' Sawdust'],
+  endInfo={title:"TIME'S UP",color:'ink',lines:[timeGoals+' goal'+(timeGoals===1?'':'s'),nb?'NEW BEST!':'Best: '+save.best.time,'+'+matchCoins+' Stardust'],
     retryLabel:'PLAY AGAIN',retry:startTime};
 }
 function checkTargets(){
@@ -2225,7 +2230,12 @@ function updateSolo(){
   trail.push([puck.x,puck.y]);if(trail.length>12)trail.shift();
   if(state==='play'&&limited){
     // puck resting where the ship can never reach it: end the attempt instead of leaving the player stuck
-    if(Math.hypot(puck.vx,puck.vy)<0.35&&puck.y<330){strandT++;if(strandT>45){strandT=0;if(mode==='skill')skillFail('Puck out of reach');else outOfTouches('PUCK OUT OF REACH');return;}}
+    // v1.7.0: in Target Practice the puck is nudged back down (free, no touch used) instead of ending the run;
+    // Skill Shot keeps its rule so the daily and weekly scores stay fair
+    if(Math.hypot(puck.vx,puck.vy)<0.35&&puck.y<330){strandT++;if(strandT>45){strandT=0;
+      if(mode==='skill'){skillFail('Puck out of reach');return;}
+      if(touchesUsed<limitNow()){puck.vy=2.5;puck.vx=(Math.random()-.5)*2;floatText('NUDGE!',puck.x,puck.y+24,CL.muted);beep(400,.08,'triangle',.1);}
+      else{outOfTouches('PUCK OUT OF REACH');return;}}}
     else strandT=0;
   }
   if(state==='play'&&limited&&touchesUsed>=limitNow()){
@@ -2337,7 +2347,7 @@ function showScreen(name){
 function drawMenu(){
   buttons=[];
   const def=shipDef(save.sel),doneToday=save.daily.done===dateStr(new Date());
-  const col=page('Orbit Puck',null,DOM?[BP.ui.chip(String(save.coins),{icon:'sawdust',gold:true}),kxp?BP.ui.chip('Lv '+kxp.get().level):null]:[]);
+  const col=page('Orbit Puck',null,DOM?[BP.ui.chip(String(save.coins),{icon:'star',gold:true}),kxp?BP.ui.chip('Lv '+kxp.get().level):null]:[]);
   if(col)col.appendChild(BP.h('div',{class:'bp-col',style:'align-items:center;text-align:center;gap:2px'},[
     shipCanvas(def,150,96,2.2),
     BP.h('div',{class:'bp-h3'},[def.name]),
@@ -2348,8 +2358,8 @@ function drawMenu(){
     {f:'skillShot',label:'SKILL SHOT',act:()=>{state='levels';},sub:'Limited touches, barricades'},
     {f:'daily',label:'DAILY CHALLENGE',act:()=>startSkillLevel(0,true),sub:doneToday?'Completed today ✓':'New puzzle every day'},
     {f:'weekly',label:'WEEKLY PUZZLE',act:startWeekly,sub:(()=>{const w=save.weekly[weekKey()];return w?'★'.repeat(w.stars)+' in '+w.touches+' touch'+(w.touches===1?'':'es'):'Hardest puzzle, new each week';})()},
-    {f:'modesAny',label:'MORE MODES',act:()=>{state='modes';},sub:'Target, time, survival...'},
-    {f:'hangarAny',label:'HANGAR',act:()=>{shopI=Math.max(0,shopShips().findIndex(d=>d.id===save.sel));state='shop';},sub:'Ships for Sawdust'}
+    {f:'modesAny',label:'MORE MODES',act:()=>{state='modes';},sub:'Target, Time Attack, Survival, Obstacles, 2 Players'},
+    {f:'hangarAny',label:'HANGAR',act:()=>{shopI=Math.max(0,shopShips().findIndex(d=>d.id===save.sel));state='shop';},sub:'Ships for Stardust'}
   ];
   for(const it of items){
     let st='on';
@@ -2465,10 +2475,10 @@ function drawShop(){
     if(flagOn('adUnlocks'))unlock=kb('UNLOCK NOW',()=>askUnlock(def),{kind:'gold'});
   }else act=kb('BUY  ◉ '+def.price,()=>{
     if(save.coins>=def.price){save.coins-=def.price;save.owned.push(def.id);save.sel=def.id;persist();toastMsg('Bought '+def.name+'!');beep(880,.1,'triangle',.1);}
-    else{toastMsg('Not enough Sawdust');beep(150,.2,'sawtooth',.08);}
+    else{toastMsg('Not enough Stardust');beep(150,.2,'sawtooth',.08);}
   });
   const back=kb('BACK',()=>{state='menu';},{kind:'ghost'});
-  const col=page('Hangar',()=>{state='menu';},[DOM?BP.ui.chip(String(save.coins),{icon:'sawdust',gold:true}):null]);
+  const col=page('Hangar',()=>{state='menu';},[DOM?BP.ui.chip(String(save.coins),{icon:'star',gold:true}):null]);
   if(col){
     col.appendChild(BP.h('div',{class:'bp-card',style:'text-align:center'},[
       BP.h('div',{class:'bp-row bp-center',style:'justify-content:space-between'},[prev,BP.h('div',{class:'bp-small'},[(shopI+1)+' / '+list.length]),next]),
@@ -2621,11 +2631,15 @@ function drawGame(){
     ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(sx+s.x*50,sy+s.y*50,18,0,7);ctx.fill();
   });
   ctx.textAlign='center';
-  if(msg&&mode==='vs'){ctx.fillStyle=CL.text;ctx.font=fnt(40);ctx.fillText(msg,W/2,H/2+10);}
+  if(msg&&mode==='vs'){ctx.fillStyle=CL.text;
+    // v1.7.0: long messages ("2 LIVES LEFT") used to run off both sides of the field at 40 px
+    let fs=40;ctx.font=fnt(fs);const mw=ctx.measureText(msg).width;if(mw>W-32){fs=Math.max(18,Math.floor(fs*(W-32)/mw));ctx.font=fnt(fs);}
+    ctx.fillText(msg,W/2,H/2+10);}
   if(mode==='vs'&&state==='serve'&&score.p===0&&score.c===0){
     ctx.font=fnt(16,'normal');ctx.fillStyle=CL.muted;
     if(variant==='twop'){ctx.fillText(easyOn()?'Each player drags their ship on their own half':'Each player drags on their own half',W/2,H/2+150);}
-    else{ctx.fillText(easyOn()?'Put your finger down: your ship follows it':'Touch and drag to fly your ship',W/2,H/2+150);ctx.fillText('Grab glowing orbs for power-ups',W/2,H/2+172);}
+    else{ctx.fillText(easyOn()?'Put your finger down: your ship follows it':'Touch and drag to fly your ship',W/2,H/2+150);ctx.fillText('Grab glowing orbs for power-ups',W/2,H/2+172);
+      if(abilityOn()&&player&&abilityOf(player))ctx.fillText('Quick tap: '+ABILITY[abilityOf(player)].name,W/2,H/2+194);}
   }
 }
 function draw(){
@@ -2685,11 +2699,14 @@ function handleBack(){
   if(pageBack){const b=pageBack;b();return true;}
   state='menu';return true;
 }
-function onHidden(){if(!pauseGame())clearInput();}
+// v1.7.0: the sound engine sleeps while the app is in the background (music echoes could keep playing),
+// and wakes again when it comes back; iPhones can also start it asleep, so a tap wakes it too.
+function audioSleep(on){try{if(!ac)return;if(on){if(ac.state==='running'&&ac.suspend)ac.suspend();}else if(ac.state==='suspended'&&ac.resume)ac.resume();}catch(_){}}
+function onHidden(){if(!pauseGame())clearInput();audioSleep(true);}
 if(typeof document!=='undefined'&&document.addEventListener){
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)onHidden();else resetClock();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)onHidden();else{resetClock();audioSleep(false);}});
 }
-addEventListener('pagehide',onHidden);
+addEventListener('pagehide',onHidden);addEventListener('pageshow',()=>audioSleep(false));
 addEventListener('blur',()=>clearInput());
 (function hookBack(){
   try{
@@ -2750,14 +2767,14 @@ function drawSkins(){
     else act=BP.h('div',{class:'bp-col'},[
       kb('BUY ◉ '+s.price,()=>{
         if(save.coins>=s.price){save.coins-=s.price;persist();equipSkin(s);}
-        else toastMsg('Not enough Sawdust');}),
+        else toastMsg('Not enough Stardust');}),
       kb('UNLOCK: AD OR BUY',()=>askSkin(s),{kind:'gold'})]);
     return {s,act};
   });
   reg('BACK',()=>{state='menu';});
   const col=page('Skins',()=>{state='menu';});
   if(col){
-    col.appendChild(BP.h('div',{class:'bp-sub'},['Colour themes for the whole board. Bought with Sawdust, or unlocked with an ad or a purchase.']));
+    col.appendChild(BP.h('div',{class:'bp-sub'},['Colour themes for the whole board. Bought with Stardust, or unlocked with an ad or a purchase.']));
     for(const {s,act} of cards){
       const swatch=BP.h('div',{style:'width:44px;height:44px;border-radius:12px;border:3px solid '+(s.vars['--bp-accent']||'#5fa33b')+';background:'+(s.vars['--bp-bg']||'#12233b')});
       col.appendChild(BP.h('div',{class:'bp-card bp-col'},[
@@ -2775,7 +2792,7 @@ function syncIap(){
 refreshColors();
 if(DOM){
   kstore=BP.Store('orbit-puck');
-  BP.init(kstore,{id:'orbit-puck',name:'Orbit Puck',version:'1.6.0',pkg:''});
+  BP.init(kstore,{id:'orbit-puck',name:'Orbit Puck',version:'1.7.0',pkg:''});
   kxp=BP.XP(kstore);kbadges=BP.Badges(kstore,BADGES);kskins=BP.Skins(kstore);kskins.apply();
   refreshColors();
   syncIap();
@@ -2801,7 +2818,7 @@ requestAnimationFrame(frame);
 if(typeof window!=='undefined')window.ORBIT={back:handleBack,pause:pauseGame,resume:resumeGame,
   _t:{get state(){return state;},set state(v){state=v;},get save(){return save;},get mode(){return mode;},get variant(){return variant;},
       get timeLeft(){return timeLeft;},get targets(){return targets;},get cpu(){return cpu;},get buttons(){return buttons;},get sticks(){return sticks;},
-      get endInfo(){return endInfo;},get lives(){return lives;},get aiSkill(){return aiSkill;},get aiLvl(){return aiLvl;},cycleCpu,musicTick,get musicOn(){return musicOn;},sfx,get tRound(){return tRound;},reviveSkill,set wave(v){wave=v;},get wave(){return wave;},
+      get endInfo(){return endInfo;},get msg(){return msg;},get lives(){return lives;},get aiSkill(){return aiSkill;},get aiLvl(){return aiLvl;},cycleCpu,musicTick,get musicOn(){return musicOn;},sfx,get tRound(){return tRound;},reviveSkill,set wave(v){wave=v;},get wave(){return wave;},
       startVs,startTime,startTarget,startSkillLevel,restartCurrent,skillFail,checkTargets,survivalGoal,skillGoal,
       setPuck:(x,y,vx,vy)=>{puck.x=x;puck.y=y;puck.vx=vx||0;puck.vy=vy||0;},
       setTouches:n=>{touchesUsed=n;},puckPos:()=>({x:puck.x,y:puck.y,vx:puck.vx,vy:puck.vy}),playerPos:()=>player&&{x:player.x,y:player.y},update,draw,sanitizeSave,persist}};

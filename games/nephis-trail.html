@@ -475,6 +475,11 @@ html.bp-app, body.bp-app {
 .nt-read { margin-top: 10px; }
 .nt-say { appearance: none; border: 0; cursor: pointer; pointer-events: auto; font-size: 20px; line-height: 1; min-width: 44px; min-height: 44px; padding: 8px; border-radius: 12px; background: var(--bp-bg2); color: var(--bp-text); box-shadow: inset 0 0 0 2px var(--bp-line); margin: 6px auto 10px; display: block; }
 .nt-page-head .nt-say, .nt-quiz-tag .nt-say { display: inline-block; margin: 0 0 0 8px; min-width: 40px; min-height: 40px; padding: 6px; font-size: 18px; vertical-align: middle; }
+/* v0.6.1: bonus unlock note and the end of Part 1 */
+.nt-newbonus { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--bp-bg2); font: 800 14px/1.3 var(--bp-font-display); color: var(--bp-teal-dark, var(--bp-text)); }
+.nt-ending { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--bp-paper, var(--bp-bg2)); color: var(--bp-ink, var(--bp-text)); text-align: left; }
+.nt-ending-text { font: 600 15px/1.4 var(--bp-font); margin: 6px 0; }
+.nt-ending-next { font: 800 14px/1.3 var(--bp-font-display); color: var(--bp-teal-dark, var(--bp-text)); margin-bottom: 6px; }
 
 </style>
 </head>
@@ -3082,7 +3087,7 @@ html.bp-app, body.bp-app {
   BP.mascot = function () { return ''; };
 
   /* ---------- CONFIG: every feature behind a flag ---------- */
-  var APP_VERSION = '0.6.0';
+  var APP_VERSION = '0.6.1';
   var TEST_HOOK = false;     // make.js --test turns this on for the browser tests; release builds carry no debug hook
   var CONFIG = {
     id: 'nephis-trail', name: "Nephi's Trail", version: APP_VERSION, pkg: '',
@@ -3193,6 +3198,8 @@ html.bp-app, body.bp-app {
     },
     readAloud: function () { return store.get('readAloud', false) === true; },
     setReadAloud: function (v) { store.set('readAloud', !!v); },
+    sound: function () { return store.get('soundOn', true) !== false; },          // the player's own Sound switch (the 'sound' flag is the studio's)
+    setSound: function (v) { store.set('soundOn', !!v); BP.sfx.enable(!!v); },
     unlocked: function (i) {
       var L = stageList(), d = L[i], st = Save.stages(); if (flags.on('unlockAll') || i === 0) return true;
       if (d.bonus) {                                      // brother stages: their main stage first, then one after another
@@ -3225,14 +3232,24 @@ html.bp-app, body.bp-app {
     cap: function () { try { var C = window.Capacitor; return C && C.Plugins && C.Plugins.TextToSpeech ? C.Plugins.TextToSpeech : null; } catch (e) { return null; } },
     web: function () { try { return window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null; } catch (e) { return null; } },
     ok: function () { return flags.on('readAloud') && !!(Voice.cap() || Voice.web()); },
-    say: function (text) {
-      if (!text || !Voice.ok()) return; Voice.stop();
-      var c = Voice.cap(); if (c) { try { var r = c.speak({ text: text, lang: 'en-US', rate: 0.9 }); if (r && r.catch) r.catch(function () { }); } catch (e) { } return; }
-      try { var u = new window.SpeechSynthesisUtterance(text); u.rate = 0.9; u.lang = 'en-US'; Voice.web().speak(u); } catch (e) { }
+    q: [], busy: false, gen: 0,
+    /* text is read a sentence at a time: some browsers cut a long reading off after about 15 s, and short pieces queue cleanly */
+    parts: function (text) { return (String(text).replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*['"\u2019\u201d]?/g) || []).map(function (s) { return s.trim(); }).filter(function (s) { return /\w/.test(s); }); },   // no look-behind: older iPhones can't parse it
+    say: function (text) { if (!text || !Voice.ok()) return; Voice.stop(); Voice.add(text); },     // a speaker tap: start over with this
+    auto: function (text) { if (text && Save.readAloud() && Voice.ok()) Voice.add(text); },       // Read to me: wait for what is being read, then read this
+    add: function (text) {
+      var c = Voice.cap(), p = Voice.parts(text);
+      if (!c) { var s = Voice.web(); p.forEach(function (t) { try { var u = new window.SpeechSynthesisUtterance(t); u.rate = 0.9; u.lang = 'en-US'; s.speak(u); } catch (e) { } }); return; }   // the browser queues on its own
+      Voice.q = Voice.q.concat(p).slice(-12); if (!Voice.busy) Voice.next();
     },
-    auto: function (text) { if (Save.readAloud()) Voice.say(text); },        // only when Read to me is on
-    stop: function () { var c = Voice.cap(); if (c) { try { var r = c.stop(); if (r && r.catch) r.catch(function () { }); } catch (e) { } } var s = Voice.web(); if (s) { try { s.cancel(); } catch (e) { } } }
+    next: function () {                                   // app plugin: one piece at a time, the next when the last one ends
+      var c = Voice.cap(), t = Voice.q.shift(), my = Voice.gen; if (!c || !t) { Voice.busy = false; return; }
+      Voice.busy = true; var fin = false, done = function () { if (fin) return; fin = true; if (my === Voice.gen) Voice.next(); };
+      try { var r = c.speak({ text: t, lang: 'en-US', rate: 0.9 }); if (r && r.then) r.then(done, done); else setTimeout(done, 800 + t.length * 80); } catch (e) { done(); }
+    },
+    stop: function () { Voice.gen++; Voice.q = []; Voice.busy = false; var c = Voice.cap(); if (c) { try { var r = c.stop(); if (r && r.catch) r.catch(function () { }); } catch (e) { } } var s = Voice.web(); if (s) { try { s.cancel(); } catch (e) { } } }
   };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) Voice.stop(); });   // the app went to the background: stop reading
   /* a small speaker button that reads text(); hidden when the phone has no voice */
   function sayBtn(text) {
     if (!Voice.ok()) return null;
@@ -3248,9 +3265,10 @@ html.bp-app, body.bp-app {
 
   /* ---------- boot ---------- */
   BP.init(store, CONFIG);
+  BP.sfx.enable(Save.sound());                          // kit buttons click too, so the switch mutes the kit's sounds as well
   var skins = BP.Skins(store, SKINS); skins.apply('wilderness');
   var app = document.getElementById('app');
-  function snd(n) { if (flags.on('sound')) BP.sfx.play(n); }
+  function snd(n) { if (flags.on('sound') && Save.sound()) BP.sfx.play(n); }
   function buzz(ms) { if (flags.on('haptics')) BP.haptic(ms); }
   var menuR3 = null;
   function clear() { stopLoop(); Voice.stop(); if (menuR3) { menuR3.dispose(); menuR3 = null; } app.innerHTML = ''; }
@@ -3275,10 +3293,11 @@ html.bp-app, body.bp-app {
       modes.appendChild(p);
     });
     body.appendChild(modes);
-    body.appendChild(h('div', { class: 'bp-small', style: 'text-align:center;margin-bottom:16px' }, [cur === 'ai' ? 'Sam follows you and helps carry the load.' : cur === 'two' ? 'One device, two players. Player 2 uses the small buttons at the top.' : 'Just Nephi.']));
+    body.appendChild(h('div', { class: 'bp-small', style: 'text-align:center;margin-bottom:16px' }, [cur === 'ai' ? 'Sam follows you and helps carry the load.' : cur === 'two' ? 'One device, two players: best on a tablet. Player 2 uses the small buttons at the top.' : 'Just Nephi.']));
     body.appendChild(BP.ui.button('Play', { size: 'lg', block: true, onClick: showStages }));
     if (flags.on('journal')) body.appendChild(h('div', { style: 'margin-top:12px' }, [BP.ui.button('Story Journal', { kind: 'teal', block: true, onClick: showJournal })]));
     if (flags.on('camp')) body.appendChild(h('div', { style: 'margin-top:12px' }, [BP.ui.button('Family Camp  ' + Save.camp().length + '/' + CAMP.length, { kind: 'gold', block: true, aria: 'Family Camp', onClick: showCamp })]));
+    if (flags.on('sound')) body.appendChild(h('div', { class: 'nt-read' }, [BP.ui.switchRow({ label: 'Sound', checked: Save.sound(), onChange: function (v) { Save.setSound(v); if (v) snd('tap'); } })]));
     if (Voice.ok()) body.appendChild(h('div', { class: 'nt-read' }, [BP.ui.switchRow({ label: 'Read to me', checked: Save.readAloud(), onChange: function (v) { Save.setReadAloud(v); if (v) Voice.say('I will read the story to you.'); else Voice.stop(); } })]));
     body.appendChild(h('div', { class: 'bp-row bp-center', style: 'margin-top:14px' }, [BP.ui.chip('Honey ' + Save.honey()), BP.ui.chip('Level ' + xp.get().level)]));
     BP.ui.menuFooter(body);
@@ -3371,7 +3390,7 @@ html.bp-app, body.bp-app {
     scr.appendChild(BP.ui.topbar({ title: 'Story Journal', onBack: showMenu }));
     var head = h('div', { class: 'bp-sub', style: 'text-align:center;margin:4px 0 10px' }); body.appendChild(head);
     L.forEach(function (d, i) {
-      if (d.ch !== lastCh) { lastCh = d.ch; var ch = NT.CHAPTERS[d.ch - 1]; body.appendChild(h('div', { class: 'nt-chapter' }, [h('span', { class: 'bp-small' }, [ch.bonus ? 'BONUS STAGES' : 'CHAPTER ' + ch.id]), h('div', { class: 'bp-h3' }, [ch.name])])); }
+      if (d.ch !== lastCh) { lastCh = d.ch; var ch = NT.CHAPTERS[d.ch - 1]; body.appendChild(h('div', { class: 'nt-chapter' + (ch.bonus ? ' bonus' : '') }, [h('span', { class: 'bp-small' }, [ch.bonus ? 'BONUS STAGES' : 'CHAPTER ' + ch.id]), h('div', { class: 'bp-h3' }, [ch.name])])); }
       var s = st[d.id], open = Save.unlocked(i), n = bits(s.leaves), facts = d.facts || [];
       all += facts.length;
       var page = h('div', { class: 'bp-card nt-page' + (open ? '' : ' locked') }, [h('div', { class: 'nt-page-head' }, [h('span', { class: 'nt-name' }, [d.id + '  ' + d.name]), qz[d.id] ? h('span', { class: 'nt-leafs' }, ['Story ✓']) : null])]);
@@ -3382,6 +3401,10 @@ html.bp-app, body.bp-app {
       facts.forEach(function (f, k) { var have = k < n; if (have) got++; ul.appendChild(h('li', { class: have ? '' : 'locked' }, [have ? f : (k === n ? 'Find another Plate Leaf in this stage to read this.' : 'Find more Plate Leaves in this stage to read this.')])); });
       page.appendChild(ul); body.appendChild(page);
     });
+    var mains = L.filter(function (d) { return !d.bonus; }), lm = mains[mains.length - 1];
+    if (lm && st[lm.id].done && flags.on('chapter3')) { var endPage = h('div', { class: 'bp-card nt-page' }, [h('div', { class: 'nt-page-head' }, [h('span', { class: 'nt-name' }, ['The end of Part 1'])]), h('div', { class: 'nt-page-story' }, [ENDING]), h('div', { class: 'nt-ending-next' }, [NEXT])]);
+      var eb = sayBtn(ENDING + ' ' + NEXT); if (eb) endPage.firstChild.appendChild(eb);
+      var firstBonus = body.querySelector('.nt-chapter.bonus'); if (firstBonus) body.insertBefore(endPage, firstBonus); else body.appendChild(endPage); }
     head.textContent = got + ' of ' + all + ' story leaves found';
     scr.appendChild(body); app.appendChild(scr);
   }
@@ -3440,10 +3463,10 @@ html.bp-app, body.bp-app {
       card = h('div', { class: 'nt-card' }, [h('div', { class: 'nt-card-in' }, [
         h('div', { class: 'nt-card-ch' }, [chapterLabel(ch)]), h('div', { class: 'bp-h2' }, [def.name]),
         h('div', { class: 'nt-card-story' }, [def.story]), def.goal ? h('div', { class: 'nt-card-goal' }, ['Your goal: ' + def.goal]) : null,
-        sayBtn(def.story + ' Your goal: ' + (def.goal || '')), h('div', { class: 'bp-small' }, ['Tap to begin'])])]);
+        sayBtn(def.story + (def.goal ? ' Your goal: ' + def.goal : '')), h('div', { class: 'bp-small' }, ['Tap to begin'])])]);
       root.appendChild(card);
       root.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('.nt-say')) return; closeCard(); }, true);      // waits for the player; young readers set the pace
-      Voice.auto(def.story + ' Your goal: ' + (def.goal || ''));
+      Voice.auto(def.story + (def.goal ? ' Your goal: ' + def.goal : ''));
     }
     app.appendChild(root);
 
@@ -3527,7 +3550,7 @@ html.bp-app, body.bp-app {
     else if (ev.type === 'caught') { snd('error'); buzz(40); burst(g, ev.x, ev.y - 0.5, 'lantern', 12); BP.ui.toast('Spotted! Back to the last safe place.'); }
     else if (ev.type === 'warp') { snd('pop'); burst(g, ev.x, ev.y - 0.5, 'cloud', 10); }
     else if (ev.type === 'check') { snd('unlock'); BP.ui.toast('Flag reached'); }
-    else if (ev.type === 'foot') { snd('knock'); buzz(12); if (!g.toldFoot) { g.toldFoot = true; BP.ui.toast(w.coop === 'ai' ? (ev.who === 0 ? 'Sam is coming to the other foot plate.' : 'Sam is waiting on a foot plate.') : 'Now your brother stands on the other foot plate.'); } }
+    else if (ev.type === 'foot') { snd('knock'); buzz(12); if (!g.toldFoot && !(w.coop === 'ai' && ev.who === 1)) { g.toldFoot = true; BP.ui.toast(w.coop === 'ai' ? 'Sam is coming to the other foot plate.' : 'Now your brother stands on the other foot plate.'); } }   // Sam passing over a plate is not news
     else if (ev.type === 'twin') { snd('unlock'); buzz(30); burst(g, ev.x, ev.y, 'nephi', 16); BP.ui.toast('Together! The gate is open.'); }
     else if (ev.type === 'goal' && !g.finishing) { g.finishing = 0.9; snd('win'); burst(g, ev.x, ev.y, 'sash', 24); }
   }
@@ -3556,19 +3579,31 @@ html.bp-app, body.bp-app {
     });
     box.appendChild(fb); return box;
   }
+  /* after the last main stage (3-4) the first time: a short close to Part 1, so the game ends instead of just stopping */
+  var ENDING = 'Lehi\u2019s family left Jerusalem, brought back the brass plates, and Lehi saw the tree of life in a dream. Their journey through the wilderness is only beginning.';
+  var NEXT = 'To be continued: a broken bow, and the long road to a new land.';
+  function ending() {
+    return h('div', { class: 'nt-ending' }, [h('div', { class: 'nt-quiz-tag' }, ['The end of Part 1', sayBtn(ENDING + ' ' + NEXT)]), h('div', { class: 'nt-ending-text' }, [ENDING]), h('div', { class: 'nt-ending-next' }, [NEXT]),
+      flags.on('brothers') ? h('div', { class: 'bp-small' }, ['The bonus brother stages are waiting for you' + (flags.on('camp') ? ', and so is the Family Camp.' : '.')]) : flags.on('camp') ? h('div', { class: 'bp-small' }, ['The Family Camp is waiting for you.']) : null]);
+  }
   function finish(g) {
     var w = g.world, lv = w.lv, mask = 0, k, nl = 0, L = stageList();
     for (k = 0; k < lv.leaves.length; k++) if (w.leaves[k]) { mask |= (1 << k); nl++; }
     var hm = 0; Object.keys(w.honey).forEach(function (i) { hm |= (1 << +i); });
     var stars = Math.max(1, nl);
     var r = NT.reward(Save.stages()[lv.id], mask, hm, CONFIG.xp), nh = r.honey, gain = r.xp;      // first finds only: a replay pays nothing for what was already found
+    var shut = L.map(function (d, k) { return d.bonus && !Save.unlocked(k); });
     Save.finish(lv.id, r); Save.addHoney(nh);
+    var opened = L.filter(function (d, k) { return shut[k] && Save.unlocked(k); });               // bonus stages this finish just opened
+    var mains = L.filter(function (d) { return !d.bonus; }), last = r.first && mains.length && mains[mains.length - 1].id === lv.id && flags.on('chapter3');
     var next = g.i + 1 < L.length && Save.unlocked(g.i + 1) && playable(L[g.i + 1]);        // brother stages are skipped in Solo
     var got = xp.add(gain);
     var body = h('div', null, [BP.ui.stars(stars, { size: 'lg' }),
       lv.meta.goalKind === 'plates' ? h('div', { style: 'margin-top:8px' }, ['You carried the brass plates out of the city.']) : lv.meta.goalKind === 'tree' ? h('div', { style: 'margin-top:8px' }, ['You held to the rod and reached the tree.']) : null,
       h('div', { class: 'bp-row bp-center bp-wrap', style: 'margin-top:12px' }, [BP.ui.chip('Leaves ' + nl + '/' + lv.leaves.length), BP.ui.chip('Honey +' + nh, { gold: true }), BP.ui.chip('+' + gain + ' XP')]),
       lv.meta.bonus ? h('div', { style: 'margin-top:8px' }, ['You and your brother did it together.']) : null,
+      opened.length ? h('div', { class: 'nt-newbonus' }, ['New bonus stage open: ' + opened.map(function (d) { return d.id + ' ' + d.name; }).join(', ') + '.' + (Save.mode() === 'off' ? ' Play it With Sam or with 2 Players.' : '')]) : null,
+      last ? ending() : null,
       !r.first && !gain && !nh ? h('div', { style: 'margin-top:8px;color:var(--bp-muted)' }, ['Find new leaves or honey to earn more.']) : null,
       nh && flags.on('camp') ? h('div', { style: 'margin-top:6px;color:var(--bp-muted)' }, ['Spend honey at the Family Camp.']) : null,
       got.leveledUp ? h('div', { style: 'margin-top:10px' }, [BP.say('levelUp', { n: got.level })]) : null,
@@ -3933,7 +3968,7 @@ html.bp-app, body.bp-app {
       w.players.forEach(function (p, k) { if (w.coop === 'ai' && k === 1) return; var d = Math.abs(p.x - nx); if (Math.abs(p.y - n.y) < 2 && d < 2.6 && (!best || d < best.d)) best = { d: d, p: p }; });
       var near = !!best; F[i] = best ? (best.p.x >= nx ? 1 : -1) : (n.face || -1);
       A[i] += ((near ? 1 : 0) - A[i]) * ease(g, 0.15);
-      if (near && !heard[i]) { heard[i] = true; snd('tap'); if (!g.still) Voice.auto(NT.PEOPLE[n.who].name + ' says: ' + n.say); }
+      if (near && !heard[i] && !g.card && !g.paused) { heard[i] = true; snd('tap'); if (!g.still) Voice.auto(NT.PEOPLE[n.who].name + ' says: ' + n.say); }   // not while the story card is up: it would cut the story reading off
     });
   }
   function people(g, ctx, lv, w, T, P, t) {

@@ -416,6 +416,15 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .ds-stack{display:flex;flex-direction:column;gap:10px}
 .ds-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ds-grid .bp-btn{width:100%;padding:0 8px}
+.ds-puzgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ds-puz{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;background:var(--bp-bg);color:var(--fg);padding:8px 2px;font:inherit;cursor:pointer}
+.ds-puz b{font-size:18px;font-family:var(--num)}
+.ds-puz small{font-size:11px;opacity:.85}
+.ds-puz .st{color:var(--bp-gold);font-size:13px;letter-spacing:1px}
+.ds-puz:disabled{opacity:.4;cursor:default}
+.ds-puz.done{border-color:var(--bp-gold)}
+.ds-stars{font-size:34px;letter-spacing:4px;color:var(--bp-gold);margin:0;text-align:center}
+.ds-howto p{margin:0 0 6px}
 .ds-pills{display:flex;gap:6px;flex-wrap:wrap}
 .ds-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ds-menu .bp-footer{padding:4px 0 0}
@@ -1513,10 +1522,13 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 
   // ---------- settings ----------
   const SIZES = [3, 4, 5, 6], UNDOS = [0, 1, 3, 5, -1]; // -1 = unlimited
-  const settings = Object.assign({ size: 4, undoLimit: -1, haptics: true, sound: false }, ls.get('ds2048-settings', {}));
+  // a brand-new player starts with 3 undos per game (unlimited undo takes the tension out); anyone who has played keeps their setting
+  const freshInstall = ls.get('ds2048-settings', null) === null && !lsList('ds2048-saves').length && !lsList('ds2048-records').length;
+  const settings = Object.assign({ size: 4, undoLimit: freshInstall ? 3 : -1, haptics: true, sound: false }, ls.get('ds2048-settings', {}));
   if (!SIZES.includes(settings.size)) settings.size = 4;
   if (!UNDOS.includes(settings.undoLimit)) settings.undoLimit = -1;
   const saveSettings = () => ls.set('ds2048-settings', settings);
+  if (freshInstall) saveSettings();   // keep the new-player default once they have played
   const undoLabel = n => n < 0 ? '∞' : String(n);
   const canVibrate = typeof navigator.vibrate === 'function';
   function buzz(p) { if (settings.haptics && canVibrate) { try { navigator.vibrate(p); } catch (e) {} } }
@@ -1525,7 +1537,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   // Game saves keep using `ls` ('ds2048-*' keys, unchanged). `store` holds the kit's own data:
   // wallet, XP, streak, purchases, skins and daily results (keys start with 'bp.double-sum.').
   const CONFIG = {
-    version: '1.3.0',
+    version: '1.4.0',
     flags: {
       tileSkins: true,       // Shop: tile skins (watch ads or buy)
       purchases: true,       // Remove ads, Restore purchases, ads line
@@ -1541,6 +1553,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
       sprint: true,          // Sprint: 3-minute game, highest score wins
       family: true,          // Family challenge: everyone plays the same board in turn on one phone
       levelSkins: true,      // tile skins that unlock free at an XP level
+      puzzles: true,         // Puzzles: make a target tile within a slide limit, 1 to 3 stars
+      howTo: true,           // How to play: a tip bar for new players and a menu page
       backButton: true,      // Android Back (Capacitor App plugin) and Escape: close the top pop-up or step back a page
       splash: false,         // studio splash on launch (turn on for the store build)
       uiSkins: false         // planned: kit skins (Walnut, Maple, Filament, Pegboard) as purchases
@@ -1705,7 +1719,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     $t('stAvg').textContent = st.moves ? (ms / st.moves / 1000).toFixed(1) + 's' : '–';
     $t('stSpawn').textContent = st.spawned ? 'New tiles that came in as 4s: ' + (st.spawn4 || 0) + ' of ' + st.spawned + ' (' + Math.round((st.spawn4 || 0) / st.spawned * 100) + '%)' : '';
     $t('stUndos').textContent = st.undos + (undoLimit < 0 ? '' : ' / ' + undoLimit);
-    $t('gameMode').textContent = (st.daily ? 'Daily · ' : st.fam ? 'Family · ' : '') + (st.sprint ? 'Sprint · ' : '') + N + '×' + N + ' · ' + (undoLimit < 0 ? 'unlimited undos' : undoLimit === 0 ? 'no undos' : undoLimit + ' undo' + (undoLimit === 1 ? '' : 's'));
+    $t('gameMode').textContent = (st.daily ? 'Daily · ' : st.fam ? 'Family · ' : st.puz ? 'Puzzle ' + st.puz.n + ' · ' : '') + (st.sprint ? 'Sprint · ' : '') + N + '×' + N + ' · ' + (undoLimit < 0 ? 'unlimited undos' : undoLimit === 0 ? 'no undos' : undoLimit + ' undo' + (undoLimit === 1 ? '' : 's'));
   }
   function renderCombos() {
     let top = N <= 3 ? 256 : 1024; Object.keys(st.merges).forEach(k => { if (+k > top) top = +k; });
@@ -1717,7 +1731,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   setInterval(() => { renderStats(); if (st && st.sprint && !over) { renderDailyBar(); if (sprintLeft() <= 0) timeUp(); } }, 500);
 
   const snapGrid = () => grid.map(row => row.map(t => t && t.v));
-  function snapshot() { return { g: snapGrid(), score, won, keepGoing, merges: { ...st.merges }, moves: st.moves, maxCombo: st.maxCombo, multi: { ...st.multi } }; }
+  function snapshot() { return { g: snapGrid(), score, won, keepGoing, merges: { ...st.merges }, moves: st.moves, maxCombo: st.maxCombo, multi: { ...st.multi }, rc: st.rcount || 0 }; }
   function loadGrid(g) {
     for (const el of els.values()) el.remove(); els.clear();
     grid = g.map((row, r) => row.map((v, c) => v ? { id: nextId++, v: +v, r, c } : null));
@@ -1780,6 +1794,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     busy = true; setTimeout(() => busy = false, 90);
     if (won && before.won === false) { keepGoing = true; toast('2048! Keep going'); }
     else if (biggest >= 4096 && biggest > (st.milestone || 2048)) { st.milestone = biggest; toast(num(biggest) + '! Keep going'); }
+    if (st.puz && puzzleCheck()) return;
+    if (st.moves >= 12 && !st.puz && !st.fam && !st.daily && !ls.get('ds2048-howto', false)) ls.set('ds2048-howto', true);   // the tip bar has done its job
     if (!movesLeft() && racing) { over = true; clockRun(false); updateHud(); buzz([120, 60, 120]); raceFinish(); }
     else if (!movesLeft()) { over = true; clockRun(false); countGame(); finishGame(); famTurnDone(); updateHud(); buzz([120, 60, 120]);
       const gid = gameId; setTimeout(() => { if (over && gameId === gid) showOverlay('lose'); }, 300); }   // not over a game started in the gap
@@ -1796,7 +1812,9 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   function flashPlus(n) { const p = document.createElement('span'); p.className = 'plus'; p.textContent = '+' + num(n); $t('score').appendChild(p); setTimeout(() => p.remove(), 700); }
   function doUndo() {
     if (!history.length || undosLeft() === 0 || st.timeUp) return;   // no undo once a sprint's time is up
-    st.undos++; restore(history.pop()); updateHud(); buzz(8);
+    const s = history.pop(); st.undos++; restore(s); delete st.puzEnd;
+    if (dailyRng && !racing && Number.isInteger(s.rc) && s.rc >= 0) { st.rcount = s.rc; syncDailyRng(); }   // seeded boards: an undo can't fish for a better next tile
+    updateHud(); buzz(8);
     if (st.moves && !onRecords) clockRun(true);   // not while Records or Player history is showing
   }
 
@@ -1835,7 +1853,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   const lastName = () => ls.get('ds2048-name', '');
   function topTile() { let m = 0; grid.flat().forEach(t => { if (t && t.v > m) m = t.v; }); return m; }
   async function saveRecord(name) {
-    if (st.cheated) return null;
+    if (st.cheated || st.puz) return null;
     ls.set('ds2048-name', name);
     const rec = { name: name.slice(0, 20), score, top: topTile(), size: N, undoLimit, ms: Math.round(elapsed()), moves: st.moves, undos: st.undos,
       maxCombo: st.maxCombo, multi: { ...st.multi }, merges: { ...st.merges }, at: new Date().toISOString() };
@@ -1979,6 +1997,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   let overlay = null;
   function hideOverlay() { if (overlay) { overlay.remove(); overlay = null; } }
   function showOverlay(kind) {
+    if (st.puz && kind === 'lose') return showPuzzleEnd();
     const line = fmt(elapsed()) + ' · ' + st.moves + ' slides · ' + st.undos + ' undo' + (st.undos === 1 ? '' : 's');
     const row = (...b) => '<div class="row">' + b.join('') + '</div>';
     if (kind === 'win') {
@@ -1990,7 +2009,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
       addSaveBox();
       overlay.querySelector('#resume').onclick = () => { hideOverlay(); if (st.moves && !over) clockRun(true); board.focus(); };
     } else {
-      const canUndo = history.length && undosLeft() > 0 && !st.timeUp, rw = st.reward, f = st.fam ? readFam() : null;
+      const f = st.fam ? readFam() : null, canUndo = history.length && undosLeft() > 0 && !st.timeUp && !famLocked(f), rw = st.reward;
       const fNext = f && f.id === st.fam.id && f.turn < f.players.length ? f.players[f.turn].name : '';
       const sb = st.sprint ? +ls.get('ds2048-sprint-best-' + N, 0) || 0 : 0;
       openOv({ title: st.fam ? st.fam.name + ': ' + num(score) + ' points' : st.timeUp ? 'Time\'s up!' : 'No moves left', mascot: 'think', html: '<p>Final score ' + num(score) + '</p><p>' + line + '</p>' +
@@ -2013,7 +2032,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     const rowEl = overlay.querySelector('.row'); rowEl.parentNode.insertBefore(box, rowEl);
     const input = box.querySelector('input'), msg = box.querySelector('.msg'), btn = box.querySelector('button'), bx = box.querySelector('.badges');
     input.value = st.fam ? st.fam.name : lastName();
-    if (st.cheated) { box.querySelector('form').hidden = true; msg.style.color = 'var(--muted)'; msg.textContent = "Cheats were used, so this game won't be saved."; return; }
+    if (st.cheated || st.puz) { box.querySelector('form').hidden = true; msg.style.color = 'var(--muted)'; msg.textContent = st.puz ? 'Puzzle games are scored with stars, not saved to Records.' : "Cheats were used, so this game won't be saved."; return; }
     if (savedThisGame) { btn.disabled = true; input.disabled = true; msg.textContent = 'Saved as ' + savedThisGame + '.'; }
     box.querySelector('form').addEventListener('submit', async e => {
       e.preventDefault();
@@ -2078,10 +2097,12 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     if (flags.on('dailyChallenge')) add('Daily challenge' + (dailyDone() ? ' ✓' : ''), () => { leaveMenu(); openDaily(); }, { off: lock });
     if (flags.on('sprint')) add('Sprint (3 min)', () => { leaveMenu(); goPlay(); beginSprint(); }, { off: lock });
     if (flags.on('family')) add('Family challenge', () => { leaveMenu(); goPlay(); openFamily(); }, { off: lock });
+    if (flags.on('puzzles')) add('Puzzles', () => { leaveMenu(); goPlay(); openPuzzles(); }, { off: lock });
     if (flags.on('race')) add('Race', () => { leaveMenu(); raceMenuAction(); });
     add('Records', () => { leaveMenu(); showPage('records'); });
     add('Player history', () => { leaveMenu(); showPage('history'); });
     if (flags.on('tileSkins') || flags.on('purchases')) add('Shop', () => { leaveMenu(); openShop(); });
+    if (flags.on('howTo')) add('How to play', () => { leaveMenu(); openHowTo(); });
     node.appendChild(grid);
 
     const set = BP.h('div', null);
@@ -2166,7 +2187,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   // ---------- rewards: Sawdust + XP for finished games ----------
   function awardBadge(id) { if (kitBadges.award(id)) { const b = DAILY_BADGES.find(x => x.id === id); toast('Badge: ' + b.name); BP.sfx.play('star'); } }
   function finishGame() {
-    if (racing || !st || st.awarded) return; st.awarded = true;
+    if (racing || !st || st.awarded || st.puz) return; st.awarded = true;   // puzzles pay for new stars instead
     dailyProgress(true);
     const d = st.daily;
     if (!flags.on('rewards') || st.cheated || st.restored || st.moves < 30 || (d && !d.scored) || (st.fam && st.fam.turn > 0)) return;   // family: the first turn pays, later turns replay the same board (studio rule)   // replaying today's board (practice) pays nothing more: studio rule
@@ -2174,6 +2195,9 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     let sd = Math.min(30, Math.max(1, Math.round(st.moves / 8))) + (top >= 2048 ? 25 : top >= 1024 ? 10 : top >= 512 ? 5 : 0);
     let pts = 10 + Math.min(40, Math.round(st.moves / 6)) + (top >= 1024 ? 20 : 0);
     if (d && d.scored) { sd += 25; pts += 25; }
+    pay(sd, pts);
+  }
+  function pay(sd, pts) {
     const lvBefore = xp.get().level; wallet.add(sd); const r = xp.add(pts); st.reward = { sawdust: sd, xp: pts };
     if (r.leveledUp) { const sk = flags.on('levelSkins') && TILE_SKINS.find(x => x.level && x.level <= r.level && x.level > lvBefore); toast(BP.say('levelUp', { n: r.level }) + (sk ? ' ' + sk.name + ' unlocked in the Shop.' : '')); }
   }
@@ -2184,7 +2208,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   const dailyDone = () => !!(dailyAll()[BP.dayKey()] || {}).done;
   // the daily board always draws the same tiles: re-seed, then skip the draws already used (st.rcount) so saves resume exactly
   function syncDailyRng() {
-    const seed = st && !racing ? (st.daily ? st.daily.seed : st.fam ? st.fam.seed : null) : null;   // family turns share one seeded board too
+    const seed = st && !racing ? (st.daily ? st.daily.seed : st.fam ? st.fam.seed : st.puz ? st.puz.seed : null) : null;   // family turns share one seeded board too
     if (seed !== null) { dailyRng = BP.rng(seed); for (let i = 0; i < (st.rcount || 0); i++) dailyRng(); }
     else dailyRng = null;
   }
@@ -2230,6 +2254,17 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   function renderDailyBar() {
     const bar = $t('dailyBar'); if (!bar) return;
     const d = st && st.daily;
+    if (!race && st && st.puz) {
+      const p = st.puz, left = Math.max(0, p.limit - st.moves), can = st.moves < p.three ? 3 : st.moves < p.two ? 2 : 1;
+      bar.hidden = false;
+      bar.innerHTML = '<span><b>Puzzle ' + p.n + '</b> · make a ' + num(p.target) + '</span><span>' + left + ' slide' + (left === 1 ? '' : 's') + ' left · ' + '★'.repeat(can) + '</span>';
+      return;
+    }
+    if (!race && st && !d && !st.fam && !st.sprint && flags.on('howTo') && st.moves < 12 && !ls.get('ds2048-howto', false)) {
+      bar.hidden = false;
+      bar.innerHTML = '<span><b>How to play</b> · Swipe to slide every tile. Two matching tiles join and add up. Make a 2048!</span>';
+      return;
+    }
     if (!race && st && (st.fam || st.sprint) && !d) {
       const f = st.fam ? readFam() : null, left = st.sprint ? fmt(sprintLeft()) + ' left' : '';
       bar.hidden = false;
@@ -2305,12 +2340,14 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
       .map(p => ({ name: p.name.trim().slice(0, 20), score: p.score === null || p.score === undefined ? null : +p.score || 0, top: +p.top || 0 }));
     if (players.length < 2) return null;
     const turn = Math.max(0, Math.min(players.length, Math.floor(+f.turn) || 0));
-    return { id: f.id, seed: (+f.seed >>> 0) || 1, N: f.N, timed: !!f.timed, turn, players };
+    const begun = Number.isInteger(f.begun) ? Math.max(-1, Math.min(players.length - 1, f.begun)) : turn - 1;   // the latest turn that has started (older data: the last finished one)
+    return { id: f.id, seed: (+f.seed >>> 0) || 1, N: f.N, timed: !!f.timed, turn, begun, players };
   }
   function beginFamTurn() {
     const f = readFam(); if (!f || f.turn >= f.players.length || raceLock()) return;
     const id = 'fam-' + f.id + '-' + f.turn, cur = readSaves().find(x => x.id === id && !x.over);
     if (cur) { loadSave(cur); return; }   // a turn in progress picks up where it was
+    f.begun = Math.max(f.begun, f.turn); ls.set(FAM_KEY, f);
     countGame(); clockRun(false); hideOverlay(); menuOv = null;
     N = f.N; undoLimit = 3; viewSize = N;
     st = freshStats(); st.fam = { id: f.id, seed: f.seed, turn: f.turn, name: f.players[f.turn].name }; st.rcount = 0;
@@ -2325,10 +2362,11 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   // a turn's game ended: keep its score (an undo from the end and a later finish keeps the later score) and pass to the next player
   function famTurnDone() {
     if (!st || !st.fam || racing) return;
-    const f = readFam(); if (!f || f.id !== st.fam.id || !f.players[st.fam.turn]) return;
+    const f = readFam(); if (!f || f.id !== st.fam.id || !f.players[st.fam.turn] || famLocked(f)) return;   // a later player has started: this score stays
     f.players[st.fam.turn].score = score; f.players[st.fam.turn].top = topTile();
     f.turn = Math.max(f.turn, st.fam.turn + 1); ls.set(FAM_KEY, f);
   }
+  const famLocked = f => !!(st && st.fam && f && f.id === st.fam.id && f.begun > st.fam.turn);
   function famRanks(f) {
     const ps = f.players.map((p, i) => ({ ...p, i })).filter(p => p.score !== null).sort((a, b) => b.score - a.score);
     let rank = 0, last = null; ps.forEach((p, k) => { if (p.score !== last) { rank = k + 1; last = p.score; } p.rank = rank; });
@@ -2401,6 +2439,107 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     overlay.querySelector('#fmClose').onclick = closePop;
   }
 
+  // ---------- puzzles: make the target tile within a slide limit; fewer slides, more stars ----------
+  // [size, target, undos, seed, 3-star slides, 2-star slides, slide limit]. Every puzzle draws the same tiles each try.
+  // Limits were set from the fewest slides the seed's tiles allow, and a strong test player cleared every one within them.
+  const PUZZLES = [[3,32,3,7100,24,31,46],[4,64,3,7231,39,52,75],[4,128,3,7362,78,98,143],[5,128,3,7493,79,102,147],[3,64,3,7624,36,46,68],
+    [4,256,3,7755,139,170,221],[5,256,3,7886,144,179,233],[6,256,3,8017,150,188,245],[3,128,3,8155,77,93,123],[4,256,0,8279,134,163,213],
+    [4,512,3,8410,277,332,431],[5,512,3,8541,280,338,440],[6,512,3,8672,289,352,421],[3,128,0,8803,82,99,121],[4,512,0,8934,278,333,398],
+    [5,512,0,9065,278,336,402],[3,256,3,9217,153,182,219],[4,1024,3,9327,550,652,776],[5,1024,3,9458,550,656,781],[6,1024,3,9589,559,669,797]];
+  const PUZ_KEY = 'ds2048-puzzle-stars';
+  const puzSpec = n => { const p = PUZZLES[n - 1]; return p && { n, N: p[0], target: p[1], undos: p[2], seed: p[3], three: p[4], two: p[5], limit: p[6] }; };
+  function okPuz(p, n) { const q = isObj(p) && Number.isInteger(p.n) && puzSpec(p.n); return !!q && q.N === n && q.seed === p.seed && q.target === p.target; }
+  function puzStars() {
+    const v = ls.get(PUZ_KEY, {}), o = {};
+    if (isObj(v)) Object.keys(v).forEach(k => { const n = +k, x = Math.floor(+v[k]); if (puzSpec(n) && x >= 1 && x <= 3) o[n] = x; });
+    return o;
+  }
+  const puzOpen = n => n === 1 || !!puzStars()[n - 1];
+  const starsFor = (p, m) => m <= p.three ? 3 : m <= p.two ? 2 : 1;
+  const starTxt = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  function beginPuzzle(n) {
+    const p = puzSpec(n); if (!p || raceLock() || !flags.on('puzzles') || !puzOpen(n)) return;
+    countGame(); clockRun(false); hideOverlay(); menuOv = null;
+    N = p.N; undoLimit = p.undos; viewSize = N;
+    st = freshStats(); st.puz = { n, seed: p.seed, target: p.target, three: p.three, two: p.two, limit: p.limit }; st.rcount = 0;
+    savedThisGame = ''; history = []; gameId = 'puz-' + n + '-' + Date.now().toString(36);
+    syncDailyRng();
+    buildSlots(); grid = empty(); score = 0; won = false; keepGoing = false; over = false;
+    addRandom(); addRandom(); render(); renderCombos(); renderStats(); renderRecords();
+    goPlay(); board.focus({ preventScroll: true });
+    toast('Puzzle ' + n + ': make a ' + num(p.target) + ' in ' + p.limit + ' slides' + (p.undos ? '' : ', no undos'));
+  }
+  // after each slide in a puzzle: did it end? (target made, out of slides, or stuck)
+  function puzzleCheck() {
+    const p = st.puz; if (!p || over) return false;
+    const made = topTile() >= p.target;
+    if (!made && st.moves < p.limit && movesLeft()) return false;
+    over = true; clockRun(false);
+    st.puzEnd = made ? 'win' : st.moves >= p.limit ? 'slides' : 'stuck';
+    if (made) {
+      const got = starsFor(p, st.moves), all = puzStars(), prev = all[p.n] || 0;
+      st.puzGot = got; st.puzPrev = prev;
+      if (got > prev && !st.cheated) {
+        all[p.n] = got; ls.set(PUZ_KEY, all);
+        if (flags.on('rewards')) pay(5 * (got - prev), (prev ? 0 : 10) + 10 * (got - prev));   // studio rule: the first clear and each new star pay, nothing else
+      }
+    }
+    updateHud(); buzz(made ? [60, 40, 60, 40, 140] : [120, 60, 120]);
+    const gid = gameId; setTimeout(() => { if (over && gameId === gid && !overlay) showOverlay('lose'); }, 300);
+    return true;
+  }
+  function showPuzzleEnd() {
+    const p = st.puz, win = st.puzEnd === 'win', next = puzSpec(p.n + 1), rw = st.reward;
+    const canUndo = !win && history.length && undosLeft() > 0;
+    const title = win ? 'Puzzle ' + p.n + ' cleared!' : st.puzEnd === 'slides' ? 'Out of slides' : 'No moves left';
+    openOv({ title, mascot: win ? 'cheer' : 'think', html:
+      (win ? '<p class="ds-stars" aria-label="' + st.puzGot + ' of 3 stars">' + starTxt(st.puzGot) + '</p><p>Made a ' + num(p.target) + ' in ' + st.moves + ' slides.' + (st.puzPrev >= st.puzGot ? ' Your best is ' + st.puzPrev + ' star' + (st.puzPrev === 1 ? '' : 's') + '.' : '') + '</p>'
+           : '<p>The goal was a ' + num(p.target) + ' in ' + p.limit + ' slides. Your biggest tile: ' + num(topTile()) + '.</p>') +
+      '<p class="hint">★★★ in ' + p.three + ' slides or fewer · ★★ in ' + p.two + ' · ★ in ' + p.limit + '</p>' +
+      (rw && (rw.sawdust || rw.xp) ? '<div class="ds-chips" style="justify-content:center;margin-bottom:8px">' + chipHtml('+' + rw.sawdust, { icon: 'sawdust', gold: true }) + chipHtml('+' + rw.xp + ' XP') + '</div>' : '') +
+      '<div class="row">' + (canUndo ? bpBtn('undoLast', 'Undo last move', 'ghost') : '') + (win && next ? bpBtn('pzNext', 'Next puzzle') : '') +
+      bpBtn('pzRetry', 'Try again', win && next ? 'ghost' : '') + bpBtn('pzList', 'Puzzles', 'ghost') + '</div>' });
+    if (canUndo) overlay.querySelector('#undoLast').onclick = doUndo;
+    const nb = overlay.querySelector('#pzNext'); if (nb) nb.onclick = () => beginPuzzle(p.n + 1);
+    overlay.querySelector('#pzRetry').onclick = () => beginPuzzle(p.n);
+    overlay.querySelector('#pzList').onclick = () => { hideOverlay(); openPuzzles(); };
+  }
+  function openPuzzles() {
+    if (raceLock() || !flags.on('puzzles')) return;
+    clockRun(false);
+    const all = puzStars(), total = Object.values(all).reduce((a, b) => a + b, 0);
+    const node = BP.h('div', { class: 'ds-stack' });
+    node.appendChild(BP.h('div', { html: bpHead('Puzzles', 'pzClose', 'Close') }));
+    node.appendChild(BP.h('div', { class: 'ds-chips' }, [BP.ui.chip(total + ' / ' + PUZZLES.length * 3 + ' stars', { gold: true })]));
+    node.appendChild(BP.h('p', null, ['Make the target tile before you run out of slides. Fewer slides earn more stars. Each puzzle brings the same tiles every try. Clear one to open the next.']));
+    const gridEl = BP.h('div', { class: 'ds-puzgrid' });
+    PUZZLES.forEach((x, i) => {
+      const n = i + 1, p = puzSpec(n), got = all[n] || 0, open = puzOpen(n);
+      const b = BP.h('button', { class: 'ds-puz' + (got ? ' done' : ''), type: 'button', disabled: open ? null : true, 'aria-label': 'Puzzle ' + n + ', make a ' + p.target + ' on ' + p.N + ' by ' + p.N + (open ? ', ' + got + ' stars' : ', locked') },
+        [BP.h('b', null, [String(n)]), BP.h('small', null, [p.N + '×' + p.N + ' · ' + p.target]), BP.h('span', { class: 'st' }, [open ? starTxt(got) : 'locked']), p.undos ? null : BP.h('small', null, ['no undos'])]);
+      b.onclick = () => beginPuzzle(n); gridEl.appendChild(b);
+    });
+    node.appendChild(gridEl);
+    openOv({ node, cls: 'puzzles', always: true, onDismiss: closePop });
+    overlay.querySelector('#pzClose').onclick = closePop;
+  }
+
+  // ---------- how to play ----------
+  function openHowTo() {
+    clockRun(false);
+    const L = [['Slide', 'Swipe (or use the arrow keys) to slide every tile at once. Two matching tiles join into one that is worth both. A new 2 or 4 drops in after each slide.'],
+      ['Goal', 'Make a 2048 tile, then keep going for a high score. The game ends when no slide can move anything.'],
+      ['Undo', 'Tap Undo to take back a slide, or hold it for a second. Pick how many undos you get in the menu.'],
+      ['Daily challenge', 'Everyone gets the same board and tiles today. Your first try counts.'],
+      ['Sprint', 'Three minutes on the clock. Highest score wins.'],
+      ['Family challenge', 'Everyone plays the same board in turn on this phone, then see who won.'],
+      ['Puzzles', 'Make a target tile within a slide limit for up to 3 stars.'],
+      ['Records', 'Type your name at the end of a game to put your score on the records.']];
+    openOv({ cls: 'howto', always: true, onDismiss: closePop, html: bpHead('How to play', 'hwClose', 'Close') +
+      '<div class="ds-howto">' + L.map(x => '<p><b>' + x[0] + ':</b> ' + x[1] + '</p>').join('') + '</div>' });
+    overlay.querySelector('#hwClose').onclick = closePop;
+  }
+
   // ---------- input ----------
   const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
   document.addEventListener('keydown', e => {
@@ -2471,7 +2610,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   }
   const empties = () => { const out = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) out.push([r, c]); return out; };
   function openCheats() {
-    if (race || racing || st.daily || st.fam || !flags.on('cheats')) return;
+    if (race || racing || st.daily || st.fam || st.puz || !flags.on('cheats')) return;
     clockRun(false);
     let vals = ''; for (let v = 2; v <= 16384; v *= 2) vals += '<button class="' + tileCls(v) + '" data-v="' + v + '">' + v + '</button>';
     const acts = [['clear', 'Clear 2s and 4s'], ['upgrade', 'Double smallest tiles'], ['shuffle', 'Shuffle board'], ['undos', '+3 undos'], ['freeze', st.frozen ? 'Unfreeze timer' : 'Freeze timer'], ['points', '+1,000 points']];
@@ -2518,7 +2657,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   // Back closes the top pop-up (tap-outside close, or its Close / Cancel / Not now / Keep playing button), else leaves
   // Records or Player history for the game. On the game page Android Back closes the app (every slide is already saved).
   // The game-over pop-up and the race countdown have no safe way out, so Back leaves them open instead of closing the app.
-  const BACK_IDS = ['svClose', 'chClose', 'chClose2', 'rcClose', 'rcLeave', 'rcBack', 'invNo', 'resume', 'goOn', 'dyClose', 'fmClose'];
+  const BACK_IDS = ['svClose', 'chClose', 'chClose2', 'rcClose', 'rcLeave', 'rcBack', 'invNo', 'resume', 'goOn', 'dyClose', 'fmClose', 'pzClose', 'hwClose'];
   const BACK_SAFE = /^(close|cancel|not now|no|ok|done|back|keep playing|keep going)$/i;
   function handleBack() {
     const ovs = Array.from(document.querySelectorAll('.bp-overlay')).filter(o => !o.classList.contains('bp-out') && o.style.display !== 'none');
@@ -2546,7 +2685,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 
   // ---------- autosave + game history (kept on this device) ----------
   const SKEY = 'ds2048-saves', MAXSAVES = 8;
-  const okSave = x => isObj(x) && typeof x.id === 'string' && isObj(x.s) && okBoard(x.s.g, x.N);
+  const okSave = x => isObj(x) && typeof x.id === 'string' && isObj(x.s) && okBoard(x.s.g, x.N) && (!isObj(x.st) || !x.st.puz || okPuz(x.st.puz, x.N));
   const readSaves = () => lsList(SKEY).filter(okSave);   // a broken save is dropped, not loaded
   function autosave() {
     if (booting || racing || !gameId || !st || !st.moves) return;
@@ -2564,7 +2703,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     N = sv.N; undoLimit = UNDOS.includes(sv.undoLimit) ? sv.undoLimit : settings.undoLimit; gameId = sv.id; savedThisGame = sv.savedName || '';
     st = { ...freshStats(), ...(isObj(sv.st) ? sv.st : {}) }; viewSize = N; syncDailyRng();
     buildSlots(); restore(sv.s); history = (Array.isArray(sv.history) ? sv.history : []).filter(h => isObj(h) && okBoard(h.g, N));
-    over = !movesLeft() || !!st.timeUp; updateHud(); renderRecords(); renderHistory();
+    over = !movesLeft() || !!st.timeUp || !!st.puzEnd; updateHud(); renderRecords(); renderHistory();
     if (page !== 'play') showPage('play');
     if (over) showOverlay('lose'); else board.focus({ preventScroll: true });
   }
@@ -2576,7 +2715,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   const playedAll = () => { const v = ls.get('ds2048-played-by-size', {}); return v && typeof v === 'object' ? v : {}; };
   const played = n => +playedAll()[n] || 0;
   function countGame() {
-    if (!racing && gameId !== 'race' && st && !st.counted && st.moves >= 30 && N) { st.counted = true; const all = playedAll(); all[N] = (+all[N] || 0) + 1; ls.set('ds2048-played-by-size', all); }   // race games never count (leaving a race starts a new game)
+    if (!racing && gameId !== 'race' && st && !st.puz && !st.counted && st.moves >= 30 && N) { st.counted = true; const all = playedAll(); all[N] = (+all[N] || 0) + 1; ls.set('ds2048-played-by-size', all); }   // race games never count (leaving a race starts a new game)
   }
   function bestOnDevice(n) {
     let b = +ls.get('ds2048-best-' + n, 0) || 0;
@@ -2603,10 +2742,10 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
     const giftItems = gl.map((g, i) => '<div class="sitem cur"><div class="info"><b>' + num(g.score) + '</b><span class="tt ' + tileCls(maxOf(g.g)) + '">' + tileLabel(maxOf(g.g)) + '</span>' +
       '<small>Restored game for ' + esc(g.for || 'you') + ' · ' + (+g.N) + '×' + (+g.N) + '</small></div><div class="acts"><button class="' + B + '" data-g="' + i + '">Resume</button></div></div>').join('');
     const items = list.map((x, i) => {
-      const cur = x.id === gameId, canPin = flags.on('pinning') && pinUnlocked(x.N) && !(x.st && (x.st.daily || x.st.fam));
+      const cur = x.id === gameId, canPin = flags.on('pinning') && pinUnlocked(x.N) && !(x.st && (x.st.daily || x.st.fam || x.st.puz));
       return '<div class="sitem' + (cur ? ' cur' : '') + '"><div class="info"><b>' + num(x.score) + '</b><span class="tt ' + tileCls(x.top || 2) + '">' + tileLabel(x.top || 2) + '</span>' +
         '<small>' + x.N + '×' + x.N + ' · ' + (x.st ? x.st.moves : 0) + ' slides · ' + fmt(x.st ? x.st.ms : 0) + ' · ' + ago(x.at) + ' · ' +
-        (cur ? 'current game' : x.over ? (x.savedName ? 'finished, saved' : 'finished') : 'in progress') + (x.st && x.st.daily ? ' · daily' : '') + (x.st && x.st.fam ? ' · family, ' + esc(String(x.st.fam.name || '')) : '') + (x.st && x.st.sprint ? ' · sprint' : '') + '</small></div><div class="acts">' +
+        (cur ? 'current game' : x.over ? (x.savedName ? 'finished, saved' : 'finished') : 'in progress') + (x.st && x.st.daily ? ' · daily' : '') + (x.st && x.st.fam ? ' · family, ' + esc(String(x.st.fam.name || '')) : '') + (x.st && x.st.sprint ? ' · sprint' : '') + (x.st && x.st.puz ? ' · puzzle ' + (+x.st.puz.n || '') : '') + '</small></div><div class="acts">' +
         (cur ? '' : '<button class="' + (x.over ? BG : B) + '" data-i="' + i + '">' + (x.over ? 'Open' : 'Resume') + '</button>') +
         (canPin && !x.over ? '<button class="' + BG + '" data-p="' + i + '">Pin</button>' : '') +
         (cur ? '' : '<button class="' + BG + ' del" data-d="' + i + '">Delete</button>') + '</div></div>';
@@ -2975,7 +3114,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   const start = (data) => {
     if (data && data.v === 2 && data.s) {
       N = data.N; undoLimit = data.undoLimit; gameId = data.gameId || Date.now().toString(36); savedThisGame = data.savedThisGame || ''; st = { ...freshStats(), ...data.st }; viewSize = data.viewSize || N; player = data.player || player;
-      buildSlots(); restore(data.s); history = data.history || []; over = !movesLeft() || !!st.timeUp; updateHud(); renderRecords(); renderHistory();
+      buildSlots(); restore(data.s); history = data.history || []; over = !movesLeft() || !!st.timeUp || !!st.puzEnd; updateHud(); renderRecords(); renderHistory();
       syncDailyRng(); booting = false; updateHud();
       if (over) showOverlay('lose'); else if (st.moves) clockRun(true);   // a finished game reloads finished
     } else {
@@ -3016,4 +3155,5 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 </script>
 
 <a class="ds-room" href="../index.html">← Game Room</a>
-<script>/* Game Room package: inside the room's frame, hide the old link back to the room (the room has its own back bar). */try{if(window.parent!==window)for(var a of document.querySelectorAll('a[href$="index.html"]'))a.style.setProperty("display","none","important")}catch(e){}</script></body></html>
+<script>/* Game Room package: inside the room's frame, hide the old link back to the room (the room has its own back bar). */try{if(window.parent!==window)for(var a of document.querySelectorAll('a[href$="index.html"]'))a.style.setProperty("display","none","important")}catch(e){}</script>
+</body></html>

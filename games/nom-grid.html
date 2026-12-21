@@ -598,6 +598,9 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
   .cl-combo { font-size: 12px; }
   .cl-lives svg { width: 22px; height: 22px; }
 }
+/* v0.4.10 */
+.bp-chip.ng-over { color: var(--bp-danger); }
+.ng-report .ng-rep-l { margin-top: 8px; }
 
 </style>
 </head>
@@ -1729,6 +1732,16 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     if (!prev) return xp.win + xp.perStar * stars;
     return xp.perStar * Math.max(0, stars - prev);
   };
+  /* XP for a lost board (v0.4.10): paid only when the player munched at least one right number, and
+     only once per board per day, so losing on purpose (three wrong taps) can't farm XP.
+     paid = { boardKey: day } for today; older days are dropped. */
+  NG.lossXP = function (right, key, paid, today, amount) {
+    var out = {};
+    if (paid && typeof paid === 'object' && !Array.isArray(paid)) Object.keys(paid).forEach(function (k) { if (paid[k] === today && k.length < 40) out[k] = today; });
+    if (!(right > 0) || !(amount > 0) || out[key] === today) return { gain: 0, paid: out };
+    out[key] = today;
+    return { gain: amount, paid: out };
+  };
 
   /* ====================================================================
      RUN ENGINE (campaign / daily / tutorial)
@@ -2262,12 +2275,12 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
   var h = BP.h, NG = window.NG;
 
   /* ---------- CONFIG: every feature sits behind a flag so releases can be gradual ---------- */
-  var APP_VERSION = '0.4.9';
+  var APP_VERSION = '0.4.10';
   var CONFIG = {
     id: 'nom-grid', name: 'Nom Grid', version: APP_VERSION, pkg: '',
     flags: {
       tutorial: true, daily: true, duel: true, classic: true, breaks: true, hallOfFame: true, controlPad: true, progress: true, review: true, glitchlings: true, freeze: true, cosmetics: true,
-      share: true, sound: true, practice: true, profiles: true,
+      share: true, sound: true, practice: true, profiles: true, grownups: true,
       rewardedHooks: true,   // hint, double XP, save my streak, extra heart, early cosmetic unlock
       money: false,          // beta: hooks are free. Release: true => watch an ad OR buy (see reward())
       unlockAll: false       // hidden unlock-everything purchase, off until release
@@ -2318,7 +2331,8 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     return { list: list, cur: c };
   }
   var STORES = {};      // one Store per player, kept so a phone with blocked storage keeps each player's in-memory save
-  function useProfile(id) { cur = id === 'p1' ? base : (STORES[id] || (STORES[id] = BP.Store(CONFIG.id + '.' + id))); }
+  function playerStore(id) { return id === 'p1' ? base : (STORES[id] || (STORES[id] = BP.Store(CONFIG.id + '.' + id))); }
+  function useProfile(id) { cur = playerStore(id); }
   function profileName() { var d = profileData(); return (d.list.filter(function (x) { return x.id === d.cur; })[0] || d.list[0]).name; }
   var DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
   function num(v, d, lo, hi) { return (typeof v === 'number' && isFinite(v) && v >= lo && v <= hi) ? Math.floor(v) : d; }
@@ -2400,6 +2414,9 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     if (isObj(ps)) NG.PRACTICE.forEach(function (p) { if (Object.prototype.hasOwnProperty.call(ps, p.key)) cps[p.key] = num(ps[p.key], 0, 0, 3); });
     store.set('pstars', cps);
     store.set('practiceG', store.get('practiceG', false) === true);
+    var lp = store.get('lossPaid', {}), clp = {};
+    if (isObj(lp)) Object.keys(lp).slice(0, 400).forEach(function (k) { if (k.length < 40 && typeof lp[k] === 'string' && DAY_RE.test(lp[k])) clp[k] = lp[k]; });
+    store.set('lossPaid', clp);
   }
   store.migrate({ 2: function () { /* v1 -> v2 placeholder: future save changes go here */ } });
   (function () { var d = profileData(); base.set('profiles', d); useProfile(d.cur); })();
@@ -2589,11 +2606,14 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     var bar = h('div', { class: 'bp-bar' }, [h('i', { style: 'width:' + Math.round(100 * lv.into / lv.need) + '%' })]);
     scroll.appendChild(h('div', { class: 'ng-xp' }, [BP.ui.chip('Level ' + lv.level, { gold: true }), bar]));
     var m = h('div', { class: 'ng-menu' });
-    m.appendChild(BP.ui.button('Play', { size: 'lg', icon: 'play', block: true, onClick: function () { tutorialOffer(levels); } }));
-    if (flags.on('classic')) m.appendChild(BP.ui.button('Classic', { kind: 'teal', block: true, onClick: classicMenu }));
-    if (flags.on('daily')) m.appendChild(BP.ui.button('Daily Board', { kind: 'gold', block: true, onClick: dailyScreen }));
-    if (flags.on('practice')) m.appendChild(BP.ui.button('Practice', { kind: 'ghost', block: true, onClick: practiceScreen }));
-    if (flags.on('duel')) m.appendChild(BP.ui.button('Duel', { kind: 'ghost', block: true, onClick: duelSetup }));
+    /* v0.4.10: a short tag on each way to play, so a new player can tell them apart */
+    function tagged(b, t) { b.appendChild(h('span', { class: 'ng-tag' }, [t])); return b; }
+    var stl = store.get('stars', {}), nextL = 1; Object.keys(stl).forEach(function (k) { if (stl[k] > 0) nextL = Math.max(nextL, +k + 1); });
+    m.appendChild(tagged(BP.ui.button('Play', { size: 'lg', icon: 'play', block: true, onClick: function () { tutorialOffer(levels); } }), 'Next: level ' + nextL));
+    if (flags.on('classic')) m.appendChild(tagged(BP.ui.button('Classic', { kind: 'teal', block: true, onClick: classicMenu }), 'Endless boards'));
+    if (flags.on('daily')) m.appendChild(tagged(BP.ui.button('Daily Board', { kind: 'gold', block: true, onClick: dailyScreen }), done ? 'Done today' : 'New each day'));
+    if (flags.on('practice')) m.appendChild(tagged(BP.ui.button('Practice', { kind: 'ghost', block: true, onClick: practiceScreen }), 'Pick a times table'));
+    if (flags.on('duel')) m.appendChild(tagged(BP.ui.button('Duel', { kind: 'ghost', block: true, onClick: duelSetup }), 'CPU or a friend'));
     if (flags.on('progress') || flags.on('review')) {
       var pb = BP.ui.button('Progress', { kind: 'ghost', block: true, onClick: progress }), due = dueCount();
       if (due) pb.appendChild(h('span', { class: 'ng-tag ng-due' }, [due + ' to review']));
@@ -2830,6 +2850,40 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
         BP.ui.chip('Level ' + xp.get().level, { gold: true }), BP.ui.chip(cleared + ' levels cleared'), BP.ui.chip(tot + ' stars'),
         BP.ui.chip(Object.keys(store.get('dailyDone', {})).length + ' dailies'), BP.ui.chip('Best Classic ' + best), BP.ui.chip('Streak best ' + store.get('streak').best)])]));
     }
+    if (flags.on('grownups')) sc.appendChild(BP.ui.button('For grown-ups', { kind: 'ghost', block: true, onClick: function () { if (forKids()) parentGate(grownups); else grownups(); } }));
+  }
+  /* ---------- grown-up report (v0.4.10): every player on this phone at a glance ---------- */
+  function playerReport(p) {
+    var S = playerStore(p.id), g = function (k, d) { var v = S.get(k, d); return v == null ? d : v; };
+    var total = num(g('xp', 0), 0, 0, 1e7), lvl = BP.XP({ get: function () { return total; } }).get().level;
+    var st = g('stars', {}), cleared = 0, stars = 0; if (isObj(st)) Object.keys(st).forEach(function (k) { var n = num(st[k], 0, 0, 3); stars += n; if (n) cleared++; });
+    var dd = g('dailyDone', {}), dailies = isObj(dd) ? Object.keys(dd).filter(function (k) { return DAY_RE.test(k); }).length : 0;
+    var ps = g('pstars', {}), prac = isObj(ps) ? NG.PRACTICE.filter(function (x) { return num(ps[x.key], 0, 0, 3) > 0; }).length : 0;
+    var sk = cleanStreak(g('streak', null), false), stats = g('stats', {}), acc = [];
+    if (isObj(stats)) Object.keys(TYPE_NAMES).forEach(function (t) {
+      var x = stats[t]; if (!isObj(x)) return; var r = num(x.right, 0, 0, 1e7), w = num(x.wrong, 0, 0, 1e7);
+      if (r + w >= 10) acc.push({ name: TYPE_NAMES[t], pct: Math.round(100 * r / (r + w)), n: r + w });
+    });
+    acc.sort(function (a, b) { return a.pct - b.pct; });
+    var facts = g('facts', []), tricky = Array.isArray(facts) ? facts.filter(function (f) { return isObj(f) && typeof f.label === 'string' && f.label.length <= 6 && TYPE_NAMES[f.type]; })
+      .sort(function (a, b) { return num(b.misses, 0, 0, 1e4) - num(a.misses, 0, 0, 1e4); }).slice(0, 5) : [];
+    return { level: lvl, cleared: cleared, stars: stars, dailies: dailies, practice: prac, streakBest: sk.best, weakest: acc.slice(0, 3), tricky: tricky, mastered: num(g('mastered', 0), 0, 0, 1e6) };
+  }
+  function grownups() {
+    var d = profileData();
+    var s = screen(BP.ui.topbar({ title: 'For grown-ups', onBack: progress })), sc = h('div', { class: 'ng-scroll ng-pad bp-col', style: 'padding-top:12px;padding-bottom:18px' }); s.appendChild(sc);
+    sc.appendChild(h('div', { class: 'ng-note' }, ['How each player is doing. All of this stays on this phone.']));
+    d.list.forEach(function (p) {
+      var r = playerReport(p), card = h('div', { class: 'bp-card ng-report' }, [h('div', { class: 'bp-h3', style: 'margin-bottom:8px' }, [p.name + (p.id === d.cur ? ' (playing now)' : '')])]);
+      card.appendChild(chipRow([BP.ui.chip('Level ' + r.level, { gold: true }), BP.ui.chip(r.cleared + ' levels cleared'), BP.ui.chip(r.dailies + ' dailies'),
+        BP.ui.chip('Practice ' + r.practice + ' of ' + NG.PRACTICE.length), BP.ui.chip('Best streak ' + r.streakBest), BP.ui.chip(r.mastered + ' mastered')]));
+      card.appendChild(h('div', { class: 'bp-small ng-rep-l' }, [r.weakest.length ? 'Needs practice: ' + r.weakest.map(function (a) { return a.name + ' ' + a.pct + '%'; }).join(', ')
+        : 'Not enough answers yet to show what needs practice.']));
+      if (r.tricky.length) card.appendChild(h('div', { class: 'bp-small ng-rep-l' }, ['Tricky numbers: ' + r.tricky.map(function (f) {
+        return f.label + ' (' + NG.ruleText(f.n != null ? { type: f.type, n: f.n } : { type: f.type }) + ')'; }).join(', ')]));
+      sc.appendChild(card);
+    });
+    sc.appendChild(h('div', { class: 'ng-note' }, ['Tip: the Practice button drills one times table, factors or primes at a time.']));
   }
   function startReview() {
     var plan = NG.reviewPlan(store.get('facts', []), BP.dayKey());
@@ -2962,7 +3016,7 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     function showHint() { hintCount(); var i = NG.hintCell(G); if (i < 0) return; R.hint = i; R.cellEls[i].classList.add('hint'); setTimeout(function () { if (R.cellEls[i]) R.cellEls[i].classList.remove('hint'); R.hint = -1; }, 2600); }
     function draw() {
       setHTML(hearts, G.lives, function () { return heartsHTML(G.lives); }); scoreChip.setText(G.score); comboChip.setText('x' + G.combo);
-      movesChip.setText('Moves ' + G.moves + (mode === 'tutorial' ? '' : ' / par ' + G.par));
+      movesChip.setText('Moves ' + G.moves + (mode === 'tutorial' ? '' : ' / par ' + G.par)); movesChip.classList.toggle('ng-over', mode !== 'tutorial' && G.moves > G.par);
       place(me, G.player.c, G.player.r); me.classList.toggle('blink', G.invuln > 0);
       G.enemies.forEach(function (e, i) { place(R.actors[i], e.c, e.r); R.actors[i].classList.toggle('frozen', G.frozen > 0); });
       G.cells.forEach(function (c, i) { R.cellEls[i].classList.toggle('eaten', c.eaten); });
@@ -3021,7 +3075,7 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     var G = R.G, mode = R.mode, win = G.over === 'win', stars = win ? NG.stars(G.lost, G.moves, G.par) : 0, gain = 0, notes = [];
     if (mode === 'tutorial') {
       var i = R.meta.i;
-      if (!win) return BP.ui.modal({ title: 'Try again', body: 'No worries, practice boards are for learning.', buttons: [{ label: 'Retry', onClick: function () { startTutorial(i); } }, { label: 'Menu', kind: 'ghost', onClick: menu }] });
+      if (!win) return BP.ui.modal({ title: 'Try again', body: 'No worries, lessons are for learning.', buttons: [{ label: 'Retry', onClick: function () { startTutorial(i); } }, { label: 'Menu', kind: 'ghost', onClick: menu }] });
       if (i + 1 < NG.TUTORIAL.length) return BP.ui.modal({ title: 'Nice munching!', body: 'Next lesson: ' + (i + 2) + ' of ' + NG.TUTORIAL.length, buttons: [{ label: 'Next', onClick: function () { startTutorial(i + 1); } }] });
       store.set('tutDone', true); BP.sfx.play('win');
       return BP.ui.modal({ title: 'You are ready!', body: 'Levels, a daily board and duels are waiting.', buttons: [{ label: 'Play', size: 'lg', onClick: levels }, { label: 'Menu', kind: 'ghost', onClick: menu }] });
@@ -3029,6 +3083,15 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     var prevBest = mode === 'level' ? (store.get('stars', {})[R.meta.L] || 0) : mode === 'daily' ? ((store.get('dailyDone', {})[R.meta.day] || {}).stars || 0)
       : mode === 'practice' ? (store.get('pstars', {})[R.meta.key] || 0) : 0;
     gain = NG.runXP(win, stars, prevBest, CONFIG.xp);      // replays pay only for new stars
+    var lossNote = '';
+    if (!win && gain > 0) {       // v0.4.10: no XP for losing on purpose
+      var lk = mode + ':' + (mode === 'level' ? R.meta.L : mode === 'daily' ? R.meta.day : mode === 'practice' ? R.meta.key : '');
+      var lx = NG.lossXP(G.eaten, lk, store.get('lossPaid', {}), BP.dayKey(), gain);
+      store.set('lossPaid', lx.paid);
+      if (!lx.gain) lossNote = G.eaten ? 'You already got XP for trying this board today.' : 'Munch at least one right number to earn XP.';
+      gain = lx.gain; R.lossGain = (R.lossGain || 0) + gain;
+    }
+    if (win && R.lossGain) gain = Math.max(0, gain - R.lossGain);    // an extra heart's win doesn't pay the loss XP twice
     var body = h('div', { class: 'bp-col', style: 'align-items:center' });
     if (win) {
       body.appendChild(BP.ui.stars(stars, { size: 'lg', pop: true }));
@@ -3056,6 +3119,7 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
       }
     } else body.appendChild(h('div', { class: 'bp-sub' }, ['Out of hearts. Every munch teaches something!']));
     var xpChip = BP.ui.chip('+' + gain + ' XP'); body.appendChild(xpChip);
+    if (lossNote) body.appendChild(h('div', { class: 'bp-small' }, [lossNote]));
     if (prevBest && !gain) body.appendChild(h('div', { class: 'bp-small' }, [win && prevBest < 3 ? 'Already cleared. Earn more stars for more XP.' : 'Already cleared, so no XP this time.']));
     notes.forEach(function (n) { body.appendChild(h('div', { class: 'bp-small', style: 'color:var(--bp-gold)' }, [n])); });
     gainXP(gain);
@@ -3102,7 +3166,7 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     var rule = h('div', { class: 'ng-rule' }, [h('div', { class: 'ng-rule-t' }, [NG.ruleText(D.rule)]), h('div', { class: 'ng-rule-s' }, [NG.ruleHelp(D.rule)])]);
     var names = ['You', cpu >= 0 ? 'CPU' : 'Player 2'], sc0 = h('div'), sc1 = h('div');
     var score = h('div', { class: 'ng-score2' }, [sc0, sc1]), msg = h('div', { class: 'ng-msg', 'aria-live': 'polite' });
-    if (cpu < 0) names[0] = 'Player 1';
+    if (cpu < 0) { names[0] = flags.on('profiles') ? profileName() : 'Player 1'; if (names[0] === names[1]) names[1] = 'Friend'; }
     s.appendChild(rule); s.appendChild(score); s.appendChild(msg);
     s.appendChild(buildBoardDOM(D, R));
     var cr0 = critter(), cr1 = CRITTERS.filter(function (c) { return c.color !== cr0.color && c.acc === 'none'; })[0] || CRITTERS[1];
@@ -3121,7 +3185,7 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
       var who = D.turn, r;
       if (a.munch) {
         var mp = D.players[D.turn]; r = NG.duelMunch(D); if (r.ok === null) { say('Nothing left to munch here.'); return; }
-        if (!(cpu >= 0 && who === 1)) track(D.rule, r.cell, r.ok);
+        if (who === 0) track(D.rule, r.cell, r.ok);     // only this phone's current player's own munches
         fxPop(R, mp.c, mp.r, r.ok ? '+1' : '−1', r.ok ? '' : 'bad'); if (r.ok) fxBurst(R, mp.c, mp.r); else fxFlash(R, 'flash-bad');
         BP.sfx.play(r.ok ? 'pop' : 'error'); say(names[who] + (r.ok ? ' +1  ✔ ' : ' -1  ✖ ') + r.text, r.ok ? 'good' : 'bad');
       } else if (!NG.duelMove(D, a.dc, a.dr)) return; else BP.sfx.play('knock');
@@ -3440,7 +3504,7 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
   /* ---------- global wiring ---------- */
   document.addEventListener('keydown', function (e) { if (KEYS && !document.querySelector('.bp-overlay')) KEYS(e); });
   window.NOM = { progress: progress, startReview: startReview, back: back, classicMenu: classicMenu, startClassic: startClassic, hallOfFame: hallOfFame, cartoonBreak: cartoonBreak, menu: menu, levels: levels, daily: dailyScreen, startLevel: startLevel, startDuel: startDuel, startTutorial: startTutorial, cosmetics: cosmetics, settings: settings, run: function () { return RUN; }, reward: reward, packLabel: packLabel, store: store, flags: flags, xp: xp, finishRun: finishRun,
-    practice: practiceScreen, startPractice: startPractice, profiles: profiles, switchProfile: switchProfile, removeProfile: removeProfile, profileData: profileData, profileName: profileName };
+    practice: practiceScreen, startPractice: startPractice, grownups: grownups, playerReport: playerReport, profiles: profiles, switchProfile: switchProfile, removeProfile: removeProfile, profileData: profileData, profileName: profileName };
   menu();
 })();
 

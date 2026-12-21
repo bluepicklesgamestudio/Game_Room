@@ -1799,7 +1799,7 @@ const AXV = LevelGenerator.AXV;
  * ===================================================================== */
 const Storage = (function () {
   const KEY = 'arrowEscape3d.v1';
-  const defaults = { level: 1, best: 0, coins: 50, noAds: false, sound: true, vibrate: true, tutorialDone: false, tut3d: false, tutLock: false,
+  const defaults = { level: 1, best: 0, coins: 50, noAds: false, sound: true, vibrate: true, tutorialDone: false, tut3d: false, tutLock: false, arrowSet: 'classic', setsOwned: '',
     cleared: 0, perfect: 0, dailyDone: 0, streak: 0, bestStreak: 0, lastReward: '', dailyChallengeDate: '', dailyTryDate: '', sinceAd: 0, uid: '', stars: {}, xpPaid: {}, remoteFlags: null, remoteAt: 0, flagDebug: {} };
   const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const MAX_BENCH = 5000;                               // far past any real save; stops a damaged one freezing Benches
@@ -1827,7 +1827,7 @@ const Storage = (function () {
   function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ } }
   // Reset keeps the player id (stable feature rollout), the cached remote flags, the settings and
   // today's daily try, and the XP already paid per bench (Ryan, Nov 27: no first-clear XP again after a reset).
-  const KEEP = ['uid', 'xpPaid', 'remoteFlags', 'remoteAt', 'flagDebug', 'sound', 'vibrate', 'dailyTryDate', 'dailyChallengeDate'];
+  const KEEP = ['arrowSet', 'setsOwned', 'uid', 'xpPaid', 'remoteFlags', 'remoteAt', 'flagDebug', 'sound', 'vibrate', 'dailyTryDate', 'dailyChallengeDate'];
   return {
     get: k => data[k],
     set: (k, v) => { data[k] = v; save(); },
@@ -2034,6 +2034,36 @@ const AdService = {
  *    the face it lies on, so arrows on the far side are hidden correctly
  *  - drag to rotate, tap to pick a cell
  * ===================================================================== */
+/* Arrow colour sets. Classic and "Easy to see" (colour-blind friendly) are free; the others cost Sawdust once
+ * and stay yours after Reset progress. Colours follow the arrow's slot in the generator's palette. */
+const ArrowSets = (function () {
+  const SLOT = [8, 28, 48, 95, 150, 172, 195, 215, 250, 280, 315, 340];
+  const SETS = [
+    { id: 'classic', name: 'Classic', cost: 0 },
+    { id: 'clear', name: 'Easy to see', cost: 0, hex: ['#E69F00', '#0072B2', '#009E73', '#D55E00', '#CC79A7', '#56B4E9', '#7a5c00', '#000000', '#E69F00', '#0072B2', '#009E73', '#D55E00'] },
+    { id: 'ocean', name: 'Ocean', cost: 100, hues: [180, 190, 200, 210, 220, 230, 195, 205, 215, 225, 185, 235] },
+    { id: 'forest', name: 'Forest', cost: 150, hues: [95, 110, 125, 140, 30, 40, 80, 100, 130, 150, 35, 60] },
+    { id: 'sunset', name: 'Sunset', cost: 200, hues: [0, 10, 20, 30, 40, 50, 340, 350, 15, 25, 35, 45] },
+    { id: 'candy', name: 'Candy', cost: 250, hues: [300, 315, 330, 345, 280, 290, 310, 325, 340, 355, 270, 285] }
+  ];
+  const byId = id => SETS.find(x => x.id === id) || SETS[0];
+  function owned(id) { const x = byId(id); return x.cost === 0 || Storage.get('setsOwned').split(',').indexOf(x.id) >= 0; }
+  function current() { const id = Storage.get('arrowSet'); return owned(id) ? byId(id) : SETS[0]; }
+  function color(hue, dark) {
+    const set = current(), i = SLOT.indexOf(hue);
+    if (set.hex && i >= 0) return set.hex[i] === '#000000' && dark ? '#e8e8e8' : set.hex[i];
+    const hh = set.hues && i >= 0 ? set.hues[i] : hue;
+    return 'hsl(' + hh + ',78%,' + (dark ? 62 : 44) + '%)';
+  }
+  function buy(id) {
+    const x = byId(id); if (owned(x.id)) return true;
+    if (Storage.get('coins') < x.cost) return false;
+    Storage.patch({ coins: Storage.get('coins') - x.cost, setsOwned: (Storage.get('setsOwned') ? Storage.get('setsOwned') + ',' : '') + x.id });
+    return true;
+  }
+  return { SETS: SETS, owned: owned, current: current, color: color, buy: buy, pick(id) { if (owned(id)) Storage.set('arrowSet', id); } };
+})();
+
 const Renderer = (function () {
   const MODEL = [null, [48, 52, 64], [150, 102, 64], [70, 160, 88], [46, 128, 74], [52, 56, 70], [250, 250, 252], [246, 156, 44], [246, 168, 184], [252, 200, 208], [250, 214, 64],
     [214, 58, 58], [70, 120, 210], [150, 156, 168], [150, 210, 240]];
@@ -2086,7 +2116,7 @@ const Renderer = (function () {
     PAL = { face: rgbOf(BP.color('surface2')), decor: rgbOf(BP.color('bg2')), danger: BP.color('danger'), grid: BP.color('line'), dot: BP.color('muted') };
     colorCache = new Map();
   }
-  const arrowCol = (a, hue) => 'hsl(' + hue + ',78%,' + (dark ? 62 : 44) + '%)';
+  const arrowCol = (a, hue) => ArrowSets.color(hue, dark);
 
   /* ---- geometry helpers ---- */
   function cornersOf(c) {
@@ -2519,20 +2549,26 @@ const UI = (function () {
     const g = groupAt(groupAt(n).start + 4);
     return { g: g, inN: g.start - n };
   }
+  function shapesOn() { return Flags.on('3d.animals') && BP.iap.owned(SHAPE_SKU); }
+  const CUBE = { icon: '🧊', label: 'Cube' };
   function map() {
-    const lvl = Storage.get('level'), owned = BP.iap.owned(SHAPE_SKU) && Flags.on('3d.animals');
+    const lvl = Storage.get('level'), owned = shapesOn();
     const last = Math.max(100, groupAt(lvl).start + 8), list = h('div', { style: 'max-height:58vh;overflow:auto;text-align:left' });
+    // far along: start a little before where you are, so the list stays short
+    const first = lvl > 120 ? groupAt(lvl).start - 40 : 1;
+    if (!owned && Flags.on('3d.animals')) list.append(h('div', { class: 'bp-sub' }, 'From bench 25 the boards are cubes. The Shape Pack turns them into shapes.'));
+    if (first > 1) list.append(h('div', { class: 'stat' }, h('span', null, 'Benches 1-' + (first - 1)), h('b', null, '✓')));
     let shownNext = false;
-    for (let s = 1; s <= last; s += 4) {
+    for (let s = first; s <= last; s += 4) {
       const g = groupAt(s), e = s + 3, here = lvl >= s && lvl <= e, done = lvl > e;
       let status = done ? '✓' : here ? 'You are here' : '';
       if (!done && !here && !shownNext) { status = 'Next: in ' + (s - lvl) + (s - lvl === 1 ? ' bench' : ' benches'); shownNext = true; }
       const extra = LevelGenerator.lockCount(s) > LevelGenerator.lockCount(s - 1) ? (s === 25 ? ' · 🔒 locked arrows start' : ' · more 🔒 locked arrows') : '';
-      const label = g.shape && !owned ? g.label + ' (Shape Pack, cube until then)' : g.label;
+      const sh = g.shape && !owned ? CUBE : g;
       list.append(h('div', { class: 'stat', style: (done || here) ? '' : 'opacity:0.6' },
-        h('span', null, g.icon + ' ' + label + extra), h('b', null, status || ('Benches ' + s + '-' + e))));
+        h('span', null, sh.icon + ' ' + sh.label + extra), h('b', null, status || ('Benches ' + s + '-' + e))));
     }
-    list.append(h('div', { class: 'bp-sub' }, 'After bench 100 the shapes come round again.'));
+    if (owned) list.append(h('div', { class: 'bp-sub' }, 'After bench 100 the shapes come round again.'));
     modal({ title: 'Map', body: [list], buttons: [{ label: 'Close', kind: 'ghost' }] });
   }
   function stats() {
@@ -2543,11 +2579,32 @@ const UI = (function () {
       line('Daily reward streak', currentStreak()), line('Best streak', S('bestStreak'))],
       buttons: [{ label: 'Close', kind: 'ghost' }] });
   }
+  function arrowColours() {
+    let m;
+    const list = h('div');
+    const draw = () => {
+      list.textContent = '';
+      list.append(h('div', { class: 'bp-sub' }, 'You have ' + Storage.get('coins') + ' Sawdust'));
+      ArrowSets.SETS.forEach(x => {
+        const mine = ArrowSets.owned(x.id), on = ArrowSets.current().id === x.id;
+        const sw = h('span', { style: 'letter-spacing:2px' }, ...[8, 95, 195, 315].map(hu => h('span', { style: 'color:' + ArrowSets.color(hu, false) }, '➤')));
+        const r = row(x.name, null, on ? 'In use' : mine ? 'Use' : x.cost + ' Sawdust', () => {
+          if (!mine && !ArrowSets.buy(x.id)) { toast('Not enough Sawdust yet. Clear benches to earn more.'); return; }
+          ArrowSets.pick(x.id); updateHud(); Renderer.renderNow(); toast(x.name + ' arrows'); draw();
+        }, on, mine ? 'teal' : 'gold');
+        r.querySelector('b') && r.querySelector('b').append(' ', sw);
+        list.append(r);
+      });
+    };
+    draw();
+    m = BP.ui.modal({ title: 'Arrow colours', body: list, buttons: [{ label: 'Close', kind: 'ghost' }], dismissable: true });
+  }
   function settings() {
     let m;
     const body = h('div', { class: 'bp-col' }, [
       BP.ui.switchRow({ label: 'Sound', checked: Storage.get('sound'), onChange: v => { Storage.set('sound', v); BP.sfx.enable(v); if (v) Sfx.click(); } }),
       BP.ui.switchRow({ label: 'Vibration', checked: Storage.get('vibrate'), onChange: v => { Storage.set('vibrate', v); if (v) Haptics.tap(); } }),
+      BP.ui.button('Arrow colours: ' + ArrowSets.current().name, { kind: 'ghost', block: true, onClick: () => { m.close(); arrowColours(); } }),
       BP.ui.button('Theme: ' + (BP.theme.get() === 'dark' ? 'Dark' : 'Light') + ' (tap to switch)', { kind: 'ghost', block: true, onClick: () => {
         BPS.set('theme', BP.theme.toggle()); toast('Theme changed'); } }),
       Flags.on('feedback') ? BP.ui.feedbackButton({ size: 'md' }) : null,
@@ -2578,6 +2635,7 @@ const UI = (function () {
       rows.append(row('500 Sawdust', 'Instant top-up', BP.iap.price('coins_500', '$0.99'), () => {
         m.close(); IAP.buySawdust(ok => toast(ok ? '+500 Sawdust' : BP.say('buyFail'))); }, false, 'gold'));
     }
+    rows.append(row('Arrow colours', 'Spend Sawdust on new colours', 'Look', () => { m.close(); arrowColours(); }, false, 'teal'));
     body.append(rows);
     if (Flags.on('purchases')) BP.ui.storeRows(body, { price: '$2.99', onChange: () => updateHud() });
     m = BP.ui.modal({ title: 'Shop', body: body, buttons: [{ label: 'Close', kind: 'ghost' }], dismissable: true });
@@ -2614,7 +2672,7 @@ const UI = (function () {
     });
     if (info.mode !== 'daily' && Flags.on('3d') && m && m.el) {
       const nx = nextShape(info.num), b = m.el.querySelector('.bp-modal-body');
-      if (b) b.appendChild(h('div', { class: 'bp-sub', style: 'margin-top:8px' },
+      if (b && !(nx.g.shape && !shapesOn())) b.appendChild(h('div', { class: 'bp-sub', style: 'margin-top:8px' },
         'Next up: ' + nx.g.icon + ' ' + nx.g.label + (nx.inN === 1 ? ', next bench' : ' in ' + nx.inN + ' benches')));
     }
   }
@@ -2638,7 +2696,7 @@ const UI = (function () {
       h('p', { style: 'font-weight:800;color:' + (r.failures.length ? 'var(--bp-danger)' : 'var(--bp-pickle-light)') }, r.failures.length ? r.failures.length + ' FAILURES: ' + r.failures.slice(0, 3).join('; ') : 'All solvable ✓'),
       h('p', null, 'Deterministic: ' + (r.determinism ? 'yes ✓' : 'NO'))], buttons: [{ label: 'Close', kind: 'ghost' }] });
   }
-  return { modal: modal, toast: toast, updateHud: updateHud, menu: menu, map: map, nextShape: nextShape, groupAt: groupAt, benches: benches, stats: stats, settings: settings, shop: shop,
+  return { modal: modal, toast: toast, updateHud: updateHud, menu: menu, arrowColours: arrowColours, map: map, nextShape: nextShape, groupAt: groupAt, benches: benches, stats: stats, settings: settings, shop: shop,
     needCoins: needCoins, shapesGate: shapesGate, dailyReward: dailyReward, win: win, fail: fail, selfTestScreen: selfTestScreen };
 })();
 
@@ -2707,7 +2765,7 @@ const Game = {
   init() {
     // Kit first: theme default, then BP.init wires the skin and the store that owns purchases.
     if (BPS.get('theme', null) == null) BPS.set('theme', window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    BP.init(BPS, { id: 'arrow-escape', name: 'Arrow Escape', version: '2.2.0', pkg: PLAY_ID });
+    BP.init(BPS, { id: 'arrow-escape', name: 'Arrow Escape', version: '2.3.0', pkg: PLAY_ID });
     IAP.repair();
     IAP.migrate();
     BP.sfx.enable(!!Storage.get('sound'));
@@ -2876,6 +2934,7 @@ const Game = {
       let n = 0;
       for (const g of st.arrows) {
         if (g.removed || g === f) continue;
+        if (st.lockOf[g.id] === f.id) { n += 2; continue; }   // f is the key that opens g
         for (const c of g.ray) if (st.occ[c] === f.id) { n++; break; }
       }
       if (n > bestN) { bestN = n; best = f; }

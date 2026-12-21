@@ -1911,7 +1911,7 @@ h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 400; lett
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
-<script>window.PP_ATTEMPTS = [18,32,181,814,2013,667,5595,2426,1586,854,1673,1329,1147,2879,1263,1536,159,3526,1429,3947,1300,1130,807,741,291,652,692,377,2082,2623,224,1590,177,1299,195,1189,1041,1289,1548,2918,1897,476,1548,1994,1453,1862,2943,2296,3445,2696,915,2992,600,8014,1042,894,3988,2237,8686,2968,1273,1202,2780,9892,8029,7832,2211,3260,1351,6647,3222,2889,4034,767,2388,3295,7509,2227,6268,4400,1171,5877,5373,390,6807,5966,228,2344,4938,205,7020,6948,4559,7476,1129,2571,6903,2643,241,1862,13517,7233,3990,1346,5616,1283,6739,7773,6379,4379,3029,17960,9802,9666,2672,2118,2280,1528,3867,2612];</script>
+<script>window.PP_ATTEMPTS = [18,32,181,814,2013,667,5595,2426,1586,854,1673,1329,1147,2879,1263,1536,159,3526,1429,3947,1300,1130,807,741,291,652,692,377,2082,2623,224,1590,177,1299,195,1189,1041,1289,1548,2918,1897,476,1548,1994,1453,1862,2943,2296,3445,2696,915,2992,600,8014,1042,894,3988,2237,8686,2968,1273,1202,2780,9892,8029,7832,2211,3260,1351,6647,3222,2889,4034,767,2388,3295,7509,2227,6268,4400,1171,5877,5373,390,6807,5966,228,2344,4938,205,7020,6948,4559,7476,1129,2571,6903,2643,241,1862,13517,7233,3990,1346,5616,1283,6739,7773,6379,4379,3029,17960,9802,9666,2672,2118,2280,1528,3867,2612,1873,6992,8349,190,717,2993,6047,9012,6499,8823,3503,4714,7709,2674,1655,164,5030,338,2861,3131,4178,5429,1363,3348,3755,901,278,2187,3224,2969,3948,4206,2263,368,3022,3682,3277,1441,9716,2742,6007,829,746,2031,1665,636,5408,5131,3834,5253,4771,1113,9195,5568,3694,8311,9541,5823,3996,2335,1346,3842,1260,2882,913,2201,1928,9518,2688,2150,3657,200,4530,4226,1874,2981,1452,4998,5124,3255];</script>
 <script>window.PP_TD = [18,32,39,152,10];</script>
 <script>
 var THREE_MOD = { exports: {} };
@@ -55787,7 +55787,7 @@ window.ChairTD = (function () {
     function obj(k) { return g[k] && typeof g[k] === 'object' && !Array.isArray(g[k]) ? g[k] : null; }
     function idxList(a, max) { var out = []; if (Array.isArray(a)) a.forEach(function (x) { if (typeof x === 'number' && x >= 0 && x < (max || 64) && Math.floor(x) === x && out.indexOf(x) < 0) out.push(x); }); return out; }
     function partsOf(id) { try { var p = window.ChairTD.pieces().filter(function (x) { return x.id === id; })[0]; return p ? p.count : 0; } catch (e) { return 64; } }
-    num('level', 1, 9999); num('coins', 0, 1e7); num('bolts', 0, 1e7); num('restored', 0, 9); num('streak', 0, 1e5);
+    num('level', 1, 9999); num('coins', 0, 1e7); num('bolts', 0, 1e7); num('restored', 0, 18); num('streak', 0, 1e5);
     num('wins', 0, 1e7); num('winsSinceAd', 0, 1e7); num('lastInter', 0, 1e15); num('teardown', 0, 7); num('howto', 0, 3);
     if (g.howto === undefined && d.wins > 0) d.howto = 3;   // v1.2.0: players who have already won don't get the level 1 how-to
     ['noAds', 'starter', 'starterOffered', 'sound', 'vibe', 'symbols', 'seenMystery'].forEach(bool);
@@ -55951,8 +55951,40 @@ window.ChairTD = (function () {
       ['Left bench', R(12, 100, 56, 8, W2)], ['Right bench', R(132, 100, 56, 8, W2)],
       ['Left legs', P('60,78 70,78 52,142 42,142', W3)], ['Right legs', P('130,78 140,78 158,142 148,142', W3)],
       ['Cross brace', R(64, 112, 72, 6, W3)], ['Bench supports', R(34, 108, 6, 34, W3) + R(160, 108, 6, 34, W3)],
-      ['Stain', '<rect x="36" y="44" width="128" height="34" fill="#7a3b1a" opacity=".35"/>']] }
+      ['Stain', '<rect x="36" y="44" width="128" height="34" fill="#7a3b1a" opacity=".35"/>']] },
+    // v1.3.0: four new projects for levels 61-100, so the birdhouse doesn't come round again until level 101
+    { name: 'Planter box', pieces: [
+      ['Bottom', R(40, 120, 120, 10, W3)], ['Back panel', R(44, 78, 112, 42, W2)], ['Left end', R(36, 74, 12, 56, W3)],
+      ['Right end', R(152, 74, 12, 56, W3)], ['Front panel', R(48, 86, 104, 40, W1)], ['Feet', R(40, 130, 14, 14, '#4a3a2a') + R(146, 130, 14, 14, '#4a3a2a')],
+      ['Soil', R(48, 76, 104, 10, '#5a3b22')],
+      ['Sprouts', '<path d="M70 76V58M70 64l-8-6M70 62l8-7M100 76V52M100 60l-9-7M100 57l9-6M130 76V60M130 66l-7-5M130 64l7-6" stroke="#3f8f4a" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+      ['Flowers', C(70, 56, 5, '#f06fa8') + C(100, 50, 5, '#f5d90a') + C(130, 58, 5, '#e5484d')], ['Name tag', R(84, 98, 32, 12, '#efe6cf', 2)]] },
+    { name: 'Bird feeder', pieces: [
+      ['Tray', R(30, 104, 140, 12, W2)], ['Front rim', R(30, 96, 140, 8, W1)], ['Side rims', R(26, 90, 8, 26, W3) + R(166, 90, 8, 26, W3)],
+      ['Screw eyes', C(30, 86, 3, '#9fb2bb') + C(170, 86, 3, '#9fb2bb')],
+      ['Cords', '<path d="M30 84L100 22M170 84L100 22" stroke="#7a5a3a" stroke-width="2.5" fill="none"/>'],
+      ['Hook', '<path d="M100 24V10a5 5 0 0 1 9 0" stroke="#6b7a80" stroke-width="3" fill="none" stroke-linecap="round"/>'],
+      ['Birdseed', C(50, 93, 2.5, '#c9a36a') + C(62, 92, 2.5, '#e0c48a') + C(88, 93, 2.5, '#c9a36a') + C(112, 92, 2.5, '#e0c48a') + C(146, 93, 2.5, '#c9a36a')],
+      ['Blue bird', C(72, 80, 9, '#3d7df0') + P('80,78 87,80 80,82', '#f5c542')], ['Red bird', C(132, 80, 9, '#e5484d') + P('124,78 117,80 124,82', '#f5c542')],
+      ['Paint stripe', R(30, 108, 140, 4, '#3d7c78')]] },
+    { name: 'Toy crate', pieces: [
+      ['Bottom', R(30, 124, 140, 10, W3)], ['Back slats', R(36, 74, 128, 14, W2) + R(36, 104, 128, 14, W2)], ['Left end', R(24, 66, 12, 68, W3)],
+      ['Right end', R(164, 66, 12, 68, W3)], ['Front slats', R(36, 80, 128, 16, W1) + R(36, 110, 128, 16, W1)],
+      ['Hand holes', '<ellipse cx="30" cy="76" rx="3" ry="6" fill="#2b1d12"/><ellipse cx="170" cy="76" rx="3" ry="6" fill="#2b1d12"/>'],
+      ['Name plate', R(84, 98, 32, 10, '#efe6cf', 2)],
+      ['Star sticker', P('140,108 142.4,114.6 149.5,114.9 143.8,119.1 145.9,126 140,122 134.1,126 136.2,119.1 130.5,114.9 137.6,114.6', '#ffb224')],
+      ['Teddy bear', C(70, 64, 12, '#b07a45') + C(61, 54, 5, '#b07a45') + C(79, 54, 5, '#b07a45') + C(66, 62, 1.6, '#2b1d12') + C(74, 62, 1.6, '#2b1d12')],
+      ['Ball', C(132, 66, 10, '#e5484d')]] },
+    { name: 'Tic-tac-toe board', pieces: [
+      ['Base board', R(40, 36, 120, 100, W1, 4)], ['Frame top', R(34, 28, 132, 8, W3)], ['Frame bottom', R(34, 136, 132, 8, W3)],
+      ['Frame sides', R(34, 28, 8, 116, W3) + R(158, 28, 8, 116, W3)],
+      ['Grid lines', '<path d="M80 42V130M120 42V130M46 69H154M46 103H154" stroke="#6f4627" stroke-width="4" stroke-linecap="round"/>'],
+      ['First X', XO(60, 52, 'x')], ['First O', XO(140, 52, 'o')], ['Second X', XO(100, 86, 'x')], ['Second O', XO(60, 119, 'o')], ['Winning X', XO(140, 119, 'x')]] }
   ];
+  function XO(cx, cy, k) {
+    return k === 'x' ? '<path d="M' + (cx - 9) + ' ' + (cy - 9) + 'L' + (cx + 9) + ' ' + (cy + 9) + 'M' + (cx + 9) + ' ' + (cy - 9) + 'L' + (cx - 9) + ' ' + (cy + 9) + '" stroke="#c8423b" stroke-width="5" stroke-linecap="round"/>'
+      : '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="none" stroke="#3d7df0" stroke-width="5"/>';
+  }
   // ---------- v1.2.0: real wood plans, one per project, for a grown-up and a kid to build together ----------
   // Sizes are for common pine boards: a "1x6" is really about 3/4 in thick and 5 1/2 in wide.
   var PLAN_SAFETY = 'A grown-up does all the sawing and drilling. Kids can sand, glue, drive screws with a hand screwdriver and paint. Everyone wears safety glasses. Use plain pine, not pressure-treated wood, and water-based paint.';
@@ -55963,7 +55995,7 @@ window.ChairTD = (function () {
         'Pick one 7 in piece for the front. A grown-up drills a 1 1/2 in hole, 2 in down from the top.',
         'Glue and screw the front and back onto the long edges of the floor piece, flush at the bottom.',
         'Put the two side pieces over the ends. Glue and screw them to the floor, front and back.',
-        'Drill two small holes in the floor so rain can drain. Screw the 9 in roof on top.',
+        'A grown-up drills two small holes in the floor so rain can drain. Screw the 9 in roof on top.',
         'Sand the edges and paint the outside only. Leave out a perch: birds don\'t need one.'] },
     { name: 'Stool', title: 'Kid\'s footstool', size: 'About 14 in wide and 10 in tall', time: 'One afternoon',
       need: ['One 1x10 pine board, 3 ft long', 'One 1x4 pine board, 2 ft long', 'About 16 wood screws, 1 1/4 in', 'Wood glue and sandpaper'],
@@ -55995,7 +56027,7 @@ window.ChairTD = (function () {
         'Glue the rails along the top edges of the bed to make a low box. Add small nails or screws.',
         'A grown-up drills a hole for each axle peg near the corners, in the long sides of the bed.',
         'Glue the wheels on with their pegs. Let the glue dry overnight.',
-        'Drill a hole in the front rail and tie on the cord. Keep the small parts away from children under 3.'] },
+        'A grown-up drills a hole in the front rail for the cord. Tie it on. Keep the small parts away from children under 3.'] },
     { name: 'Picnic table', title: 'Mini picnic table for toys or plants', size: 'About 14 in long and 9 in tall', time: 'One afternoon',
       need: ['One 1x10 pine board, 2 ft long', 'One 1x4 pine board, 8 ft long', 'One 1x2 pine board, 3 ft long', 'About 30 wood screws, 1 1/4 in, and wood glue'],
       steps: ['Cut two ends 8 in long from the 1x10. These are the legs. Stand them about 10 in apart.',
@@ -56003,7 +56035,39 @@ window.ChairTD = (function () {
         'Cut two bench supports 16 in long from the 1x2.',
         'Glue and screw one bench support across each end, 4 in up from the floor, sticking out the same on both sides.',
         'Screw the three top pieces across the tops of the ends, then a bench piece onto each pair of support ends.',
-        'Sand everything smooth. Paint or stain it for a porch or a toy picnic.'] }
+        'Sand everything smooth. Paint or stain it for a porch or a toy picnic.'] },
+    { name: 'Planter box', size: 'About 16 in long, 7 in wide and 5 1/2 in tall', time: 'One afternoon',
+      need: ['One 1x6 pine board, 6 ft long', 'About 24 outdoor wood screws, 1 1/4 in', 'Wood glue and sandpaper', 'Drill with a 1/4 in bit (grown-up)', 'Potting soil and seeds or small plants'],
+      steps: ['Cut two sides 16 in long, one bottom 14 1/2 in long and two ends 5 1/2 in long.',
+        'A grown-up drills four 1/4 in holes in the bottom so water can drain.',
+        'Stand the two ends against the ends of the bottom piece. Glue and screw them on.',
+        'Glue and screw the two sides along the front and back, covering the edges of the bottom and the ends.',
+        'Sand everything. Paint the outside only, so the paint stays away from the soil.',
+        'Fill it with potting soil, plant seeds or small plants, water them and set the box in the sun.'] },
+    { name: 'Bird feeder', title: 'Hanging bird feeder', size: 'About 12 in long and 9 in wide', time: 'One afternoon',
+      need: ['One 1x10 pine board, 1 ft long', 'One 1x2 pine board, 4 ft long', 'About 16 small wood screws or nails', 'Four small screw eyes and about 4 ft of strong cord', 'Wood glue and sandpaper', 'Drill with a 1/4 in bit (grown-up)'],
+      steps: ['Cut the tray 12 in long from the 1x10.',
+        'A grown-up drills a few 1/4 in holes in the tray so rain can drain.',
+        'Cut two rims 12 in long and two rims 7 3/4 in long from the 1x2.',
+        'Glue and screw or nail the rims along the top edges of the tray to make a low wall.',
+        'A grown-up starts a small hole at the top of each corner. Twist in the screw eyes and tie a cord from each one up to a single knot.',
+        'Leave the inside bare. Hang it from a branch you can see from a window, and fill it with birdseed.'] },
+    { name: 'Toy crate', size: 'About 18 in long, 11 in wide and 11 in tall', time: 'One afternoon',
+      need: ['One 1x12 pine board, 4 ft long', 'One 1x4 pine board, 6 ft long', 'About 24 wood screws, 1 1/4 in', 'Wood glue and sandpaper', 'Drill and jigsaw for the hand holes (grown-up)'],
+      steps: ['Cut two ends 11 in long and the bottom 16 1/2 in long from the 1x12.',
+        'A grown-up cuts a hand hole near the top of each end with the drill and jigsaw. Sand the holes smooth.',
+        'Stand the ends up. Glue and screw the bottom between them, flush with their bottom edges.',
+        'Cut four slats 18 in long from the 1x4. Screw two along each side, one low and one near the top.',
+        'Sand every edge and corner well so there are no splinters, then paint or stain.',
+        'Leave it without a lid. An open crate can\'t close on fingers.'] },
+    { name: 'Tic-tac-toe board', size: 'About 11 in square', time: 'One afternoon',
+      need: ['One 1x10 pine board, 1 ft long', 'One 1x2 pine board, 4 ft long', 'Ten wooden discs about 2 in across (craft store)', 'Wood glue, sandpaper, a ruler and two colors of paint'],
+      steps: ['Cut a square from the 1x10, 9 1/4 in long, so it is as long as it is wide.',
+        'Cut two frame pieces 9 1/4 in long and two 10 3/4 in long from the 1x2.',
+        'Glue the frame pieces around the edges of the square, the two long ones last. Tape them until the glue dries.',
+        'Measure and draw two lines each way to make nine squares, about 3 in each. Paint over the lines.',
+        'Paint five discs with a red X and five with a blue O. Let them dry overnight.',
+        'Sand the edges smooth, then play. The frame keeps the pieces on the board.'] }
   ];
   function openPlan(ci) {
     var pl = PLANS[((ci % PLANS.length) + PLANS.length) % PLANS.length];
@@ -56193,7 +56257,7 @@ window.ChairTD = (function () {
       b.textContent = enough ? cost[k] : 'AD'; b.className = 'badge' + (enough ? '' : ' ad');
     });
     $('#play-btn .lv').textContent = 'Level ' + G.level;
-    $('#ws-btn .cnt').textContent = G.restored + '/' + PARTS.length;
+    $('#ws-btn .cnt').textContent = inYard() ? 'Yard ' + (G.restored - PARTS.length) + '/' + YARD.length : G.restored + '/' + PARTS.length;   // v1.3.0
     var wb = weekBest(); $('#wk-btn .wkt').textContent = wb == null ? 'New' : fmt(wb);
   }
 
@@ -56622,7 +56686,7 @@ window.ChairTD = (function () {
   var BPSTORE = BP.Store('plankpop');
   var kitFlags = BP.Flags(CONFIG.flags, BPSTORE);
   function kf(name) { return kitFlags.on(name); }
-  BP.init(BPSTORE, { id: 'plank-pop', name: 'Plank Pop', version: '1.2.0', pkg: 'com.bluepickles.plankpop' });
+  BP.init(BPSTORE, { id: 'plank-pop', name: 'Plank Pop', version: '1.3.0', pkg: 'com.bluepickles.plankpop' });
   // prototype restore: lists what the save file says. Real builds plug in Google Play Billing here.
   BP.iap.setProvider({ restore: function (cb) { cb(G.noAds ? ['remove_ads'] : []); } });
   if (G.noAds) BP.iap.grant('remove_ads');
@@ -56900,16 +56964,38 @@ window.ChairTD = (function () {
     { name: 'Shelf and paint', cost: 125, svg: '<rect x="226" y="58" width="78" height="6" fill="#8a5d31"/><rect x="234" y="40" width="16" height="18" fill="#e5484d"/><rect x="256" y="44" width="16" height="14" fill="#3d7df0"/><rect x="278" y="38" width="16" height="20" fill="#f5d90a"/>' },
     { name: 'Shop sign', cost: 150, svg: '<rect x="96" y="6" width="128" height="22" rx="3" fill="#ffb224"/><text x="160" y="22" text-anchor="middle" style="font-family:var(--bp-font-display),sans-serif" font-size="13" fill="#2b1a00">PLANK POP</text>' }
   ];
+  // v1.3.0: a second place to fix up with bolts once the workshop is done
+  var picket = '';
+  for (var fx = 2; fx < 320; fx += 16) picket += '<path d="M' + fx + ' 170V126l5-6 5 6V170Z"/>';
+  var YARD = [
+    { name: 'Grass', cost: 120, svg: '<rect y="166" width="320" height="74" fill="#5a9e4b"/><path d="M0 172H320" stroke="#4a8a3d" stroke-width="3"/>' },
+    { name: 'Blue sky', cost: 140, svg: '<rect width="320" height="166" fill="#8ecae6"/><circle cx="278" cy="40" r="18" fill="#ffd166"/>' },
+    { name: 'Fence', cost: 160, svg: '<g fill="#efe6cf" stroke="rgba(40,22,8,.35)">' + picket + '</g><path d="M0 136H320M0 158H320" stroke="#d8ccb0" stroke-width="5"/>' },
+    { name: 'Tree', cost: 180, svg: '<rect x="40" y="70" width="18" height="100" fill="#7a4a24"/><circle cx="49" cy="58" r="40" fill="#3f8f4a"/><circle cx="22" cy="80" r="24" fill="#3a8343"/><circle cx="78" cy="78" r="26" fill="#45994f"/>' },
+    { name: 'Garden bed', cost: 200, svg: '<rect x="200" y="196" width="104" height="20" fill="#8a5d31"/><rect x="204" y="192" width="96" height="6" fill="#5a3b22"/><g fill="#3f8f4a"><circle cx="216" cy="186" r="6"/><circle cx="244" cy="184" r="7"/><circle cx="272" cy="186" r="6"/><circle cx="292" cy="185" r="5"/></g><g fill="#e5484d"><circle cx="216" cy="182" r="3"/><circle cx="272" cy="182" r="3"/></g><circle cx="244" cy="179" r="3" fill="#f5d90a"/>' },
+    { name: 'Picnic table', cost: 220, svg: '<rect x="104" y="180" width="76" height="8" rx="1" fill="#c9a06a"/><path d="M114 188L106 214M170 188L178 214" stroke="#8a5d31" stroke-width="6"/><rect x="96" y="200" width="92" height="6" fill="#b9824a"/>' },
+    { name: 'Birdhouse', cost: 240, svg: '<rect x="250" y="128" width="6" height="56" fill="#6f4627"/><rect x="240" y="104" width="26" height="24" fill="#d7a566"/><polygon points="236,106 253,90 270,106" fill="#a8452f"/><circle cx="253" cy="116" r="4" fill="#2b1d12"/>' },
+    { name: 'Treehouse', cost: 270, svg: '<rect x="18" y="96" width="64" height="6" fill="#a8743f"/><rect x="28" y="66" width="42" height="30" fill="#d7a566"/><polygon points="24,66 49,46 74,66" fill="#a8452f"/><rect x="42" y="74" width="12" height="12" fill="#9fd3e6"/><path d="M76 102V168M90 102V168M76 116H90M76 132H90M76 148H90" stroke="#8a5d31" stroke-width="3"/>' },
+    { name: 'String lights', cost: 300, svg: '<path d="M0 14Q80 40 160 20T320 16" stroke="#333" stroke-width="1.5" fill="none"/><g><circle cx="24" cy="20" r="4" fill="#ffd166"/><circle cx="64" cy="27" r="4" fill="#f06fa8"/><circle cx="104" cy="28" r="4" fill="#46c46f"/><circle cx="144" cy="22" r="4" fill="#3d7df0"/><circle cx="184" cy="15" r="4" fill="#ffd166"/><circle cx="224" cy="11" r="4" fill="#e5484d"/><circle cx="264" cy="13" r="4" fill="#9b5de5"/><circle cx="304" cy="16" r="4" fill="#26c0c9"/></g>' }
+  ];
+  var ALLPARTS = PARTS.concat(YARD);
+  function inYard() { return G.restored >= PARTS.length; }
   var TOOLS = [
     { id: 'vise', name: 'Vise', note: 'Clamped boards from level 8', svg: '<rect x="76" y="118" width="26" height="14" fill="#5d6b6e"/><rect x="72" y="111" width="12" height="9" fill="#8a999c"/><rect x="96" y="108" width="3" height="10" fill="#8a999c"/>' },
     { id: 'key', name: 'Key ring', note: 'Padlocked clamps from level 12', svg: '<circle cx="140" cy="122" r="6" fill="none" stroke="#f5c542" stroke-width="2.5"/><path d="M146 122h14M154 122v6M159 122v4" stroke="#f5c542" stroke-width="2.5"/>' },
     { id: 'glue', name: 'Glue pot', note: 'Glued boards from level 16', svg: '<rect x="196" y="114" width="16" height="18" rx="3" fill="#f5d90a" stroke="#8a7a00" stroke-width="1"/><rect x="198" y="109" width="12" height="6" rx="1.5" fill="#c8423b"/><path d="M204 119c3 3 4 4.5 0 7.5-4-3-3-4.5 0-7.5z" fill="#fff6c9"/>' }
   ];
   function sceneSVG(highlight) {
+    if (inYard()) return yardSVG(highlight);
     var next = G.restored, s = '<rect width="320" height="240" fill="#17201f"/>';
     PARTS.forEach(function (p, i) { s += '<g class="part ' + (i < G.restored ? '' : (highlight && i === next ? 'locked next' : 'locked')) + '">' + p.svg + '</g>'; });
     TOOLS.forEach(function (t) { s += '<g class="part' + (G.tools[t.id] ? '' : ' locked') + '">' + t.svg + '</g>'; });
     return '<svg viewBox="0 0 320 240" role="img" aria-label="Workshop scene, ' + G.restored + ' of ' + PARTS.length + ' parts restored">' + s + '</svg>';
+  }
+  function yardSVG(highlight) {
+    var k = G.restored - PARTS.length, s = '<rect width="320" height="240" fill="#17201f"/>';
+    YARD.forEach(function (p, i) { s += '<g class="part ' + (i < k ? '' : (highlight && i === k ? 'locked next' : 'locked')) + '">' + p.svg + '</g>'; });
+    return '<svg viewBox="0 0 320 240" role="img" aria-label="Backyard scene, ' + Math.max(0, k) + ' of ' + YARD.length + ' parts fixed up">' + s + '</svg>';
   }
   var wsTab = 'restore';
   function setTab(t) {
@@ -56918,23 +57004,24 @@ window.ChairTD = (function () {
     $('#ws-pane-restore').hidden = t !== 'restore'; $('#ws-pane-build').hidden = t !== 'build';
   }
   function renderWorkshop() {
-    var next = G.restored;
+    var next = G.restored, yard = inYard(), base = yard ? PARTS.length : 0, list = yard ? YARD : PARTS;
     $('#ws-scene').innerHTML = sceneSVG(true);
-    var rows = PARTS.map(function (p, i) {
-      var st = i < G.restored ? 'Restored' : p.cost + ' bolts';
+    var rows = yard ? '<div class="ws-row done"><span class="nm">Workshop<small>All 9 parts restored. Now fix up the backyard.</small></span><span class="st">Done</span></div>' : '';
+    rows += list.map(function (p, j) {
+      var i = base + j, st = i < G.restored ? (yard ? 'Fixed up' : 'Restored') : p.cost + ' bolts';
       return '<div class="ws-row' + (i < G.restored ? ' done' : (i === next ? ' next' : '')) + '"><span class="nm">' + p.name + '</span><span class="st">' + st + '</span></div>';
     }).join('');
-    rows += TOOLS.map(function (t) {
+    if (!yard) rows += TOOLS.map(function (t) {
       var have = G.tools[t.id];
       return '<div class="ws-row' + (have ? ' done' : '') + '"><span class="nm">' + t.name + '<small>' + t.note + '</small></span><span class="st">' + (have ? 'Unlocked' : 'Locked') + '</span></div>';
     }).join('');
     $('#ws-list').innerHTML = rows;
     var btn = $('#ws-restore');
-    if (next >= PARTS.length) { btn.textContent = 'Workshop complete'; btn.disabled = true; }
+    if (next >= ALLPARTS.length) { btn.textContent = 'Backyard complete'; btn.disabled = true; }
     else {
-      var p = PARTS[next], need = p.cost - G.bolts;
+      var p = ALLPARTS[next], need = p.cost - G.bolts;
       btn.disabled = need > 0;
-      btn.textContent = need > 0 ? p.name + ': ' + need + ' more bolts to go' : 'Restore ' + p.name + ' (' + p.cost + ' bolts)';
+      btn.textContent = need > 0 ? p.name + ': ' + need + ' more bolts to go' : (yard ? 'Add the ' + p.name.toLowerCase() : 'Restore ' + p.name) + ' (' + p.cost + ' bolts)';
     }
     // build tab: current project plus finished ones
     var done = Math.floor((G.level - 1) / 10), pc = (G.level - 1) % 10, cur = PROJECTS[done % PROJECTS.length];
@@ -56959,8 +57046,10 @@ window.ChairTD = (function () {
     updateHud();
   }
   $('#ws-restore').addEventListener('click', function () {
-    var p = PARTS[G.restored]; if (!p || G.bolts < p.cost) return;
+    var p = ALLPARTS[G.restored]; if (!p || G.bolts < p.cost) return;
     G.bolts -= p.cost; G.restored++; persist(); track('workshop_restore', { part: p.name }); sfx('piece'); renderWorkshop();
+    if (G.restored === PARTS.length) modal({ title: 'Workshop restored', mascot: 'cheer', body: 'Every part of the workshop is back. Next, fix up the backyard with your bolts.', buttons: [{ label: 'Let\'s go', kind: 'primary' }] });
+    else if (G.restored === ALLPARTS.length) modal({ title: 'Backyard finished', mascot: 'cheer', body: 'The treehouse, the garden and the lights are all done. Nice work!', buttons: [{ label: 'Great', kind: 'primary' }] });
   });
   $('#ws-pane-build').addEventListener('click', function (e) {
     var b = e.target.closest('[data-td]'); if (b) { startTeardown(b.dataset.td); return; }
@@ -57075,7 +57164,7 @@ window.ChairTD = (function () {
   // the "Game Room" link is for the web preview only; the Android app has no Game Room to go back to
   function hideGameRoom() { var a = document.getElementById('pp-gameroom'); if (a) a.remove(); }
   if (NATIVE) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hideGameRoom); else hideGameRoom(); }
-  window.PP = { openPlan: openPlan, PLANS: PLANS, tdUnlocked: tdUnlocked, howtoOn: function () { return howtoOn(); }, back: back, winReward: winReward, sanitize: sanitize, fmt: fmt, E: E, G: G, startLevel: startLevel, startTeardown: startTeardown, win: win, lose: lose, openShop: openShop, openSettings: openSettings, openDaily: openDaily, openWeekly: openWeekly, buy: buy, gate: gate, useBooster: useBooster, get state() { return S; }, get level() { return L; }, get mode() { return mode; } };
+  window.PP = { openPlan: openPlan, PLANS: PLANS, PROJECTS: PROJECTS, YARD: YARD, tdUnlocked: tdUnlocked, howtoOn: function () { return howtoOn(); }, back: back, winReward: winReward, sanitize: sanitize, fmt: fmt, E: E, G: G, startLevel: startLevel, startTeardown: startTeardown, win: win, lose: lose, openShop: openShop, openSettings: openSettings, openDaily: openDaily, openWeekly: openWeekly, buy: buy, gate: gate, useBooster: useBooster, get state() { return S; }, get level() { return L; }, get mode() { return mode; } };
 })();
 
 </script>

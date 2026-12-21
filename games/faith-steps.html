@@ -552,7 +552,7 @@ html.bp-app, body.bp-app {
 .fs-stone.here { border-color: var(--bp-accent); border-width: 4px; }
 .fs-stonenum { font: 800 20px/1 var(--bp-font-display); }
 .fs-stonestars { font: 700 11px/1 var(--bp-font-display); opacity: .85; }
-.fs-jpip { position: absolute; transform: translateX(-50%); pointer-events: none; transition: left .45s ease, top .45s ease; z-index: 2; }
+.fs-jpip { position: absolute; transform: translate(-50%, -100%); pointer-events: none; transition: left .45s ease, top .45s ease; z-index: 2; }
 .fs-jpip svg { width: 46px; height: auto; display: block; }
 @media (prefers-reduced-motion: reduce) { .fs-jpip { transition: none; } }
 
@@ -1535,6 +1535,7 @@ FS.BOSS_MODE = 'F';
   FS.par = function (units) { return 1 + Math.floor(units / 12); };
   FS.starsFor = function (mistakes, hints, par) { var m = mistakes + hints; return m === 0 ? 3 : (m <= par ? 2 : 1); };
   FS.selfStars = function (grade, peeks, par) { var s = grade === 'got' ? 3 : grade === 'almost' ? 2 : 1; return peeks > par ? Math.min(s, 2) : s; };
+  FS.showMs = function (words) { var w = typeof window !== 'undefined' && typeof window.FS_SHOW_MS === 'number' ? window.FS_SHOW_MS : 0; return w || Math.max(2500, 600 * (+words || 0)); };   // how long Show it keeps a hidden phrase up on a phone with no voice
   FS.repeatStars = function (replays, steps) { var r = steps ? replays / steps : 0; return r <= 0.15 ? 3 : r <= 0.5 ? 2 : 1; };
   FS.xpFor = function (stars, improved, daily) { return 10 * stars + (improved ? 5 : 0) + (daily ? 10 : 0); };
   /* replays pay nothing (Ryan's studio rule, 2026-11-27): XP the first time you beat a level, plus more for each new star.
@@ -2129,6 +2130,12 @@ FS.BOSS_MODE = 'F';
     }
     return scan(2) || scan(3);
   };
+  /* v0.7.1: the daily never asks for a level this child has not opened yet in that mode (a new child got Hard on a Sunday) */
+  FS.dailyTierCap = function (prog, mode, locks) {
+    if (locks === false) return 3;
+    for (var t = 3; t > 1; t--) for (var a = 1; a <= FS.N; a++) if (prog && prog[a] && prog[a][mode] && FS.tierOpen(prog, a, mode, t, true, true)) return t;
+    return 1;
+  };
   /* the journey: one step per article; the current step is the first one not mastered (13 means all done) */
   FS.journeyStep = function (prog) { for (var a = 1; a <= FS.N; a++) if (!FS.articleMastered(prog, a)) return a - 1; return FS.N; };
   FS.cleanJourney = function (raw) { return { seen: clampInt(raw && raw.seen, 0, FS.N) }; };
@@ -2506,7 +2513,7 @@ FS.BOSS_MODE = 'F';
     function render() {
       var s = steps[idx], box = ctx.body, myRender = ++renderNo; box.innerHTML = ''; busy = false; autoTries = 0; sayRef = null;
       listened = false; peeked = !s.hidden;
-      box.appendChild(el('div', 'bp-sub fs-help', [auto ? (ctx.autoMic() ? 'Listen, then say the phrase back. The microphone opens by itself.' : tts ? 'Tap Listen, then tap Say it and say the phrase.' : 'Tap Say it and say the phrase.') : tts ? 'Tap Listen, then say it out loud.' : 'No voice on this device. Read it out loud, then say it again.']));
+      box.appendChild(el('div', 'bp-sub fs-help', [auto ? (ctx.autoMic() ? 'Listen, then say the phrase back. The microphone opens by itself.' : tts ? 'Tap Listen, then tap Say it and say the phrase.' : 'Tap Say it and say the phrase.') : tts ? 'Tap Listen, then say it out loud.' : s.hidden ? 'No voice on this device. Tap Show it, read the phrase, then say it from memory.' : 'No voice on this device. Read it out loud, then say it again.']));
       if (micNote) box.appendChild(el('div', 'bp-small fs-center fs-micnote', ['Microphone off: ' + micNote]));
       box.appendChild(el('div', 'bp-row bp-center', [ui.chip('Phrase ' + (idx + 1) + ' of ' + steps.length)]));
       var card = el('div', 'bp-card fs-card fs-big', [peeked ? s.text : '• • •']), status = el('div', 'bp-sub fs-help fs-status', [' ']);
@@ -2515,7 +2522,10 @@ FS.BOSS_MODE = 'F';
       function reveal(mask) { card.innerHTML = ''; card.appendChild(words(s, mask)); peeked = true; }
       var listen = ui.button(tts ? 'Listen' : 'Show it', { kind: 'teal', size: 'lg', icon: 'play', block: true, onClick: function () {
         if (listened) replays++; listened = true;
-        if (tts) ctx.speak(s.text); else if (!peeked) { peeked = true; replays++; card.textContent = s.text; }
+        /* v0.7.1: with no voice, Show it flashes a hidden phrase and hides it again, so it works like Listen: the first look is free and
+           each look after it counts as a replay. It used to count every first look, so Medium and Hard could never reach 2 stars without a voice. */
+        if (tts) ctx.speak(s.text);
+        else if (s.hidden) { card.textContent = s.text; var shownAt = renderNo; setTimeout(function () { if (ctx.alive() && shownAt === renderNo && !peeked) card.textContent = '\u2022 \u2022 \u2022'; }, FS.showMs(s.toks.length)); }
         if (done) done.disabled = false;
       } });
       listen.setAttribute('data-act', 'listen');
@@ -2677,7 +2687,7 @@ FS.BOSS_MODE = 'F';
 
   /* ---------- config: every feature behind a flag; money flags stay false in beta ---------- */
   var CONFIG = {
-    APP_VERSION: '0.7.0',
+    APP_VERSION: '0.7.1',
     REMOTE_FEATURES_URL: '',
     flags: {
       modeLetters: true, modeBlanks: true, modeOrder: true, modeRepeat: true,
@@ -2947,7 +2957,7 @@ FS.BOSS_MODE = 'F';
 
   /* ---------- home ---------- */
   /* today's puzzle; a Repeat daily becomes Order on a device that cannot check speech, so the perfect streak never depends on self-grading */
-  function dailyToday(t) { var pz = FS.dailyPuzzle(t, { repeat: flags.on('dailyRepeat') }); if (pz.mode === 'R' && !asrOn()) pz.mode = 'O'; return pz; }
+  function dailyToday(t) { var pz = FS.dailyPuzzle(t, { repeat: flags.on('dailyRepeat') }); if (pz.mode === 'R' && !asrOn()) pz.mode = 'O'; pz.tier = Math.min(pz.tier, FS.dailyTierCap(P.prog, pz.mode, flags.on('tierLocks'))); return pz; }
   function dailyCard() {
     var t = today(), pz = dailyToday(t), log = P.log[t];
     var card = div('bp-card fs-card fs-daily tap', [
@@ -2959,10 +2969,28 @@ FS.BOSS_MODE = 'F';
     return card;
   }
   /* ---------- v0.7.0: Play next — one big button that picks the child's next round ---------- */
-  function nextStep() { return FS.nextStep(P.prog, shownModes(), { locks: flags.on('tierLocks'), bossLock: flags.on('bossLock'), bossModes: enabledModes() }); }
-  function nextCfg() {
-    var s = nextStep(); if (!s) return null;
-    return { art: s.art, mode: s.mode, tier: s.tier, pnext: true, seed: s.art * 1000 + s.mode.charCodeAt(0) * 7 + s.tier + Math.floor(Math.random() * 5000) };
+  function packOf(id) { return FS.PACKS.filter(function (x) { return x.id === id; })[0] || null; }
+  /* pk: a pack id for Play next inside that pack (v0.7.1); none for the 13 articles */
+  function nextStep(pk) {
+    var pack = pk ? packOf(pk) : null, o = { locks: flags.on('tierLocks'), bossLock: flags.on('bossLock'), bossModes: enabledModes() };
+    if (pk && !pack) return null;
+    if (pack) o.ids = pack.list.map(function (p) { return p.id; });
+    return FS.nextStep(pack ? P.pack : P.prog, shownModes(), o);
+  }
+  function nextCfg(pk) {
+    var s = nextStep(pk), r = Math.floor(Math.random() * 5000); if (!s) return null;
+    return pk ? { mine: s.art, art: 0, mode: s.mode, tier: s.tier, pnext: pk, seed: FS.mineSeed(s.art) + s.mode.charCodeAt(0) * 7 + s.tier + r }
+      : { art: s.art, mode: s.mode, tier: s.tier, pnext: true, seed: s.art * 1000 + s.mode.charCodeAt(0) * 7 + s.tier + r };
+  }
+  function nextLabel(s, pk) { return (pk ? (FS.packPassage(s.art) || { title: 'Passage' }).title : 'Article ' + s.art) + ' · ' + FS.MODE_META[s.mode].name + ' · ' + FS.TIER_NAMES[s.tier]; }
+  function nextButton(s, pk) {
+    var btn = h('button', { class: 'fs-next', type: 'button', 'data-act': 'play-next', 'aria-label': 'Play next: ' + nextLabel(s, pk).split(' · ').join(', ') }, [
+      div('fs-nextpip', []),
+      div('fs-nexttext', [div('fs-nextbig', ['Play next']), div('fs-nextsub', [nextLabel(s, pk)])])
+    ]);
+    btn.firstChild.innerHTML = BP.mascot('happy', { size: 64 });
+    btn.addEventListener('click', function () { BP.sfx.play('tap'); var c = nextCfg(pk); if (c) begin(c); });
+    return btn;
   }
   function playNextCard() {
     var s = nextStep();
@@ -2971,13 +2999,7 @@ FS.BOSS_MODE = 'F';
       if (flags.on('passagePacks')) done.addEventListener('click', function () { BP.sfx.play('tap'); screenMine(); });
       return done;
     }
-    var btn = h('button', { class: 'fs-next', type: 'button', 'data-act': 'play-next', 'aria-label': 'Play next: Article ' + s.art + ', ' + FS.MODE_META[s.mode].name + ', ' + FS.TIER_NAMES[s.tier] }, [
-      div('fs-nextpip', []),
-      div('fs-nexttext', [div('fs-nextbig', ['Play next']), div('fs-nextsub', ['Article ' + s.art + ' · ' + FS.MODE_META[s.mode].name + ' · ' + FS.TIER_NAMES[s.tier]])])
-    ]);
-    btn.firstChild.innerHTML = BP.mascot('happy', { size: 64 });
-    btn.addEventListener('click', function () { BP.sfx.play('tap'); var c = nextCfg(); if (c) begin(c); });
-    return btn;
+    return nextButton(s, null);
   }
   function journeyCard() {
     var st = FS.journeyStep(P.prog);
@@ -3136,7 +3158,7 @@ FS.BOSS_MODE = 'F';
       window.speechSynthesis.speak(u);
     } catch (e) { fire(); }
   }
-  function goBack(cfg) { if (cfg.tutorial && cfg.after) cfg.after(); else if (cfg.review || cfg.pnext) screenHome(); else if (cfg.mine) screenArticle(cfg.mine); else if (cfg.relay) screenRelay(); else if (cfg.daily) screenDaily(); else screenArticle(cfg.art); }
+  function goBack(cfg) { if (cfg.tutorial && cfg.after) cfg.after(); else if (typeof cfg.pnext === 'string') screenPack(cfg.pnext); else if (cfg.review || cfg.pnext) screenHome(); else if (cfg.mine) screenArticle(cfg.mine); else if (cfg.relay) screenRelay(); else if (cfg.daily) screenDaily(); else screenArticle(cfg.art); }
   function startRound(cfg) {
     var toks = FS.tokens(cfg.tutorial ? TUT_TEXT : cfg.mine ? textFor(cfg.mine) : FS.ARTICLES[cfg.art - 1]);
     var st = { mistakes: 0, hints: 0 }, alive = true, finished = false;
@@ -3229,9 +3251,9 @@ FS.BOSS_MODE = 'F';
     var body = div('bp-col', [div('bp-center', [ui.stars(stars, { size: 'lg', pop: true })]), div('bp-num fs-line', [lines.join('')]),
       div('bp-row bp-center bp-wrap', [ui.chip('+' + xp + ' XP'), firstDaily ? ui.chip('Streak ' + FS.streakEffective(P.streak, t)) : null, firstDaily && flags.on('perfectStreak') ? ui.chip('Perfect ' + FS.streakEffective(P.perfect, t), { gold: true }) : null]),
       cfg.daily && !firstDaily ? div('bp-small', ['Practice replay. Only your first try each day scores, so this one earns no XP.']) : null,
-      !cfg.daily && !cfg.review && !xp && !r.selfGraded ? div('bp-small', ['No new stars this time, so no XP. Beat your best to earn more.']) : null,
+      !cfg.daily && !cfg.review && !xp ? div('bp-small', ['No new stars this time, so no XP. Beat your best to earn more.']) : null,
       r.note ? div('bp-small bp-center', [r.note]) : null,
-      r.selfGraded ? div('bp-small', ['This round is checked by you, so it counts for practice only.']) : null]);
+      r.selfGraded ? div('bp-small', ['You checked this round yourself. Honest answers help your stars show what you really know.']) : null]);
     if (flags.on('doubleXP') && xp > 0) {
       var dbl = ui.button('Double XP', { kind: 'gold', block: true, size: 'sm', onClick: function () { gate('doublexp', 'Double XP', function () { if (dbl.disabled) return; dbl.disabled = true; addXP(xp); ui.toast('Double XP! +' + xp); }); } });
       body.appendChild(dbl);
@@ -3240,8 +3262,8 @@ FS.BOSS_MODE = 'F';
     var buttons = [];
     var nextDue = cfg.review ? FS.srsDue(P.srs, today(), FS.SRS_DAILY_MAX, hardOn()).filter(function (d) { return d.art !== cfg.art; }) : [];
     if (nextDue.length) buttons.push({ label: 'Next review (' + nextDue.length + ' left)', kind: 'primary', size: 'lg', onClick: function () { startReview(); } });
-    var pk = cfg.mine ? cfg.mine : cfg.art, pp = cfg.mine ? mProg(cfg.mine) : P.prog, nx = cfg.pnext ? nextCfg() : null;
-    if (nx) buttons.push({ label: 'Play next', kind: 'primary', size: 'lg', onClick: function () { begin(nextCfg() || nx); } });
+    var pk = cfg.mine ? cfg.mine : cfg.art, pp = cfg.mine ? mProg(cfg.mine) : P.prog, pnk = typeof cfg.pnext === 'string' ? cfg.pnext : null, nx = cfg.pnext ? nextCfg(pnk) : null;
+    if (nx) buttons.push({ label: 'Play next', kind: 'primary', size: 'lg', onClick: function () { begin(nextCfg(pnk) || nx); } });
     if (!cfg.pnext && !cfg.daily && !cfg.review && cfg.tier < 3 && (cfg.mode === 'W' ? FS.wbTierOpen(P.wbank, cfg.art, cfg.tier + 1, flags.on('tierLocks')) : FS.tierOpen(pp, pk, cfg.mode, cfg.tier + 1, flags.on('tierLocks'), bossOKp(pp, pk)))) buttons.push({ label: 'Next: ' + FS.TIER_NAMES[cfg.tier + 1], kind: 'primary', size: 'lg', onClick: function () { begin(Object.assign({}, cfg, { tier: cfg.tier + 1, seed: cfg.seed + 13 })); } });
     buttons.push({ label: 'Try again', kind: buttons.length ? 'teal' : 'primary', icon: 'retry', onClick: function () { startRound(Object.assign({}, cfg, { seed: cfg.daily ? cfg.seed : cfg.seed + 7919 })); } });
     buttons.push({ label: cfg.daily ? 'Back' : 'Done', kind: 'ghost', onClick: function () { goBack(cfg); } });
@@ -3711,10 +3733,12 @@ FS.BOSS_MODE = 'F';
     });
   }
   function screenPack(id) {
-    var pk = FS.PACKS.filter(function (x) { return x.id === id; })[0];
+    var pk = packOf(id);
     if (!pk || !flags.on('passagePacks')) { screenMine(); return; }
     show('pack', function () {
-      var kids = [div('bp-sub', [pk.note])];
+      var kids = [div('bp-sub', [pk.note])], ps = flags.on('playNext') ? nextStep(pk.id) : null;
+      if (ps) kids.unshift(nextButton(ps, pk.id));
+      else if (flags.on('playNext')) kids.push(div('bp-card fs-card fs-center', [div('bp-h3', ['Every passage here has 3 stars!'])]));
       pk.list.forEach(function (p) {
         var total = FS.articleTotal(P.pack, p.id), pct = FS.pctOf(total, FS.perArticle()), done = FS.articleMastered(P.pack, p.id);
         var card = div('bp-card fs-card tap bp-col', [div('bp-row', [div('bp-h3 bp-grow', [p.title]), done ? ui.chip('Mastered', { gold: true }) : ui.chip(pct + '%')]), bar(pct), div('bp-small', [p.ref + ' · ' + FS.tokens(p.text).length + ' words'])]);
@@ -3726,11 +3750,12 @@ FS.BOSS_MODE = 'F';
 
   /* ---------- v0.7.0: the journey map — 13 stones on a winding path, the mascot walks to the next one ---------- */
   var J_ROW = 92;   // px between stones
-  function jPos(i) { return { x: [22, 50, 78, 50][i % 4], y: 46 + i * J_ROW }; }   // x in % of the width, y in px from the top
+  var J_TOP = 80;   // room above the first stone for the mascot standing on it
+  function jPos(i) { return { x: [22, 50, 78, 50][i % 4], y: J_TOP + i * J_ROW }; }   // x in % of the width, y in px from the top
   function screenJourney() {
     show('journey', function () {
       var step = FS.journeyStep(P.prog), from = Math.min(P.journey.seen, step);
-      var H = 46 * 2 + (FS.N - 1) * J_ROW, map = div('fs-jmap'); map.style.height = H + 'px';
+      var H = J_TOP + 46 + (FS.N - 1) * J_ROW, map = div('fs-jmap'); map.style.height = H + 'px';
       var pts = []; for (var i = 0; i < FS.N; i++) { var q = jPos(i); pts.push(q.x + ',' + q.y); }
       map.innerHTML = '<svg class="fs-jpath" viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.join(' ') + '" vector-effect="non-scaling-stroke"/></svg>';
       for (var a = 1; a <= FS.N; a++) (function (a) {
@@ -3741,7 +3766,7 @@ FS.BOSS_MODE = 'F';
         map.appendChild(stone);
       })(a);
       var walker = div('fs-jpip', []); walker.innerHTML = BP.mascot(step > from ? 'cheer' : 'happy', { size: 56, idle: step <= from });
-      function place(i) { var q = jPos(Math.min(i, FS.N - 1)); walker.style.left = q.x + '%'; walker.style.top = (q.y - 50) + 'px'; walker.setAttribute('data-at', String(i)); }
+      function place(i) { var q = jPos(Math.min(i, FS.N - 1)); walker.style.left = q.x + '%'; walker.style.top = (q.y - 28) + 'px';   /* v0.7.1: the mascot stands on top of its stone; it used to cover the stone's number */ walker.setAttribute('data-at', String(i)); }
       place(from); map.appendChild(walker);
       if (step > from) {   // the mascot walks from the last stone this child saw to the new one, one stone at a time
         var at = from, walk = function () { if (!walker.isConnected || at >= step) return; at++; place(at); BP.sfx.play(at >= step && step >= FS.N ? 'unlock' : 'tap'); setTimeout(walk, 520); };

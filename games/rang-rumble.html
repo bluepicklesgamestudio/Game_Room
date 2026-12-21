@@ -126,7 +126,7 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
   <div class="panel">
     <div>
       <h1>Rang Rumble</h1>
-      <p class="byline">Blue Pickles · garden boomerang brawl · v9</p>
+      <p class="byline">Blue Pickles · garden boomerang brawl · v10</p>
       <p class="earned" id="menuNote" hidden></p>
     </div>
     <p class="hint">Turn your phone sideways for the best view.</p>
@@ -147,7 +147,7 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
     <b>Carnival booth:</b> cardboard critters slide along the top of the arena. Hit one with your rang to win a random power-up. Gold stars give a shield too.<br>
     <b>Knocked out?</b> The rest of the round speeds up so you're back in quickly. New to it? Try <b>Beginner</b> CPUs, who mostly go after each other.<br>
     <b>2 vs 2:</b> Pip and Bramble (Team Sun) take on Lulu and Beck (Team Sky). Teammates' rangs and slashes pass right through you.<br>
-    <b>3 lives:</b> everyone gets 3 lives a round. <b>King of the hill:</b> stand in the glowing ring to score; first to 10 seconds takes the round, and knocked-out critters pop back in. <b>Rang tag:</b> only the critter who's it can hit, and a hit passes it on. Whoever is it when the fuse runs out pops.<br>
+    <b>3 lives:</b> everyone gets 3 lives a round. If time runs out, whoever has the most lives left takes it. <b>King of the hill:</b> stand in the glowing ring to score; first to 10 seconds takes the round, and knocked-out critters pop back in. <b>Rang tag:</b> only the critter who's it can hit, and a hit passes it on. Whoever is it when the fuse runs out pops.<br>
     <b>Traits:</b> Pip dashes again sooner, Bramble's slash reaches farther, Lulu swims through water and mud at full speed, and Beck throws farther.<br>
     <b>4 on one tablet:</b> set critters to Player 3 and 4 and each player gets a thumb pad in their own corner. Players 3 and 4 use touch or a gamepad.<br>
     <b>Daily challenge:</b> the same arena, power-up and goal for everyone each day. Your first try of the day is the scored one.<br>
@@ -276,8 +276,8 @@ const ARENAS = [
     pads:[[480,300],[480,80],[480,520],[300,300]] },
   { name:'Bumper Carousel', style:'barn',
     obs:[ {t:'c',x:480,y:300,r:28,bump:true}, {t:'r',x:120,y:282,w:36,h:36},{t:'r',x:804,y:282,w:36,h:36} ],
-    orbiters:[ {cx:480,cy:300,rx:150,ry:118,speed:.7,ph:0,r:22},{cx:480,cy:300,rx:150,ry:118,speed:.7,ph:Math.PI,r:22},
-               {cx:480,cy:130,rx:290,ry:0,speed:.55,ph:0,r:20},{cx:480,cy:470,rx:290,ry:0,speed:.55,ph:Math.PI,r:20} ],
+    orbiters:[ {cx:480,cy:300,rx:150,ry:100,speed:.7,ph:0,r:22},{cx:480,cy:300,rx:150,ry:100,speed:.7,ph:Math.PI,r:22},
+               {cx:480,cy:110,rx:290,ry:0,speed:.55,ph:0,r:20},{cx:480,cy:490,rx:290,ry:0,speed:.55,ph:Math.PI,r:20} ],
     spawns:[[90,90],[870,510],[870,90],[90,510]],
     pads:[[250,300],[710,300],[480,62],[480,538]] },
   { name:'Mud Flats', style:'court',
@@ -304,7 +304,7 @@ const POWERS = ['triple','boom','shield','zoom','giant','seeker','ghost','tiny']
 const TEAMS = [ { name:'Sun', color:'#ffc94a' }, { name:'Sky', color:'#7cc8ff' } ];
 const MODES = [['ffa','Free for all'],['teams','2 vs 2'],['lives','3 lives'],['koth','King of the hill'],['tag','Rang tag']];
 const MODE_NOTE = { ffa:'Last critter standing wins the round.',
-  lives:'Everyone gets 3 lives a round. Lose all 3 and you sit out the rest of the round.',
+  lives:'Everyone gets 3 lives a round. Lose all 3 and you sit out the rest of the round. If time runs out, most lives left wins.',
   koth:'Stand in the glowing ring to score. First to 10 seconds takes the round. Knocked-out critters pop back in after 2 seconds.',
   tag:"One critter is it, and only it can hit. A hit passes it on. Whoever is it when the fuse runs out pops." };
 const HILL_GOAL = 10, TAG_FUSE = 12;
@@ -727,7 +727,7 @@ function startRound(){
   for (const p of game.players){ p.lives = game.rule === 'lives' ? 3 : 1; p.respawnT = 0; p.it = false; p.tagCd = 0; }
   game.hill = null; game.hillT = {}; game.hillWin = -1; game.fuse = 0;
   if (game.rule === 'koth') placeHill(true);
-  if (game.daily) for (const p of game.players) applyPower(p, game.daily.power);
+  if (game.daily) for (const p of game.players) applyPower(p, game.daily.power, true);   // quiet: the countdown is already beeping
   game.round++;
   game.roundT = 0; game.powerT = rand(3,5);
   game.countdown = 3.4; game.state = 'countdown'; game.lastBeep = 4;
@@ -782,8 +782,8 @@ function hitTarget(tg, owner){
   if (tg.gold) owner.shield = true;
   game.fx.push({ x:tg.x, y:tg.y + 26, vx:0, vy:30, life:1.1, max:1.1, c: tg.gold ? '#ffd84a' : owner.crit.color, text: tg.gold ? 'JACKPOT!' : 'PRIZE!' });
 }
-function applyPower(p, type){
-  p.powerFlash = 1; p.lastPower = type; SFX.power();
+function applyPower(p, type, quiet){
+  p.powerFlash = 1; p.lastPower = type; if (!quiet) SFX.power();
   if (type==='triple') p.triple = 3;
   else if (type==='boom') p.boom = 2;
   else if (type==='shield') p.shield = true;
@@ -888,6 +888,10 @@ function knockOut(q, by, cause){
   if (!forced && (q.iframe > 0 || q.dashT > 0)) return false;
   if (game.rule === 'tag' && !forced){
     // only the critter who is it can hit, and a hit passes it on (no tag-backs for a moment)
+    if (by && !by.it && by !== q && by.alive && isHuman(by) && !(by.noTagT > game.t)){
+      by.noTagT = game.t + 2;
+      game.fx.push({ x:q.x, y:q.y - 30, vx:0, vy:-24, life:1.2, max:1.2, c:'#f3ead2', text:'Only IT can tag!' });
+    }
     if (!by || !by.it || by === q || !by.alive || (by.tagCd > 0 && by.taggedBy === q.id)) return false;
     if (q.shield){ q.shield = false; q.iframe = .6; SFX.shield(); ring(q.x, q.y, '#bfe9ff'); return 'blocked'; }
     by.it = false; q.it = true; q.tagCd = 1.2; q.taggedBy = by.id; game.fuse = Math.max(game.fuse, 4);
@@ -1255,7 +1259,14 @@ function pickWinner(limit){
     return top.length && new Set(top.map(side)).size === 1 ? top[0].id : -1;
   }
   const still = game.players.filter(inPlay);
-  return (aliveSides() === 1 && game.roundT <= limit + 1) ? still[0].id : -1;
+  if (aliveSides() === 1 && game.roundT <= limit + 1) return still[0].id;
+  if (game.rule === 'lives' && aliveSides() > 1){
+    const per = {};
+    for (const p of still) per[side(p)] = (per[side(p)] || 0) + p.lives;
+    const best = Math.max(...Object.values(per)), top = Object.keys(per).filter(k => per[k] === best);
+    if (top.length === 1){ const w = still.filter(p => String(side(p)) === top[0]); return (w.find(p => p.alive) || w[0]).id; }
+  }
+  return -1;
 }
 function respawn(p){
   const others = game.players.filter(q => q.alive && q !== p);
@@ -1269,7 +1280,7 @@ function respawn(p){
   for (const r of game.rangs) if (r.owner === p.id) r.dead = true;
   const keep = { lives:p.lives, t:p.t, it:false, tagCd:0 };
   Object.assign(p, makePlayer(p.id, p.crit, p.ctrl, p.gp, x, y), keep, { respawnT:0, iframe:1.5 });
-  if (game.daily) applyPower(p, game.daily.power);
+  if (game.daily) applyPower(p, game.daily.power, true);
   ring(x, y, p.crit.color); spark(x, y, p.crit.color, 10);
 }
 function placeHill(first){
@@ -1873,6 +1884,8 @@ function drawHUD(){
     if (game.teams){ ctx.strokeStyle = TEAMS[side(p)].color; ctx.lineWidth = 2; ctx.stroke(); }
     if (game.rule === 'koth'){ const f = Math.min(1, (game.hillT[side(p)] || 0)/HILL_GOAL); ctx.fillStyle = p.crit.color; ctx.fillRect(x + 10, y + 27, (chipW - 20)*f, 3); }
     if (game.rule === 'tag' && p.it){ ctx.strokeStyle = '#ff7a3a'; ctx.lineWidth = 2; roundRect(ctx, x, y, chipW, 30, 15); ctx.stroke(); }
+    if (game.rule === 'lives') for (let k=0;k<3;k++){ ctx.fillStyle = k < p.lives ? '#ff5d7a' : 'rgba(243,234,210,.18)';
+      ctx.beginPath(); ctx.arc(x + chipW - 10 - k*8, y + (chipW < 96 ? 27 : 8), 3, 0, TAU); ctx.fill(); }
     ctx.save(); ctx.translate(x + 15, y + 15); ctx.scale(.55, .55); drawCritter(ctx, { crit:p.crit, facing:-Math.PI/2, t:p.t }, true); ctx.restore();
     ctx.textAlign = 'left';
     if (narrow){
@@ -1892,6 +1905,11 @@ function drawHUD(){
   const pb = pauseBtn();
   ctx.fillStyle = 'rgba(16,24,20,.78)'; ctx.beginPath(); ctx.arc(pb.x, pb.y, 17, 0, TAU); ctx.fill();
   ctx.fillStyle = '#f3ead2'; ctx.fillRect(pb.x-6, pb.y-7, 4, 14); ctx.fillRect(pb.x+2, pb.y-7, 4, 14);
+  if (CH > CW && CW < 700 && (game.state === 'countdown' || game.state === 'play' || game.state === 'roundEnd')){
+    const hy = view.oy + H*view.s + 26;
+    if (hy < CH - 200){ ctx.textAlign = 'center'; ctx.font = '800 14px Nunito, sans-serif'; ctx.fillStyle = 'rgba(243,234,210,.6)';
+      ctx.fillText('Turn your phone sideways for a bigger arena', CW/2, hy); }
+  }
   if (game.mode === 'tutorial'){ drawTutorial(); return; }
   // banners
   ctx.textAlign = 'center';
@@ -1912,7 +1930,7 @@ function drawHUD(){
       ctx.fillText(`${isHuman(it) && game.players.filter(isHuman).length === 1 ? "You're" : it.crit.name + ' is'} it · pops in ${Math.max(0, Math.ceil(game.fuse))}`, CW/2, view.oy + game.arena.top*view.s + 30); }
   } else if (game.state === 'play' && game.roundT > 60){
     ctx.font = '900 16px Nunito, sans-serif'; ctx.fillStyle = '#ffc94a';
-    ctx.fillText(game.rule === 'koth' ? `Time ${Math.ceil(75 - game.roundT)}: most time on the hill wins` : `Draw in ${Math.ceil(75 - game.roundT)}`, CW/2, view.oy + game.arena.top*view.s + 30);
+    ctx.fillText(game.rule === 'koth' ? `Time ${Math.ceil(75 - game.roundT)}: most time on the hill wins` : game.rule === 'lives' ? `Time ${Math.ceil(75 - game.roundT)}: most lives left wins` : `Draw in ${Math.ceil(75 - game.roundT)}`, CW/2, view.oy + game.arena.top*view.s + 30);
   } else if (game.state === 'roundEnd'){
     const w = game.players.find(p => p.id === game.roundWinner), tm = w && game.teams ? TEAMS[side(w)] : null;
     banner(tm ? `Team ${tm.name} takes it!` : w ? `${w.crit.name} takes it!` : 'Nobody wins that one', .9, tm ? tm.color : w ? w.crit.color : '#f3ead2');
@@ -2194,7 +2212,7 @@ window.__RR.step = step; window.__RR.fastForward = fastForward; window.__RR.rend
 window.__RR.start = (cfg) => { Object.assign(settings, cfg || {}); startFromMenu(); };
 window.__RR.profile = profile; window.__RR.startTutorial = startTutorial; window.__RR.side = side; window.__RR.dressed = dressed;
 window.__RR.toMenu = toMenu; window.__RR.buildWardrobe = buildWardrobe; window.__RR.buildShelf = buildShelf;
-window.__RR.knockOut = knockOut; window.__RR.throwRang = throwRang; window.__RR.dailyFor = dailyFor; window.__RR.startDaily = startDaily; window.__RR.layoutTouch = layoutTouch; window.__RR.touchPads = touchPads; window.__RR.ARENAS = ARENAS;
+window.__RR.knockOut = knockOut; window.__RR.pickWinner = pickWinner; window.__RR.throwRang = throwRang; window.__RR.dailyFor = dailyFor; window.__RR.startDaily = startDaily; window.__RR.layoutTouch = layoutTouch; window.__RR.touchPads = touchPads; window.__RR.ARENAS = ARENAS;
 resize(); buildMenu();
 if (firstLaunch){ show('menu', false); show('tutOffer', true); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { buildMenu(); }).catch(()=>{});

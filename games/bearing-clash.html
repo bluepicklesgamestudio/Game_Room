@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Bearing Clash page template. RECREATION (Nov 27 2026): the v2.0.2 template.html was never saved.
-     Rebuilt from the Nov 2 template (same ids, rows and guide text), with six CPU rungs (Practice added in 2.0.5), 25 bearings each, Party mode and levels 1 to 10 (2.0.6),
+     Rebuilt from the Nov 2 template (same ids, rows and guide text), with six CPU rungs (Practice added in 2.0.5), 25 bearings each, Party mode and levels 1 to 10 (2.0.6), a Daily level button (2.0.7),
      and the "← Game Room" claude.ai link left out so an app build can't open a browser.
      Layout and styling were not checked in a browser. Build: node build.js -->
 <html lang="en">
@@ -434,7 +434,7 @@ html.bp-app, body.bp-app {
             <div class="seg" data-key="mode"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3" id="btnPuzzle">Puzzle</button><button data-v="4">Party</button></div>
           </div>
           <div class="row" id="rowLevel"><span>Level</span>
-            <div class="seg" data-key="level"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="10">10</button></div>
+            <div class="seg" data-key="level"><button data-v="0">Daily</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button><button data-v="7">7</button><button data-v="8">8</button><button data-v="9">9</button><button data-v="10">10</button></div>
           </div>
           <div class="row" id="rowParty"><span>People</span>
             <div class="seg" data-key="party"><button data-v="3">3</button><button data-v="4">4</button></div>
@@ -1320,6 +1320,48 @@ var Core = (function () {
   // Trick-shot puzzles (2.0.6, new: the v2.0.2 levels were lost). x is measured from the pitch centre, so a level
   // looks the same at any width; y is board units (top goal line 160). shots = bearings you get, par = 3 stars.
   // Every level was checked with tools/trickshots.js: a par solution exists and replays exactly (no aim jitter here).
+  // Daily trick-shot boards (2.0.7), made and checked by tools/daily.js at the 360-wide table: each clears in par
+  // shots, a slightly-off player clears it 8+ times in 10, and its mirror image clears with the mirrored shots.
+  // dailyBoard(dayNumber) picks one; the second pass through the list uses the mirror images.
+  var DAILY = /*DAILY*/[
+    {"pucks":[[-12,287]],"pegs":[[5,409,17]],"par":1,"shots":4,"solution":[-0.725]},
+    {"pucks":[[-68,286]],"pegs":[[-11,239,13]],"par":1,"shots":4,"solution":[-0.575]},
+    {"pucks":[[-111,226]],"pegs":[[-16,281,17],[-114,466,15]],"par":1,"shots":4,"solution":[-0.3]},
+    {"pucks":[[-58,369]],"pegs":[[79,433,14],[83,276,16],[-75,453,15]],"par":1,"shots":4,"solution":[-0.725]},
+    {"pucks":[[36,353],[-11,269]],"pegs":[[-98,324,17]],"par":2,"shots":5,"solution":[-0.85,-0.7]},
+    {"pucks":[[39,377],[-30,244]],"pegs":[],"par":2,"shots":5,"solution":[-0.9,-0.625]},
+    {"pucks":[[56,281],[-82,267]],"pegs":[[-13,294,18],[-99,349,14]],"par":2,"shots":5,"solution":[0.175,-1]},
+    {"pucks":[[91,280]],"pegs":[[-54,401,17],[49,329,16],[-85,458,12]],"par":1,"shots":4,"solution":[-1]},
+    {"pucks":[[115,284]],"pegs":[],"par":1,"shots":4,"solution":[-0.975]},
+    {"pucks":[[-14,302]],"pegs":[],"par":1,"shots":4,"solution":[-0.725]},
+    {"pucks":[[-41,270],[74,295]],"pegs":[[66,455,13],[-110,328,18]],"par":2,"shots":5,"solution":[0.55,-0.625]},
+    {"pucks":[[44,247]],"pegs":[],"par":1,"shots":4,"solution":[-0.775]},
+    {"pucks":[[73,289]],"pegs":[[-9,292,17],[106,434,12],[-19,363,16]],"par":1,"shots":4,"solution":[0.225]},
+    {"pucks":[[-102,375]],"pegs":[[-69,444,13],[60,413,16],[26,444,14]],"par":1,"shots":4,"solution":[-0.6]},
+    {"pucks":[[-39,296],[-111,375]],"pegs":[[75,372,14],[-38,393,14]],"par":2,"shots":5,"solution":[-0.575,-0.75]},
+    {"pucks":[[78,322]],"pegs":[[11,435,16]],"par":1,"shots":4,"solution":[-0.875]},
+    {"pucks":[[-22,362],[-38,278]],"pegs":[[87,266,14],[-110,393,15],[-83,315,17]],"par":2,"shots":5,"solution":[-0.05,-0.75]},
+    {"pucks":[[-45,276],[37,326]],"pegs":[],"par":2,"shots":5,"solution":[0.15,-0.425]},
+    {"pucks":[[-31,299],[-90,221]],"pegs":[[38,291,18],[103,278,15]],"par":2,"shots":5,"solution":[0.8,-0.475]},
+    {"pucks":[[17,287],[-108,366]],"pegs":[[110,331,14]],"par":2,"shots":5,"solution":[-0.525,-0.75]},
+    {"pucks":[[-92,252]],"pegs":[],"par":1,"shots":4,"solution":[-0.45]},
+    {"pucks":[[87,323],[18,327]],"pegs":[],"par":2,"shots":5,"solution":[-0.85,-0.55]},
+    {"pucks":[[14,279]],"pegs":[],"par":1,"shots":4,"solution":[-0.775]},
+    {"pucks":[[-4,323],[-10,263]],"pegs":[[-21,448,14]],"par":2,"shots":5,"solution":[0.025,-0.875]},
+    {"pucks":[[-45,245],[34,364]],"pegs":[],"par":2,"shots":5,"solution":[0.725,-0.55]},
+    {"pucks":[[-64,275],[17,371]],"pegs":[[108,266,16],[-113,423,14],[26,437,15]],"par":2,"shots":5,"solution":[-0.9,-0.575]},
+    {"pucks":[[-54,346],[-109,258]],"pegs":[[8,253,18],[74,232,14],[-92,469,15]],"par":2,"shots":5,"solution":[-0.15,-0.75]},
+    {"pucks":[[29,246]],"pegs":[[-113,400,18],[114,348,14],[31,354,13]],"par":1,"shots":4,"solution":[-0.75]},
+    {"pucks":[[67,253],[-92,228]],"pegs":[],"par":2,"shots":5,"solution":[0.575,-0.925]},
+    {"pucks":[[67,328]],"pegs":[[-111,359,13],[18,303,18],[-102,256,15]],"par":1,"shots":4,"solution":[-0.925]}
+  ];
+  function dailyBoard(day) {
+    if (!DAILY.length) return null;
+    var n = DAILY.length, k = ((day % (2 * n)) + 2 * n) % (2 * n), B = DAILY[k % n], m = k >= n ? -1 : 1;
+    return { name: 'Daily trick shot', par: B.par, shots: B.shots, tip: '',
+      pucks: B.pucks.map(function (q) { return [m * q[0], q[1]]; }), pegs: B.pegs.map(function (q) { return [m * q[0], q[1], q[2]]; }),
+      solution: B.solution.map(function (v) { return m * v; }) };
+  }
   var LEVELS = /*LEVELS*/[
     {"name":"First shot","pucks":[[0,300]],"pegs":[],"par":1,"shots":4,"tip":"Aim straight up and fire.","solution":[-0.75]},
     {"name":"Behind the post","pucks":[[0,240]],"pegs":[[0,330,16]],"par":1,"shots":4,"tip":"Go around the post.","solution":[-0.675]},
@@ -1407,7 +1449,8 @@ var Core = (function () {
     };
     G.players = [mkPlayer(0, !o.demo), mkPlayer(1, o.mode === 2)];
     resetPucks(G);
-    if (o.puzzle && LEVELS[(o.level | 0) - 1]) setupPuzzle(G, LEVELS[(o.level | 0) - 1], o.level | 0);
+    if (o.puzzle && o.board) { setupPuzzle(G, o.board, 0); G.daily = true; }
+    else if (o.puzzle && LEVELS[(o.level | 0) - 1]) setupPuzzle(G, LEVELS[(o.level | 0) - 1], o.level | 0);
     return G;
   }
 
@@ -1741,6 +1784,43 @@ var Core = (function () {
   }
 
   // Wider screens get a wider canvas and pitch (360..520). Only call between matches.
+  // Shot preview for puzzles (2.0.7): where a bearing fired now would go, using the same ball rules as step()
+  // (drift, damping, side walls, pegs) until it first touches a puck, leaves the pitch, or has bounced `bounces`
+  // times. Puck movement is not predicted: that part is the puzzle. Returns { pts: [[x, y], ...], end }.
+  function previewShot(G, p, bounces) {
+    var h = 1 / 240, a = p.ang, nb = 0, pts = [];
+    var b = { x: p.px + Math.cos(a) * BARREL, y: p.py + Math.sin(a) * BARREL, vx: Math.cos(a) * BALL_V, vy: Math.sin(a) * BALL_V, r: BR, inField: false };
+    var fd = Math.exp(-0.12 * h);
+    pts.push([b.x, b.y]);
+    for (var s = 0; s < 240 * 2.5; s++) {
+      var d = b.y - CY, sg = d >= 0 ? 1 : -1;
+      b.vy += sg * DRIFT * (0.35 + 0.65 * Math.min(1, Math.abs(d) / (F.H / 2))) * h;
+      b.vx *= fd; b.vy *= fd;
+      var sp = Math.hypot(b.vx, b.vy);
+      if (sp > 700) { b.vx *= 700 / sp; b.vy *= 700 / sp; }
+      b.x += b.vx * h; b.y += b.vy * h;
+      for (var j = 0; j < G.pucks.length; j++) {
+        var pk = G.pucks[j];
+        if (Math.hypot(b.x - pk.x, b.y - pk.y) < b.r + pk.r) { pts.push([b.x, b.y]); return { pts: pts, end: 'puck' }; }
+      }
+      var vx0 = b.vx, vy0 = b.vy;
+      for (j = 0; j < G.pegs.length; j++) pegHit(b, G.pegs[j], E_BW);
+      if (!b.inField) { if (b.y > F.T + b.r + 2 && b.y < F.B - b.r - 2) b.inField = true; }
+      else {
+        if (b.x - b.r < F.L) { b.x = F.L + b.r; if (b.vx < 0) b.vx = -b.vx * E_BW; }
+        if (b.x + b.r > F.R) { b.x = F.R - b.r; if (b.vx > 0) b.vx = -b.vx * E_BW; }
+        if (segHit({ x: b.x, y: b.y, r: b.r, vx: 0, vy: 0 }, F.L, GX0, F.T, 0) || segHit({ x: b.x, y: b.y, r: b.r, vx: 0, vy: 0 }, GX1, F.R, F.T, 0) ||
+            b.y < F.T - b.r || b.y > F.B + b.r) { pts.push([b.x, b.y]); return { pts: pts, end: 'out' }; }
+      }
+      if (b.vx !== vx0 || b.vy !== vy0) {
+        pts.push([b.x, b.y]);
+        if (++nb > bounces) return { pts: pts, end: 'bounce' };
+      } else if (s % 12 === 11) pts.push([b.x, b.y]);
+    }
+    pts.push([b.x, b.y]);
+    return { pts: pts, end: 'time' };
+  }
+
   function setWidth(w) {
     w = clamp(Math.round(w), 360, 520);
     LW = w; CX = w / 2;
@@ -1753,7 +1833,7 @@ var Core = (function () {
     LW: LW, LH: LH, F: F, CX: CX, CY: CY, GW: GW, GX0: GX0, GX1: GX1,
     BR: BR, PR: PR, BARREL: BARREL, MAXOFF: MAXOFF, TOTAL: TOTAL, AMMO0: AMMO0, WTH: WTH, DIFF: DIFF,
     HITS: HITS, RAPID_T: RAPID_T, HEAVY_N: HEAVY_N, SHIELD_T: SHIELD_T, JAM_T: JAM_T, RELOAD_T: RELOAD_T,
-    FEATURES: FEATURES, POWERS: POWERS, LEVELS: LEVELS, RECREATED: true,
+    FEATURES: FEATURES, POWERS: POWERS, LEVELS: LEVELS, DAILY: DAILY, dailyBoard: dailyBoard, RECREATED: true, previewShot: previewShot,
     newGame: newGame, update: update, fire: fire, resetPucks: resetPucks, usePower: usePower, setWidth: setWidth
   };
   return api;
@@ -1831,7 +1911,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     };
     kitStore = new BPK.Store('bearing-clash');
     flags = new BPK.Flags(FLAG_DEFAULTS, kitStore);
-    BPK.init(kitStore, { id: 'bearing-clash', name: 'Bearing Clash', version: '2.0.6', pkg: '' });
+    BPK.init(kitStore, { id: 'bearing-clash', name: 'Bearing Clash', version: '2.0.7', pkg: '' });
   }
 
   // ---------- settings ----------
@@ -1844,7 +1924,7 @@ if (typeof module !== 'undefined') module.exports = Core;
   var CFG_OK = {
     // diff follows the CPU rungs core.js actually has, so a saved rung the build lacks can't crash the HUD.
     mode: [1, 2, 3, 4], diff: C.DIFF.map(function (d, i) { return i; }), target: [3, 5, 7], guide: [0, 1], sound: [0, 1],
-    level: LEVEL_NS, unlocked: LEVEL_NS, party: [3, 4]
+    level: C.DAILY && C.DAILY.length ? [0].concat(LEVEL_NS) : LEVEL_NS, unlocked: LEVEL_NS, party: [3, 4]   // level 0 = daily trick shot
   };
   function cfgClean(saved) {
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
@@ -1891,10 +1971,13 @@ if (typeof module !== 'undefined') module.exports = Core;
     MENU.x = F.L + 18;
   }
   layout();
+  // Puzzles always play on the 360-wide table their levels were made and checked on: the side walls move with
+  // the screen width, so a bank shot that clears a level at 360 misses on a wider phone (2.0.7 fix).
+  var lockW = 0;
   function fitWidth() {
     var r = stage.getBoundingClientRect();
     if (!(r.width > 0 && r.height > 0)) return false;
-    var w = Math.round(Math.max(360, Math.min(520, LH * r.width / r.height)));
+    var w = lockW || Math.round(Math.max(360, Math.min(520, LH * r.width / r.height)));
     if (w === C.LW) return false;
     C.setWidth(w); layout(); return true;
   }
@@ -1956,6 +2039,29 @@ if (typeof module !== 'undefined') module.exports = Core;
   }
   function starText(n) { return '\u2605\u2605\u2605'.slice(0, n) + '\u2606\u2606\u2606'.slice(0, 3 - n); }
 
+  // ---- Daily trick shot (2.0.7): one board a day from core DAILY, the same for everyone on that date.
+  // Studio rule: one scored try a day. The try counts from its first shot (so it can't be restarted until it
+  // goes well); later tries that day are practice and pay nothing. XP for the scored try: 15 a star.
+  // Saved in kit store 'dailyShot' as { day: 'YYYY-MM-DD', done: bool, stars: 0..3 } for the last scored day.
+  var DAILY_XP = 15;
+  function hasDaily() { return !!(FEAT.puzzle && C.DAILY && C.DAILY.length); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function dayNumber(key) { var a = key.split('-'); return Math.round(Date.UTC(+a[0], +a[1] - 1, +a[2]) / 864e5); }
+  function dailyRec() {
+    var r = null; try { r = kitStore ? kitStore.get('dailyShot', null) : null; } catch (e) {}
+    if (!r || typeof r !== 'object' || typeof r.day !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(r.day)) return null;
+    return { day: r.day, done: r.done === true, stars: [0, 1, 2, 3].indexOf(r.stars) >= 0 ? r.stars : 0 };
+  }
+  function saveDaily(r) { try { if (kitStore) kitStore.set('dailyShot', r); } catch (e) {} }
+  // Today's try is already used if the record is for today, or for a later date (the phone's clock went back).
+  function dailyUsed(key) { var r = dailyRec(); return !!(r && r.day >= key); }
+  function dailyLine(key) {
+    var r = dailyRec();
+    if (!r || r.day !== key) return '';
+    return r.done ? (r.stars ? 'Today: ' + starText(r.stars) : 'Today: not cleared') : 'Today: try used, not finished';
+  }
+
   // ---- Party (2.0.6, "winner stays on"): 3 or 4 people take turns on one phone. The winner keeps their seat;
   // the loser goes to the back of the line and the next person takes the empty seat. No XP (2-player rule).
   var party = null;
@@ -1983,8 +2089,10 @@ if (typeof module !== 'undefined') module.exports = Core;
 
   // ---------- sizing ----------
   var K = 1;
+  function newDemo() { D = C.newGame({ mode: 1, diff: 2, diffTop: 2, target: 999, demo: true }); D.players[0].human = false; }
   function resize() {
-    if (view !== 'play' && view !== 'pause' && fitWidth()) { D = C.newGame({ mode: 1, diff: 2, diffTop: 2, target: 999, demo: true }); D.players[0].human = false; }
+    if (view === 'menu') lockW = 0;
+    if (view !== 'play' && view !== 'pause' && fitWidth()) newDemo();
     var r = stage.getBoundingClientRect();
     var s = Math.min(r.width / LW, r.height / LH);
     if (!(s > 0)) return;
@@ -2078,7 +2186,11 @@ if (typeof module !== 'undefined') module.exports = Core;
     $('powH').hidden = !on; $('powP').hidden = !on; document.querySelector('.pw').hidden = !on;
   }
   applyFeatures();
+  // A saved level that isn't unlocked yet: show and start the highest one that is (2.0.7; the menu used to
+  // name the locked level while Start played another).
+  function clampLevel() { if (C.LEVELS.length && cfg.level > puzzleUnlocked()) cfg.level = puzzleUnlocked(); }
   function syncSegs() {
+    clampLevel();
     var segs = document.querySelectorAll('.seg');
     for (var i = 0; i < segs.length; i++) {
       var key = segs[i].getAttribute('data-key'), bs = segs[i].querySelectorAll('button');
@@ -2098,6 +2210,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     var lv = document.querySelectorAll('.seg[data-key="level"] button');
     for (var k = 0; k < lv.length; k++) {
       var ln = Number(lv[k].getAttribute('data-v'));
+      if (ln === 0) { lv[k].hidden = !hasDaily(); lv[k].disabled = false; lv[k].textContent = 'Daily' + (dailyUsed(todayKey()) ? ' \u2713' : ''); continue; }
       lv[k].hidden = ln > C.LEVELS.length;
       lv[k].disabled = ln > unl;
       lv[k].textContent = ln + (st[ln] ? ' ' + '\u2605'.repeat(st[ln]) : '');
@@ -2112,6 +2225,7 @@ if (typeof module !== 'undefined') module.exports = Core;
   function showOverlay(kind, o) {
     if (kind === 'pause' && BPK && !(o && o.legacy)) { showPauseModal(); return; }
     view = kind;
+    if (kind === 'menu' && lockW) resize();   // back to the phone's own width after a puzzle
     if (kind === 'over' && BPK) { ov.hidden = true; if (G.puzzle) showPuzzleResult(); else showResultModal(); return; }
     ov.hidden = false;
     kitMenuEls.forEach(function (x) { x.style.display = kind === 'menu' ? '' : 'none'; });
@@ -2150,6 +2264,16 @@ if (typeof module !== 'undefined') module.exports = Core;
   }
   // Menu heading and lede follow the chosen mode, and refresh when a menu button is pressed.
   function menuText() {
+    clampLevel();
+    if (cfg.mode === 3 && cfg.level === 0 && hasDaily()) {
+      var key = todayKey(), B = C.dailyBoard(dayNumber(key)), used = dailyUsed(key);
+      el.kick.textContent = 'Puzzle · daily trick shot';
+      el.ttl.textContent = 'Today\u2019s board';
+      el.lede.textContent = used ? dailyLine(key) + '. You can practise it; a new board comes tomorrow.'
+        : 'One scored try a day, and it counts from your first shot. ' + B.par + (B.par === 1 ? ' shot' : ' shots') + ' for 3 stars.';
+      el.go.textContent = used ? 'Practise' : 'Start today\u2019s try';
+      return;
+    }
     var lvl = C.LEVELS[cfg.level - 1];
     el.kick.textContent = cfg.mode === 3 ? 'Puzzle · level ' + cfg.level : 'Table soccer with steel balls';
     el.ttl.textContent = cfg.mode === 3 && lvl ? lvl.name : 'Bearing Clash';
@@ -2350,7 +2474,28 @@ if (typeof module !== 'undefined') module.exports = Core;
   }
 
   // Puzzle result: stars, and XP only for a first clear and for new stars (studio rule).
+  function showDailyResult() {
+    var won = G.winner === 0, stars = won ? starsFor(G) : 0, kids = [];
+    kids.push(BPK.h('div', { class: 'bp-num', style: 'font-size:28px;letter-spacing:4px;text-align:center' }, [won ? starText(stars) : '\u2606\u2606\u2606']));
+    kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, [won ? G.used + (G.used === 1 ? ' shot' : ' shots') + ', par ' + G.level.par + '.'
+      : G.ownGoal ? 'A puck went into your own goal.' : G.scores[0] + ' of ' + G.target + ' pucks in.']));
+    if (G.scored && G.used > 0) {
+      saveDaily({ day: G.dayKey, done: true, stars: stars });
+      G.scored = false;
+      if (stars) {
+        var after = BPK.XP(kitStore).add(stars * DAILY_XP); syncLooks();
+        kids.push(BPK.h('div', { class: 'bp-row bp-center', style: 'margin-top:8px' }, [BPK.ui.chip('+' + stars * DAILY_XP + ' XP'), BPK.ui.chip('Level ' + after.level)]));
+      }
+      kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center;margin-top:6px' }, ['That was today\u2019s scored try. Practise as much as you like; a new board comes tomorrow.']));
+    } else {
+      kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center;margin-top:6px' }, ['Practice try, no XP. ' + (dailyLine(G.dayKey) || 'Today\u2019s scored try is used.')]));
+    }
+    resultModal = BPK.ui.modal({ title: 'Daily trick shot', mascot: won ? 'cheer' : 'sad', body: BPK.h('div', { class: 'bp-col' }, kids), dismissable: false,
+      buttons: [{ label: 'Practise', kind: 'primary', size: 'lg', onClick: startGame }, { label: 'Menu', kind: 'ghost', onClick: function () { showOverlay('menu'); } }] });
+    BPK.sfx.play(won ? 'win' : 'lose');
+  }
   function showPuzzleResult() {
+    if (G.daily) { showDailyResult(); return; }
     var won = G.winner === 0, L = G.level, n = L.n, kids = [];
     if (won) {
       var stars = starsFor(G), st = puzzleStars(), old = st[n] || 0, gain = 0;
@@ -2382,16 +2527,22 @@ if (typeof module !== 'undefined') module.exports = Core;
     // Puzzle needs the feature flag on AND at least one verified level; otherwise play a normal match.
     var puzzleOk = !!FEAT.puzzle && C.LEVELS.length > 0;
     if (cfg.mode === 3 && !puzzleOk) { cfg.mode = 1; saveCfg(); }
-    if (cfg.mode === 3) cfg.level = clamp(cfg.level | 0, 1, C.LEVELS.length);
-    if (cfg.mode === 3) cfg.level = Math.min(cfg.level, puzzleUnlocked());
+    var daily = cfg.mode === 3 && cfg.level === 0 && hasDaily(), dkey = daily ? todayKey() : null;
+    if (cfg.mode === 3 && !daily) cfg.level = clamp(cfg.level | 0, 1, C.LEVELS.length);
+    if (cfg.mode === 3 && !daily) cfg.level = Math.min(cfg.level, puzzleUnlocked());
     if (cfg.mode === 4 && (!party || party.n !== cfg.party)) party = newParty(cfg.party);
     if (cfg.mode !== 4) party = null;
-    G = C.newGame({ mode: cfg.mode === 4 ? 2 : cfg.mode, diff: cfg.diff, diffTop: cfg.diff, target: cfg.target, puzzle: cfg.mode === 3, level: cfg.level });
+    lockW = cfg.mode === 3 ? 360 : 0;
+    if (fitWidth()) newDemo();
+    G = C.newGame({ mode: cfg.mode === 4 ? 2 : cfg.mode, diff: cfg.diff, diffTop: cfg.diff, target: cfg.target, puzzle: cfg.mode === 3, level: cfg.level,
+      board: daily ? C.dailyBoard(dayNumber(dkey)) : null });
+    if (daily) { G.dayKey = dkey; G.scored = !dailyUsed(dkey); }
     if (party) { G.partyNames = [personName(party.seats[0]), personName(party.seats[1])]; G.partyMatch = party.played + 1; }
-    touchFire = [false, false]; ptrs = {}; toasts = []; tip = null; guideForced = false;
+    touchFire = [false, false]; ptrs = {}; toasts = []; tip = null; guideForced = false; fireWas = [false, false]; shotQ = [false, false];
     if (G.puzzle && G.level.tip) tip = { id: 'level', lines: [G.level.name, G.level.tip], t: TIP_T };
     aimHintMatch = hintNext; hintNext = false;
     ov.hidden = true; view = 'play';
+    resize();
   }
   document.querySelectorAll('.seg button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -2425,8 +2576,11 @@ if (typeof module !== 'undefined') module.exports = Core;
       var l = toLocal(p, x, y), lx = l[0], ly = l[1];
       var inF = hitRect(FIRE, lx, ly, 3), inP = hitRect(POWER, lx, ly, 3);
       if (inF || inP) {
-        if (inP) { C.usePower(G, p); ptrs[e.pointerId] = { p: p, k: 'power' }; }
-        else { ptrs[e.pointerId] = { p: p, k: 'fire' }; touchFire[p.i] = true; }
+        if (inP) {
+          if (G.puzzle) nudge(p, lx < POWER.x + POWER.w / 2 ? -1 : 1); else C.usePower(G, p);
+          ptrs[e.pointerId] = { p: p, k: 'power' };
+        }
+        else { ptrs[e.pointerId] = { p: p, k: 'fire' }; touchFire[p.i] = true; if (G.puzzle) shotQ[p.i] = true; }
         try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
         return;
       }
@@ -2456,7 +2610,7 @@ if (typeof module !== 'undefined') module.exports = Core;
   }
   // Drop every held finger and key, so a FIRE held when the game pauses or goes to the background
   // doesn't keep shooting after Resume.
-  function clearInput() { touchFire = [false, false]; keyFire = [false, false]; keys = {}; ptrs = {}; }
+  function clearInput() { touchFire = [false, false]; keyFire = [false, false]; keys = {}; ptrs = {}; fireWas = [false, false]; shotQ = [false, false]; }
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('lostpointercapture', release);
   canvas.addEventListener('pointercancel', release);
@@ -2484,6 +2638,8 @@ if (typeof module !== 'undefined') module.exports = Core;
       if (r) r.click();
     }
     if (view === 'play' && G && !e.repeat) {
+      if (G.puzzle && (k === ' ' || k === 'ArrowUp')) shotQ[0] = true;   // a key tap shorter than a frame still fires
+      if (G.puzzle && (k === ',' || k === '.')) nudge(G.players[0], k === ',' ? -1 : 1);
       if ((k === 'e' || k === 'E') && G.players[0].human) C.usePower(G, G.players[0]);
       if ((k === 'q' || k === 'Q') && G.players[1].human) C.usePower(G, G.players[1]);
     }
@@ -2504,8 +2660,16 @@ if (typeof module !== 'undefined') module.exports = Core;
       if (keys.d || keys.D) p1.off = clamp(p1.off - dt * 1.8, -1, 1);
       keyFire[1] = !!(keys.w || keys.W);
     }
-    for (var i = 0; i < 2; i++) if (G.players[i].human) G.players[i].fire = touchFire[i] || keyFire[i];
+    for (var i = 0; i < 2; i++) {
+      if (!G.players[i].human) continue;
+      var want = touchFire[i] || keyFire[i];
+      // Puzzles (2.0.7): one bearing per press, so holding FIRE can't spend a whole level's shots by accident.
+      if (G.puzzle) { if (want && !fireWas[i]) shotQ[i] = true; G.players[i].fire = shotQ[i]; }
+      else G.players[i].fire = want;
+      fireWas[i] = want;
+    }
   }
+  var fireWas = [false, false], shotQ = [false, false];
 
   // ---------- drawing helpers ----------
   function rr(x, y, w, h, r) {
@@ -2650,12 +2814,32 @@ if (typeof module !== 'undefined') module.exports = Core;
 
   function drawGuide(p, g) {
     if (!(cfg.guide || aimHintMatch) || !p.human || g.state !== 'play') return;
+    if (g.puzzle && C.previewShot) { drawPreview(p, g); return; }
     var tx = p.px + Math.cos(p.ang) * (C.BARREL + 4), ty = p.py + Math.sin(p.ang) * (C.BARREL + 4);
     ctx.save();
     ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2; ctx.setLineDash([2, 8]); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + Math.cos(p.ang) * 170, ty + Math.sin(p.ang) * 170); ctx.stroke();
     ctx.restore();
   }
+
+  // Puzzles (2.0.7): the aim line follows the bearing's real path to the first puck it touches, through one
+  // bounce off a wall or peg, so the narrow trick-shot angles can be found. Where the puck then goes is the puzzle.
+  function drawPreview(p, g) {
+    var pv = C.previewShot(g, p, 1), pts = pv.pts;
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2; ctx.setLineDash([2, 8]); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+    var e = pts[pts.length - 1];
+    if (pv.end === 'puck') { ctx.setLineDash([]); ctx.strokeStyle = COL.amber; ctx.beginPath(); ctx.arc(e[0], e[1], C.BR + 1, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+  }
+  // Puzzles have no power-ups, so the POWER button becomes fine-aim nudges: ‹ and › turn the gun one small step.
+  var NUDGE = 0.0125;
+  function nudge(p, dir) { p.off = clamp(Math.round((p.off + dir * NUDGE) / NUDGE) * NUDGE, -1, 1); }
+  function aimDeg(p) { return Math.abs(p.off * C.MAXOFF * 180 / Math.PI).toFixed(1) + '\u00b0' + (p.off < -0.001 ? ' L' : p.off > 0.001 ? ' R' : ''); }
 
   // Score, round pips and bearing count, drawn in the bottom player's frame.
   // Score and bearing count sit on the pitch's side rails, in each player's own half.
@@ -2717,7 +2901,16 @@ if (typeof module !== 'undefined') module.exports = Core;
     ctx.strokeStyle = jam ? PCOL.jam : col; ctx.lineWidth = 4; rr(FIRE.x, fy, FIRE.w, fh, 10); ctx.stroke();
     var fl = jam ? 'JAMMED' : empty ? (p.tray > 0 ? 'RELOAD' : 'EMPTY') : 'FIRE';
     text(fl, FIRE.x + FIRE.w / 2, FIRE.y + FIRE.h / 2 + 8, '22px ' + FD, jam ? PCOL.jam : empty ? '#7e9487' : COL.ink, 'center', '2px');
-    // power
+    // power (in puzzles: fine-aim nudges)
+    if (g.puzzle) {
+      ctx.fillStyle = 'rgba(255,255,255,.06)'; rr(POWER.x, POWER.y, POWER.w, POWER.h, 10); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 2; rr(POWER.x, POWER.y, POWER.w, POWER.h, 10); ctx.stroke();
+      text('\u2039', POWER.x + 16, POWER.y + POWER.h / 2 + 9, '700 26px ' + FB, '#fff', 'center');
+      text('\u203a', POWER.x + POWER.w - 16, POWER.y + POWER.h / 2 + 9, '700 26px ' + FB, '#fff', 'center');
+      text(aimDeg(p), POWER.x + POWER.w / 2, POWER.y + POWER.h / 2 + 5, '700 14px ' + FB, 'rgba(143,179,160,.95)', 'center', '1px');
+      ctx.restore();
+      return;
+    }
     var ready = !!p.power, pc = ready ? PCOL[p.power] : col, pulse = ready ? 0.5 + 0.5 * Math.sin(g.t * 7) : 0;
     ctx.fillStyle = ready ? 'rgba(255,255,255,' + (0.1 + 0.1 * pulse) + ')' : 'rgba(255,255,255,.05)';
     rr(POWER.x, POWER.y, POWER.w, POWER.h, 10); ctx.fill();
@@ -2838,8 +3031,8 @@ if (typeof module !== 'undefined') module.exports = Core;
         if (p.bottom) drawControls(p, g); else rotatedUI(function () { drawControls(p, g); });
       }
       if (g.puzzle) {
-        text('PUZZLE · LEVEL ' + g.level.n, 40, 30, '700 15px ' + FB, '#8fb3a0', 'left', '2px');
-        text(g.level.name.toUpperCase() + ' · PAR ' + g.level.par, 40, 50, '700 13px ' + FB, 'rgba(143,179,160,.7)', 'left', '2px');
+        text(g.daily ? 'DAILY TRICK SHOT' : 'PUZZLE · LEVEL ' + g.level.n, 40, 30, '700 15px ' + FB, '#8fb3a0', 'left', '2px');
+        text((g.daily ? (g.scored ? 'SCORED TRY' : 'PRACTICE') : g.level.name.toUpperCase()) + ' · PAR ' + g.level.par, 40, 50, '700 13px ' + FB, 'rgba(143,179,160,.7)', 'left', '2px');
       } else if (g.partyNames) {
         text('PARTY · MATCH ' + (g.partyMatch || 1), 40, 30, '700 15px ' + FB, '#8fb3a0', 'left', '2px');
         text('FIRST TO ' + g.target, 40, 50, '700 13px ' + FB, 'rgba(143,179,160,.7)', 'left', '2px');
@@ -2862,7 +3055,12 @@ if (typeof module !== 'undefined') module.exports = Core;
     if (view === 'play' && G) {
       applyKeys(dt);
       for (var ti = toasts.length - 1; ti >= 0; ti--) { toasts[ti].t -= dt; if (toasts[ti].t <= 0) toasts.splice(ti, 1); }
+      var used0 = G.used;
       C.update(G, dt);
+      if (G.puzzle && G.used > used0) {
+        shotQ = [false, false]; G.players[0].fire = false;
+        if (G.daily && G.scored && used0 === 0) saveDaily({ day: G.dayKey, done: false, stars: 0 });   // the scored try now counts
+      }
       checkTips(dt);
       playEvents(G.events);
       if (G.state === 'over') showOverlay('over');

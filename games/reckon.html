@@ -1653,7 +1653,7 @@ const $ = BP.h;
 
 /* 1) CONFIG — every feature behind a flag ---------------------------------- */
 const GAME_ID = 'reckon';
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.3.1';
 const REMOTE_FEATURES_URL = '';          // no remote settings file in this build
 const CONFIG = {
   flags: {
@@ -1849,8 +1849,10 @@ const COACH = [
   'Par is the fewest moves possible. Hit it for 3 stars. Make 17 in 2 moves.'
 ];
 let G = null;           // current puzzle state
+let rush = null;        // the running two-minute rush, if any
 
 function newGame(mode, puzzle, meta) {
+  if (mode !== 'rush') rush = null;
   G = {
     mode, puzzle, meta: meta || {}, ended: false,
     tiles: puzzle.nums.map((v, i) => ({ id: i + 1, v })), nextId: puzzle.nums.length + 1,
@@ -1943,13 +1945,22 @@ function renderPlay() {
   ui.moves.setText('Moves ' + G.steps.length);
   ui.undo.disabled = !G.hist.length || G.ended;
   ui.reset.disabled = !G.hist.length || G.ended;
-  const msg = G.note || (G.meta.coach || '');
+  const msg = G.note || G.meta.coach || (!G.steps.length && G.mode !== 'tutorial' && G.mode !== 'rush' && xp.get().level <= PAR_TIP_LEVEL ? parTip(G.puzzle.par) : '');
   ui.coach.textContent = msg;
   ui.coach.className = 'rk-coach' + (G.note && G.noteWarn ? ' warn' : '');
 }
 
 /* 5) UI — screens, built from kit parts ------------------------------------ */
-function setScreen(name) { screenName = name; clear(); }
+/* "par" is taught once in the tutorial; new players get a reminder on each fresh board until this level (v0.3.1) */
+const PAR_TIP_LEVEL = 3;
+const parTip = n => 'Par ' + n + ' is the fewest moves it can be done in. Match it for 3 stars.';
+function parChip(n) {
+  const c = BP.ui.chip('Par ' + n, { gold: true });
+  c.setAttribute('role', 'button'); c.setAttribute('tabindex', '0'); c.setAttribute('aria-label', 'Par ' + n + '. What is par?'); c.style.cursor = 'pointer';
+  c.addEventListener('click', () => BP.ui.toast(parTip(n)));
+  return c;
+}
+function setScreen(name) { if (name !== 'play') rush = null; screenName = name; clear(); }   // leaving the board always stops a rush clock
 
 function soundButton() {
   const on = store.get('sound', true) !== false;
@@ -2018,7 +2029,8 @@ function showMenu() {
     const card = $('div', { class: 'bp-card bp-col' });
     card.appendChild($('div', { class: 'bp-row', style: 'justify-content:space-between' }, [
       $('div', { class: 'bp-h2' }, [num >= 1 ? 'Daily #' + num : 'Daily']), BP.ui.chip(spec.name + ' · Par ' + spec.par)]));
-    if (spec.twist) card.appendChild($('div', { class: 'rk-twist' }, [$('b', null, ['Twist: ' + spec.twist]), $('span', null, [spec.desc])]));
+    if (realTwist(spec)) card.appendChild($('div', { class: 'rk-twist' }, [$('b', null, ['Twist: ' + spec.twist]), $('span', null, [spec.desc])]));
+    else if (spec.twist) card.appendChild($('div', { class: 'bp-small', style: 'text-align:center' }, ['Warm-up day: an easy one to start the week.']));
     if (rec) {
       card.appendChild($('div', { class: 'bp-row bp-center' }, [BP.ui.stars(rec.stars, { size: 'lg' })]));
       card.appendChild($('div', { class: 'rk-big', style: 'text-align:center' }, [rec.moves + ' moves · par ' + rec.par + (rec.hinted ? ' · hint used' : '')]));
@@ -2235,7 +2247,6 @@ function winEndless() {
 }
 
 /* ----- two-minute rush: quick boards against the clock; XP only for beating your best ----- */
-let rush = null;
 function startRush() {
   const kind = Save.kidMode() ? 'kids' : 'easy';
   rush = { kind, left: CONFIG.rushSeconds, score: 0 };
@@ -2291,7 +2302,7 @@ function buildPlay() {
   ui.clock = G.mode === 'rush' && rush ? BP.ui.chip(clockText(rush.left)) : null;
   if (ui.clock) ui.clock.classList.add('rk-clock');
   wrap.appendChild($('div', { class: 'rk-meta' }, G.mode === 'rush' ? [ui.clock, BP.ui.chip('Solved ' + (rush ? rush.score : 0), { gold: true })]
-    : [ui.moves, BP.ui.chip('Par ' + p.par, { gold: true }), m.twist ? BP.ui.chip(m.twist) : null]));
+    : [ui.moves, parChip(p.par), m.twist ? BP.ui.chip(m.twist) : null]));
   ui.coach = $('div', { class: 'rk-coach', role: 'status' }); wrap.appendChild(ui.coach);
   ui.steps = $('div', { class: 'rk-steps', 'aria-live': 'polite' }); wrap.appendChild(ui.steps);
   ui.board = $('div', { class: 'rk-board' }); wrap.appendChild(ui.board);
@@ -2359,10 +2370,12 @@ function onHint() {
 }
 
 /* ----- starting puzzles ----- */
+/* Monday's "Warm-up" is a gentle day, not a rule: it isn't shown as a twist (v0.3.1) */
+const realTwist = spec => !!spec.twist && spec.twist !== 'Warm-up';
 function startDaily(replay, pastKey) {
   const key = pastKey || today(), p = dailyFor(key), spec = R.dailySpec(key);
   newGame('daily', p, { title: (R.dayNum(key) >= 1 ? 'Daily #' + R.dayNum(key) : 'Daily') + (replay ? ' (practice)' : ''), key, replay: !!replay,
-    archive: key !== today(), twist: spec.twist || '', coach: spec.twist ? 'Twist: ' + spec.desc : '' });
+    archive: key !== today(), twist: realTwist(spec) ? spec.twist : '', coach: realTwist(spec) ? 'Twist: ' + spec.desc : '' });
   buildPlay();
 }
 function startLevel(i) {
@@ -2394,10 +2407,18 @@ function onWin() {
   winPending = finish;
   setTimeout(finish, 650);
 }
+const TUT_DONE = [
+  ['Nice adding!', 'Next up: taking away.'],
+  ['Good subtracting!', 'Next up: times.'],
+  ['That\u2019s multiplying!', 'Next up: sharing out with \u00f7.'],
+  ['Even split!', 'Next up: using your answer in another move.'],
+  ['Chain made!', 'Last one: beat the puzzle in as few moves as you can.']
+];
 function winTutorial() {
   const step = G.meta.step, last = step === R.TUTORIAL.length - 1;
-  BP.ui.modal({ title: last ? 'You’re ready!' : 'Got it!', cls: 'rk-modal',
-    body: last ? 'That is the whole game. Come back every day for a new puzzle.' : 'Nice. Next step.',
+  const said = TUT_DONE[step] || ['Got it!', 'Next step.'];
+  BP.ui.modal({ title: last ? 'You’re ready!' : said[0], cls: 'rk-modal',
+    body: last ? 'That is the whole game. Come back every day for a new puzzle.' : said[1],
     buttons: [{ label: last ? 'Let’s go' : 'Next', size: 'lg', onClick: () => { if (last) { const first = !Save.tutorialDone(); store.set('tutorialDone', true); if (first) gainXp(20); showMenu(); } else startTutorial(step + 1); } }] });
 }
 function resultBody(o) {

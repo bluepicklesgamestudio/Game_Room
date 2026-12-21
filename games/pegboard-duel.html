@@ -428,6 +428,7 @@ html.bp-app, body.bp-app {
 .card-col{display:flex;flex-direction:column;gap:12px}
 .lbl{margin:0;font:800 12px/1 var(--bp-font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--bp-muted)}
 .note{margin:0;color:var(--bp-muted);font-size:14px;line-height:1.4;text-wrap:pretty}
+.pu-rules{padding-left:18px;display:flex;flex-direction:column;gap:3px}.pu-rules b{color:var(--bp-text);font-weight:700}
 .rules{margin:0;text-align:center;text-wrap:pretty;line-height:1.45}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .segbtn{min-height:46px;padding:4px 6px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-size:18px;cursor:pointer}
@@ -1372,7 +1373,7 @@ var SHAPES=[{l:'Square',n:'Classic'},{l:'L shape',n:'Corner cut out'},{l:'Holes'
 var LEVEL_NAME={0:'Easy',3:'Learner',1:'Normal',2:'Hard'};
 var CPU_NAMES=['CPU','BOT','AI','HAL'];
 /* 1) CONFIG: every feature sits behind a flag. Flip it here, or call flags.set(name, bool). */
-var GAME_ID='dot-claim',VERSION='0.10.1';
+var GAME_ID='dot-claim',VERSION='0.11.0';
 var CONFIG={
   flags:{
     gold:true,stars:true,eraser:true,slash:true,ghost:true,      /* game features */
@@ -1387,6 +1388,7 @@ var CONFIG={
     learnerLevel:true,chainTips:true,   /* 0.9.0: a Learner computer between Easy and Normal; a short endgame tip after a loss */
     quickPlay:true,familyNight:true,boardShapes:true,   /* 0.10.0: one-tap game vs the computer; a family night round with a trophy; L-shaped and holed boards */
     dailyOneTry:true,   /* 0.10.1: studio rule, the first finished daily try each day is the scored one; later tries are practice */
+    puzzlePack2:true,clearRules:true,   /* 0.11.0: puzzles 31 to 60 in the pack; the power-up rules as a short list on the menu */
     unlockAll:false   /* hidden 'Unlock everything' purchase: keep off until release */                           /* skinsShop: ad/buy shortcut for locked boards (off in beta); rewardedHints: daily puzzle hint (free in beta, rewarded ad or buy later) */
   },
   /* closed-test build: no ads or purchases shown, Power-up pack free. Set false (and purchases true) once AdMob and Play Billing are live. */
@@ -2268,14 +2270,14 @@ function describe(x){
 function whyNot(x){
   if(x.k==='dot')return 'That is a dot. Move to a line or a box.';
   if(armed==='slash'){
-    if(x.k==='box')return 'That box is already taken.';
+    if(x.k==='box')return G.box[x.r][x.c]===-3?'That spot is not part of this board.':'That box is already taken.';
     return 'Slash needs a box. Move to an open box.';
   }
   if(x.k==='box')return 'That is a box. Move to a line beside it to play.';
   var e=edgeOf(x),own=arrOf(e)[e.r][e.c];
   if(armed==='eraser')return own>=0?'Can’t erase this line: it touches a claimed box.':'There is no line here to erase.';
   if(own>=0)return 'Already drawn by '+G.players[own].ini+'.';
-  if(isDead(e))return 'Not playable: the boxes beside it are slashed out.';
+  if(isDead(e))return adjBoxes(e).some(function(b){return G.box[b[0]][b[1]]===-2;})?'Not playable: the boxes beside it are slashed out.':'Not playable: it is not part of this board.';
   if(armed==='ghost')return 'Ghost Line can’t go here: it would close a box or leave one with three sides.';
   return 'You can’t play there.';
 }
@@ -2480,7 +2482,7 @@ function updateUI(){
   prevScores=G.players.map(function(p){return p.score;});
   updatePU();
   updateStatus();
-  var ttl=document.querySelector('#play-top .bp-title');if(ttl)ttl.textContent=G.daily?(G.daily.kind==='pack'?'Puzzle '+G.daily.lv:(G.daily.kind==='past'?'Past puzzle':'Daily puzzle')):'Pegboard Duel';
+  var ttl=document.querySelector('#play-top .bp-title');if(ttl)ttl.textContent=G.daily?(G.daily.kind==='pack'?'Puzzle '+G.daily.lv:(G.daily.kind==='past'?'Past puzzle':(G.daily.practice?'Daily practice':'Daily puzzle'))):'Pegboard Duel';
   $('btn-undo').disabled=!canUndo();
   applyPicker();
 }
@@ -3057,7 +3059,7 @@ function startDailyNow(){
   if(!pz){BP.ui.toast('Today’s puzzle is not ready. Try again.');return;}
   var rec=dailyRec();rec.tries=(rec.tries|0)+1;store.set('daily',rec);
   launchPuzzle(pz,'daily');
-  if(flags.on('dailyOneTry')&&rec.best>0){G.daily.practice=true;BP.ui.toast('Today’s score is in. This try is practice.',2200);}
+  if(flags.on('dailyOneTry')&&rec.best>0){G.daily.practice=true;updateUI();BP.ui.toast('Today’s score is in. This try is practice.',2200);}
 }
 function hintIsAd(){return !CONFIG.beta&&!BP.iap.owned(CONFIG.hintSku)&&!BP.iap.owned('remove_ads');}
 function revealHint(){
@@ -3131,7 +3133,7 @@ function streakSaveBlock(info){
 var STAT_KEYS=['games','wins','losses','ties','boxes','gold','powerups','dailies','pars','hardWins','dominant','family'];
 function getStats(){var s=numObj(store.get('stats',{})),o={};STAT_KEYS.forEach(function(k){o[k]=nn(s[k]);});return o;}
 function saveStats(o){store.set('stats',o);}
-var PACK_N=30;
+var PACK_N=flags.on('puzzlePack2')?60:30;   /* pack 2 (31 to 60) opens after puzzle 30 */
 function packStars(){
   var a=store.get('lvStars',[]),o=[];
   for(var i=0;i<PACK_N;i++)o.push(Array.isArray(a)&&typeof a[i]==='number'&&a[i]>=0&&a[i]<=3?a[i]|0:0);
@@ -3152,8 +3154,10 @@ var ACH=[
   {id:'par-1',name:'On par',desc:'Match par on any puzzle.',test:function(s){return s.pars>=1;}},
   {id:'par-10',name:'Par machine',desc:'Match par 10 times.',test:function(s){return s.pars>=10;}},
   {id:'pack-10',name:'Puzzle climber',desc:'Clear 10 levels of the puzzle pack.',test:function(s){return s.pack>=10;}},
+  {id:'pack-60',name:'Puzzle master',desc:'Clear all 60 puzzles in the pack.',test:function(s){return s.pack>=60;},need:'puzzlePack2'},
   {id:'family-night',name:'Family night',desc:'Finish a game with 3 or more people.',test:function(s){return s.family>=1;}}
 ];
+ACH=ACH.filter(function(a){return !a.need||flags.on(a.need);});
 var badges=BP.Badges(store,ACH.map(function(a){return {id:a.id,name:a.name,desc:a.desc};}));
 function checkAch(){
   if(!flags.on('statsScreen'))return;
@@ -3315,11 +3319,23 @@ var PACK_STEPS=[
   {R:5,C:3,free:16,gold:3,p3:0.5,ratio:0.35,extra:2},            /* 25-28: biggest board */
   {R:5,C:3,free:16,gold:3,p3:0.5,ratio:0.3,extra:2,jackpot:5}    /* 29-30: a jackpot box */
 ];
+/* pack 2: puzzles 31 to 60 on bigger boards, with more starting three-sided boxes, jackpots and up to 18 open lines */
+var PACK2_STEPS=[
+  {R:3,C:5,free:16,gold:3,p3:0.45,ratio:0.4,extra:2},                    /* 31-34: a wide board, two boxes start with three sides */
+  {R:6,C:3,free:18,gold:3,p3:0.5,ratio:0.35,extra:3,max:18},             /* 35-38: a tall board with more open lines */
+  {R:4,C:4,free:17,gold:3,p3:0.5,ratio:0.35,extra:3,max:18},             /* 39-42: a 4 x 4 board */
+  {R:3,C:5,free:16,gold:4,p3:0.5,ratio:0.3,extra:3,jackpot:5},           /* 43-46: four gold boxes and a jackpot worth 5 */
+  {R:6,C:3,free:18,gold:4,p3:0.5,ratio:0.3,extra:3,max:18,jackpot:5},    /* 47-50 */
+  {R:4,C:4,free:17,gold:4,p3:0.5,ratio:0.3,extra:3,max:18},              /* 51-54 */
+  {R:6,C:3,free:18,gold:4,p3:0.5,ratio:0.25,extra:3,max:18,jackpot:6},   /* 55-58: a jackpot worth 6 */
+  {R:4,C:4,free:17,gold:4,p3:0.5,ratio:0.25,extra:3,max:18,jackpot:6}    /* 59-60: the last two */
+];
 function packCfg(n){
-  var base=PACK_STEPS[Math.min(PACK_STEPS.length-1,Math.floor((n-1)/4))],cf={},k;
+  var two=n>30,steps=two?PACK2_STEPS:PACK_STEPS,i=two?n-31:n-1;
+  var base=steps[Math.min(steps.length-1,Math.floor(i/4))],cf={},k;
   for(k in base)cf[k]=base[k];
-  cf.ratio=Math.max(0.2,base.ratio-0.02*((n-1)%4));   /* inside a step, each level has fewer best moves to find */
-  cf.name='Puzzle '+n;cf.max=16;
+  cf.ratio=Math.max(0.2,base.ratio-0.02*(i%4));   /* inside a step, each level has fewer best moves to find */
+  cf.name='Puzzle '+n;cf.max=base.max===18?18:16;
   return cf;
 }
 function packKey(n){return 'L'+('0'+n).slice(-2);}
@@ -3351,7 +3367,7 @@ function startPack(n){
 function openPack(){
   var stars=packStars(),got=stars.reduce(function(a,b){return a+b;},0),box=h('div',{class:'pack-grid',style:'max-height:50vh;overflow-y:auto'}),m;
   BP.ui.levelGrid(box,{count:PACK_N,state:function(i){return {stars:stars[i],locked:!packUnlocked(i+1,stars)};},onPick:function(i){m.close();startPack(i+1);}});
-  m=gm({title:'Puzzle pack',body:h('div',null,h('p',{class:'note',text:packDone()+' of '+PACK_N+' cleared · '+got+' of '+(PACK_N*3)+' stars. Reach par for three stars. A new twist arrives every 4 puzzles.'}),box),dismissable:true,buttons:[{label:'Close',kind:'ghost'}]});
+  m=gm({title:'Puzzle pack',body:h('div',null,h('p',{class:'note',text:packDone()+' of '+PACK_N+' cleared · '+got+' of '+(PACK_N*3)+' stars. Reach par for three stars. A new twist arrives every 4 puzzles.'+(PACK_N>30?' Puzzles 31 to 60 use bigger boards.':'')}),box),dismissable:true,buttons:[{label:'Close',kind:'ghost'}]});
 }
 /* result card for past dailies and pack levels: stars and a little XP, nothing that touches streaks */
 function practiceResult(){
@@ -3369,6 +3385,7 @@ function practiceResult(){
     checkAch();
   }
   nextOk=pack&&d.lv<PACK_N&&stars>=1;
+  if(nextOk&&!packCached(d.lv+1))buildKey(packKey(d.lv+1),packOpts(d.lv+1),function(pz){if(pz){packMem[pz.key]=pz;packSaveCache(pz);}});   /* build the next level while the card is up */
   var key=d.key,lv=d.lv;
   var retry=function(){if(pack)startPack(lv);else startPast(key);};
   var btns=[];
@@ -3392,7 +3409,7 @@ function buildPuzzlesCard(host){
   var kids=[h('h2',{class:'lbl',text:'More puzzles'})];
   if(wantPack){
     var pb=BP.ui.button('Puzzle pack',{kind:'teal',block:true,onClick:openPack});pb.id='btn-pack-open';
-    kids.push(pb,h('p',{class:'note',text:packDone()+' of '+PACK_N+' cleared. Thirty puzzles that get harder as you go.'}));
+    kids.push(pb,h('p',{class:'note',text:packDone()+' of '+PACK_N+' cleared. '+(PACK_N>30?'Sixty':'Thirty')+' puzzles that get harder as you go.'}));
   }
   if(wantPast){
     var best=pastBest(),row=h('div',{class:'past-row',id:'past-row',role:'group','aria-label':'Past daily puzzles'});
@@ -3711,6 +3728,12 @@ function buildMenu(){
   var segP=h('div',{id:'seg-power',class:'seg',role:'group','aria-label':'Power-ups'});
   [true,false].forEach(function(on){segP.append(pill('pw-'+(on?1:0),on?'On':'Off','',function(){cfg.power=on;syncSetup();}));});
   var pu=h('div',{class:'bp-card card-col'},h('h2',{class:'lbl',text:'Power-ups'}),segP,
+    flags.on('clearRules')?h('ul',{class:'note pu-rules',id:'pu-rules'},
+      h('li',null,h('b',{text:'Gold boxes'}),' are worth 2 or 3 points.'),
+      h('li',null,h('b',{text:'Star boxes'}),' give a random power-up, unless you lead by 3 or more. You can hold two.'),
+      h('li',null,h('b',{text:'Eraser'}),' removes a line. Your turn ends.'),
+      h('li',null,h('b',{text:'Slash'}),' knocks out an open box so nobody scores it. Your turn ends.'),
+      h('li',null,h('b',{text:'Ghost Line'}),' draws a free line and you keep your turn. It can’t close a box or leave one with three sides.')):
     h('p',{class:'note',text:'Gold boxes are worth 2 or 3 points. Close a star box to earn a random power-up (not while you lead by 3 or more). Eraser removes a line. Slash knocks out an open box. Ghost Line draws a free line that can’t close a box or leave one with three sides, and you keep your turn. You can hold two. Eraser and Slash end your turn.'}));
   if(flags.on('powerupPack')&&(flags.on('purchases')||CONFIG.beta)){
     if(packOwned()){
@@ -3749,7 +3772,8 @@ function buildMenu(){
 
   if(flags.on('purchases'))BP.ui.storeRows(host,{price:CONFIG.prices.removeAds,onChange:buildMenu});
   if(flags.on('purchases')&&flags.on('unlockAll'))buildUnlockAll(host);
-  if(flags.on('crossPromo')||flags.on('feedbackButton'))BP.ui.menuFooter(host,{shelf:flags.on('crossPromo')});
+  var anyLive=BP.GAMES.some(function(g){return g.id!==GAME_ID&&g.promo!==false&&g.status==='live'&&g.pkg;});   /* an all "Coming soon" shelf makes the studio look unfinished */
+  if(flags.on('crossPromo')||flags.on('feedbackButton'))BP.ui.menuFooter(host,{shelf:flags.on('crossPromo')&&anyLive});
   syncSetup();
 }
 function buildPlayBar(){
