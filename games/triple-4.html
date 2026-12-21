@@ -1121,7 +1121,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
       <button class="bp-btn bp-btn--ghost bp-btn--sm" id="btnGuide" data-feature="guided">Guided first game</button>
     </div>
     <div class="home-footer" id="homeFooter" data-feature="menuFooter"></div>
-    <a class="gameroom" href="https://claude.ai/artifact/SbMUTRYmzUCCBgF4HBTn6x">← Game Room</a>
+    <a class="gameroom" href="../index.html">← Game Room</a>
   </section>
 
   <section id="setup" class="view" hidden>
@@ -2735,7 +2735,7 @@ function netLeave() {
 async function netOpen(code, role) {
   netLeave();
   const lobby = (window.claude && claude.use) ? await claude.use('room') : null;
-  if (!lobby) { netNote('Phone-to-phone play is not available in this view. Open the shared page in claude.ai on both phones.'); return false; }
+  if (!lobby) { netNote('Phone-to-phone play doesn\u2019t work on this website yet. You can still play two players on one phone.'); return false; }
   let room;
   try { room = await lobby.join('tf-' + code.toLowerCase()); }
   catch (e) { netNote('Could not open the game room (' + ((e && e.code) || 'error') + '). Make sure the page is shared with your friend with permission to interact.'); return false; }
@@ -4103,4 +4103,4 @@ show('home');
 setSkin(settings.skin);
 refreshSetup();
 </script>
-<script>/* Game Room package: inside the room's frame, hide the old link back to the room (the room has its own back bar). */try{if(window.parent!==window)for(var a of document.querySelectorAll('a[href*="SbMUTRYmzUCCBgF4HBTn6x"]'))a.style.setProperty("display","none","important")}catch(e){}</script>
+<script>/* Game Room package: inside the room's frame, hide the old link back to the room (the room has its own back bar). */try{if(window.parent!==window)for(var a of document.querySelectorAll('a[href$="index.html"]'))a.style.setProperty("display","none","important")}catch(e){}</script>
