@@ -388,7 +388,6 @@ html.bp-app, body.bp-app {
 .bp-input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 8px 14px; font: inherit; font-size: 24px; text-align: center;
   color: var(--bp-ink, #14202c); background: var(--bp-paper, #fff8e7); border: 3px solid var(--bp-line); border-radius: 14px; }
 .bp-bundle { border: 2px solid var(--bp-gold, #f2b632); }
-
 </style><!--/BP:CSS-->
 <style>
 /* Layout: one-screen app. Top bar, game canvas filling the middle, booster bar at the bottom. Home, Workshop and modals are overlays. */
@@ -1741,7 +1740,6 @@ button.chip { min-height: 48px; }
   };
 
 })(typeof window !== 'undefined' ? window : globalThis);
-
 </script><!--/BP:JS-->
 <!--BP:THEMES--><script id="bp-themes-js">
 /* ==========================================================================
@@ -1845,7 +1843,6 @@ button.chip { min-height: 48px; }
     };
   })();
 })(typeof window !== 'undefined' ? window : globalThis);
-
 </script><!--/BP:THEMES-->
 <script>
 /* Plank Pop engine: pure logic, no DOM. Works in browser and node. */
@@ -56237,7 +56234,7 @@ window.ChairTD = (function () {
   function load() { try { var j = localStorage.getItem(KEY); if (j) return JSON.parse(j); } catch (e) {} return null; }
   var DEFAULTS = { level: 1, coins: 20, bolts: 0, restored: 0, streak: 0, lastClaim: '', noAds: false,
     starter: false, starterOffered: false, wins: 0, sound: true, vibe: true, symbols: false, winsSinceAd: 0, lastInter: 0, howto: 0, seenMystery: false,
-    tools: {}, teardown: 0, tdDone: [], td: {}, tdBonus: {}, stars: {}, weekly: { id: '', best: null, claimed: '' }, dailyTry: '' };
+    tools: {}, teardown: 0, tdDone: [], td: {}, tdBonus: {}, stars: {}, weekly: { id: '', best: null, claimed: '' }, dailyTry: '', dailyRun: null };
   // v1.1.1: check every saved field, so a damaged or hand-edited save can't break the game. Same key, same shape.
   function sanitize(raw) {
     var d = JSON.parse(JSON.stringify(DEFAULTS)), g = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
@@ -56253,6 +56250,14 @@ window.ChairTD = (function () {
     ['noAds', 'starter', 'starterOffered', 'sound', 'vibe', 'symbols', 'seenMystery'].forEach(bool);
     if (typeof g.lastClaim === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(g.lastClaim)) d.lastClaim = g.lastClaim;
     if (typeof g.dailyTry === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(g.dailyTry)) d.dailyTry = g.dailyTry;   // v1.5.0: day whose scored daily try was started
+    /* v1.5.1: today's unfinished scored daily run, so it can be finished later the same day (Ryan Dec 22) */
+    var dr = obj('dailyRun'), ds = dr && dr.S && typeof dr.S === 'object' ? dr.S : null;
+    function nums(a) { return Array.isArray(a) && a.length <= 4096 && a.every(function (x) { return typeof x === 'number' && isFinite(x); }); }
+    if (dr && ds && typeof dr.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dr.day) && nums(ds.rem) && nums(ds.br) && nums(ds.fallen) && nums(ds.tray) &&
+        Array.isArray(ds.boxes) && ds.boxes.length <= 64 && ds.boxes.every(function (b) { return b && typeof b === 'object' && typeof b.c === 'number' && typeof b.n === 'number'; }) &&
+        typeof ds.qi === 'number' && typeof ds.cap === 'number' && ds.cap >= 1 && ds.cap <= 9)
+      d.dailyRun = { day: dr.day, S: { rem: ds.rem, br: ds.br, fallen: ds.fallen, tray: ds.tray, boxes: ds.boxes.map(function (b) { return { id: b.id, c: b.c, n: b.n }; }), qi: ds.qi, cap: ds.cap },
+        bu: Math.max(0, Math.min(99, Math.floor(Number(dr.bu)) || 0)), rv: Math.max(0, Math.min(9, Math.floor(Number(dr.rv)) || 0)) };
     var t = obj('tools'); if (t) ['vise', 'key', 'glue'].forEach(function (k) { if (t[k] === true) d.tools[k] = true; });
     d.tdDone = idxList(g.tdDone, partsOf('chair') || 64);
     var td = obj('td'); if (td) Object.keys(td).forEach(function (k) { var n = partsOf(k); if (n) d.td[k] = idxList(td[k], n); });   // v1.1.2: no repeats, only real parts
@@ -56602,7 +56607,7 @@ window.ChairTD = (function () {
     track(daily ? 'daily_start' : weekly ? 'weekly_start' : 'level_start', { level: weekly || daily ? 0 : n, items: L.items, scored: daily ? dailyScored : undefined });
     setTimeout(maybeIntro, 350);
   }
-  function restartCurrent() { if (mode === 'daily') startDaily(); else if (mode === 'weekly') startLevel(0, true); else if (mode === 'teardown') startLevel(L.n, false, true); else startLevel(L.n); }
+  function restartCurrent() { if (mode === 'daily') { if (dailyScored) G.dailyRun = null; startDaily(); } else if (mode === 'weekly') startLevel(0, true); else if (mode === 'teardown') startLevel(L.n, false, true); else startLevel(L.n); }
   // ---- remote feature flags: kill switches, start dates, gradual rollout ----
   // Flags live in the artifact database at config/flags. Missing flags fall back to these defaults.
   // Shape per feature: { on: bool, from?: "YYYY-MM-DD", pct?: 0-100 }
@@ -56833,6 +56838,7 @@ window.ChairTD = (function () {
     hist.push(E.clone(S)); if (hist.length > 40) hist.shift();
     var ev = [];
     E.tap(L, S, best, ev);
+    snapDaily();
     if (V.hint) V.hint = null;
     if (howtoOn()) { G.howto++; persist(); }   // v1.2.0: level 1 how-to moves on one step per tap
     var end = playEvents(ev, now), token = ++endToken;
@@ -57153,7 +57159,7 @@ window.ChairTD = (function () {
   var BPSTORE = BP.Store('plankpop');
   var kitFlags = BP.Flags(CONFIG.flags, BPSTORE);
   function kf(name) { return kitFlags.on(name); }
-  BP.init(BPSTORE, { id: 'plank-pop', name: 'Plank Pop', version: '1.5.0', pkg: 'com.bluepickles.plankpop' });
+  BP.init(BPSTORE, { id: 'plank-pop', name: 'Plank Pop', version: '1.5.1', pkg: 'com.bluepickles.plankpop' });
   DB = BP.Daily(BPSTORE, 'daily');   // v1.5.0 daily board record (one scored try a day, stars, streak)
   // prototype restore: lists what the save file says. Real builds plug in Google Play Billing here.
   BP.iap.setProvider({ restore: function (cb) { cb(G.noAds ? ['remove_ads'] : []); } });
@@ -57348,6 +57354,7 @@ window.ChairTD = (function () {
     if (revived < 1 && gateCan(5, 'revive')) buttons.push({ label: 'Add 2 slots', kind: 'gold', onClick: function () {
       gate(5, 'revive', 'Make room for two more slots?', function () {
         revived++; boostersUsed++; S.cap += 2; playing = true; if (mode === 'weekly') tm.pen += 10;
+        snapDaily();
         toast('+2 slots'); track('revive', { level: L.n }); updateHud();
       }, function () { lose(); });
     } });
@@ -57378,6 +57385,7 @@ window.ChairTD = (function () {
       if (kind === 'undo') { var cap = S.cap; S = hist.pop(); S.cap = Math.max(S.cap, cap); endToken++; initVisuals(); }   // keep slots already paid for
       else if (kind === 'slot') { S.cap++; }
       else if (kind === 'hint') { V.hint = { i: hintIdx, until: performance.now() + 4500 }; toast('Tap the ringed item'); }
+      snapDaily();
       track('booster', { kind: kind });
       updateHud();
     }
@@ -57447,15 +57455,39 @@ window.ChairTD = (function () {
     if (!r) return '';
     return BP.shareCard({ game: 'Plank Pop', stars: r.stars, lines: [r.win ? boostersText(r.score | 0) : 'Not cleared'], streak: DB.streak().count });
   }
-  // an earlier scored run today that was left after a move counts as today's try (no stars)
+  /* v1.5.1 (Ryan Dec 22): a started scored run is saved after every move, so a player who has to stop (called to dinner,
+     app closed) can finish it later the same day. It is still one try: Restart ends it, and a run from an earlier day is dropped. */
+  function hasSavedRun() { return !!(G.dailyRun && G.dailyRun.day === BP.dayKey() && !DB.played()); }
+  function snapDaily() {
+    if (mode !== 'daily' || !dailyScored || runDay !== BP.dayKey()) return;
+    G.dailyRun = { day: runDay, S: { rem: Array.prototype.slice.call(S.rem), br: S.br.slice(), fallen: Array.prototype.slice.call(S.fallen), tray: S.tray.slice(),
+      boxes: S.boxes.map(function (b) { return { id: b.id, c: b.c, n: b.n }; }), qi: S.qi, cap: S.cap }, bu: boostersUsed, rv: revived };
+    persist();
+  }
+  function restoreDaily() {
+    var r = G.dailyRun, d = r && r.S;
+    if (!d || d.rem.length !== L.screws.length || d.br.length !== L.boards.length || d.fallen.length !== L.boards.length) return false;
+    S = { rem: new Uint8Array(d.rem), br: d.br.slice(), fallen: new Uint8Array(d.fallen), tray: d.tray.slice(), boxes: d.boxes.map(function (b) { return { id: b.id, c: b.c, n: b.n }; }), qi: d.qi, cap: d.cap };
+    boostersUsed = r.bu | 0; revived = r.rv | 0; hist = []; endToken++;
+    initVisuals(); updateHud();
+    var token = endToken;
+    if (E.isWon(L, S)) { playing = false; setTimeout(function () { if (token === endToken) win(); }, 400); }
+    else if (E.isLost(L, S)) { playing = false; setTimeout(function () { if (token === endToken) lose(); }, 400); }
+    return true;
+  }
+  // a scored run today with no saved board to go back to (older saves) counts as today's try (no stars)
   function settleAbandoned() {
     var day = BP.dayKey();
-    if (G.dailyTry === day && !DB.played()) { DB.record({ stars: 0, score: null, win: false }); track('daily_abandoned', {}); }
+    if (G.dailyRun && G.dailyRun.day !== day) { G.dailyRun = null; persist(); }   // an unfinished run from an earlier day is dropped
+    if (G.dailyTry === day && !DB.played() && !hasSavedRun()) { DB.record({ stars: 0, score: null, win: false }); track('daily_abandoned', {}); }
   }
   function startDaily() {
     settleAbandoned();
     runDay = BP.dayKey(); dailyScored = !DB.played();
+    var resume = dailyScored && hasSavedRun();
     startLevel(0, false, false, true);
+    if (resume && mode === 'daily' && restoreDaily()) toast('Back to today\'s scored try, where you left it');
+    else if (resume) { G.dailyRun = null; persist(); }
     if (!dailyScored) toast('Practice run: today\'s scored try is used');
   }
   function endDaily(won) {
@@ -57464,7 +57496,7 @@ window.ChairTD = (function () {
       var r = DB.record({ stars: stars, score: boostersUsed, win: won });
       if (r.scored) { scored = true; coins = DAILY_COINS * stars; bolts = DAILY_BOLTS * stars; G.coins += coins; G.bolts += bolts; }
     }
-    dailyScored = false; G.dailyTry = ''; persist(); updateHud();
+    dailyScored = false; G.dailyTry = ''; G.dailyRun = null; persist(); updateHud();
     track('daily_end', { win: won, stars: stars, scored: scored });
     showDailyResult({ won: won, stars: stars, scored: scored, coins: coins, bolts: bolts, stale: !scored && runDay !== BP.dayKey() });
   }
@@ -57498,9 +57530,14 @@ window.ChairTD = (function () {
       return;
     }
     settleAbandoned();
+    if (hasSavedRun()) {   // v1.5.1: an unfinished scored run from earlier today (even after the app was closed)
+      modal({ title: 'Daily board', mascot: 'think', dismissable: true, body: dailyBody(BP.h('p', null, ['You started today\'s scored try earlier. Pick it up where you left it.'])),
+        buttons: [{ label: 'Resume', kind: 'primary', onClick: function () { startDaily(); } }, { label: 'Close', kind: 'ghost' }] });
+      return;
+    }
     var played = DB.played();
     var intro = BP.h('p', null, [played ? 'Today\'s scored try is done. Play again for practice (no rewards). A new board comes tomorrow.'
-      : 'A new board every day, the same for everyone. Your first try counts for stars, your streak and up to ' + (3 * DAILY_COINS) + ' coins. The first move uses the try. After that you can practise for fun.']);
+      : 'A new board every day, the same for everyone. Your first try counts for stars, your streak and up to ' + (3 * DAILY_COINS) + ' coins. The first move uses the try. If you have to stop, you can finish it later today. After that you can practise for fun.']);
     modal({ title: 'Daily board', mascot: 'think', dismissable: true, cls: 'pp-tall', body: dailyBody(intro),
       buttons: [{ label: played ? 'Practice' : 'Play', kind: 'primary', onClick: function () { startDaily(); } }, { label: 'Close', kind: 'ghost' }] });
   }

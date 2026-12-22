@@ -2286,7 +2286,8 @@ if (typeof module !== 'undefined') module.exports = Core;
   // Feature switches for the kit parts. Turn things on as they are ready; purchases stay off until release.
   // 2.2.0 (Dec 22 review): the "watch an ad: aim line for your next match" offer is gone (the aim line is free in
   // Settings). bundle: "Remove ads + all themes" in Looks; the kit shows it only when billing is really there.
-  var FLAG_DEFAULTS = { menuFooter: true, freeLine: true, purchases: false, doubleXp: true, bundle: true,
+  // adFreePerks (2.2.1, Ryan Dec 22): off = ad-free owners get no free once-a-match Double XP; set true to give it back.
+  var FLAG_DEFAULTS = { menuFooter: true, freeLine: true, purchases: false, doubleXp: true, bundle: true, adFreePerks: false,
     dailyChallenge: false, cosmetics: true, unlockAllVisible: false };
   // Economy: XP per match is multiplied by this. Measured on CPU-vs-CPU games (avg 53 XP per match):
   // level 9 takes about 42 matches at 1 and about 21 at 2. Human play will differ.
@@ -2308,7 +2309,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     };
     kitStore = new BPK.Store('bearing-clash');
     flags = new BPK.Flags(FLAG_DEFAULTS, kitStore);
-    BPK.init(kitStore, { id: 'bearing-clash', name: 'Bearing Clash', version: '2.2.0', pkg: '' });
+    BPK.init(kitStore, { id: 'bearing-clash', name: 'Bearing Clash', version: '2.2.1', pkg: '' });
     if (window.BPT && window.BPT.claimFrost(function () { return looksState().owned.indexOf('frost') >= 0; }, function () { var st = looksState(); st.owned.push('frost'); saveLooks(st); })) setTimeout(function () { BPK.ui.toast('Winter Frost table added. It is yours to keep.'); }, 1500);
   }
 
@@ -2923,7 +2924,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     }
     // Double XP pays once per match: the button goes away after the first reward.
     // 2.2.0: shown only when ads really run (BP.money); ad-free owners get the same once-a-match double without an ad.
-    if (earns && flagOn('doubleXp') && (adsOn() || adFree())) {
+    if (earns && flagOn('doubleXp') && (adsOn() || (adFree() && flagOn('adFreePerks')))) {
       var dblUsed = false, dblReward = function () {
           if (dblUsed) return; dblUsed = true;
           dbl.disabled = true; dbl.hidden = true;

@@ -1159,6 +1159,9 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 .btn.small, .home-links .btn, .home-links .bp-btn, .tabs button, .seg button, .field-quiet .seg button, .moreopts, #custom .row.spread, .swatch { min-height: 48px; }
 .gameroom { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; }
 @media (orientation: landscape) and (max-height: 520px) { .pad .btn, #home .btn.big { min-height: 48px; } }
+
+/* v1.6.0: five levels fit on a 360 px phone */
+.seg--5 button { font-size: .82rem; padding-left: 2px; padding-right: 2px; }
 </style>
 <main class="app">
 
@@ -1173,7 +1176,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 
     <div class="home-actions">
       <button class="bp-btn bp-btn--lg bp-btn--block" id="homeResume" hidden>Resume game</button>
-      <button class="bp-btn bp-btn--lg bp-btn--block home-play" id="homePlay">Play<small id="playSub">vs computer · Easy · 7&times;7 · 3 lines</small></button>
+      <button class="bp-btn bp-btn--lg bp-btn--block home-play" id="homePlay">Play<small id="playSub">vs computer · Novice · 7&times;7 · 3 lines</small></button>
       <button class="bp-btn bp-btn--teal bp-btn--block home-quick" id="homeQuick">Quick game<small>about 2 minutes · 7&times;7 · 2 lines win</small></button>
       <button class="bp-btn bp-btn--ghost bp-btn--block" id="homeNew">Change setup</button>
       <button class="bp-btn bp-btn--ghost bp-btn--block" id="homeSettings">Settings</button>
@@ -1215,7 +1218,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
         <div class="seg" data-key="mode"><button data-v="cpu">Computer</button><button data-v="pvp">Pass and Play</button></div>
         <p class="hint">Play against the computer, or pass one phone back and forth with a friend.</p></div>
       <div class="field" id="fDiff"><span class="lbl">Difficulty</span>
-        <div class="seg" data-key="diff"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button></div>
+        <div class="seg seg--5" data-key="diff"><button data-v="novice">Novice</button><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button></div>
         <p class="hint" id="diffHint"></p></div>
       <div class="field"><span class="lbl">Board and rules</span>
         <div class="seg" data-key="preset">
@@ -2708,7 +2711,7 @@ function applyCore(g, act, p, F, M) {
 let nodes = 0, NODE_LIMIT = 30000;
 /* thinking time limit, so slow phones never freeze on big boards: search deeper only while time allows */
 let deadline = Infinity, aborted = false;
-const THINK_MS = { easy: 300, medium: 400, hard: 600, expert: 900 };
+const THINK_MS = { novice: 300, easy: 300, medium: 400, hard: 600, expert: 900 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function evalState(g, p) {
@@ -2759,7 +2762,11 @@ function negamax(g, inv, p, depth, alpha, beta) {
 const LEVELS = {
   /* v1.5.0 (review Dec 22): a simple beginner won only about 1 game in 5 on the old Easy. Easy now takes a win it sees about a
      third of the time, rarely blocks, and drops anywhere otherwise: a simple beginner wins about 60% (tests-node/beginner.js). */
-  easy:   { d: 1, rand: 0.55, soft: { win: 0.35, block: 0.1 }, label: 'Easy' },
+  novice: { d: 1, rand: 0.55, soft: { win: 0.35, block: 0.1 }, label: 'Novice' },
+  /* v1.6.0 (Ryan Dec 22, "add a level, maybe Novice"): the gentle 1.5.0 Easy is now Novice, and Easy is the step between
+     Novice and Medium. It always takes a win and blocks your obvious winning drop, and otherwise drops almost anywhere:
+     a simple beginner wins about a third of games (tests-node/beginner.js), up from about 2% on Medium. */
+  easy:   { d: 1, rand: 0.85, safe: true, label: 'Easy' },
   medium: { d: 2, rand: 0.30, look: 0.35, safe: true, label: 'Medium' }, /* safe: always takes a win and blocks an obvious one */
   hard:   { d: 3, rand: 0.05, safe: true, label: 'Hard' },
   expert: { d: 5, rand: 0, safe: true, label: 'Expert' }
@@ -2931,7 +2938,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const SKINS = [['blueprint', 'Blueprint'], ['easy', 'Easy to see'], ['meadow', 'Meadow'], ['daynight', 'Day & Night'], ['frost', 'Winter Frost'], ['workshop', 'Woodgrain'], ['neon', 'Neon'], ['filament', 'Filament'], ['pitch', 'Pitch'], ['arcade', 'Arcade'], ['chalk', 'Chalkboard'], ['deepsea', 'Deep Sea']];
 const STORE = 'triple-four-v1';
-const DIFFS = ['easy', 'medium', 'hard', 'expert'];
+const DIFFS = ['novice', 'easy', 'medium', 'hard', 'expert'];
 
 /* full or blocked phone storage: the game keeps going for this session, and the player hears about it once.
    Every save path (settings, saved game, feature switches, kit store) calls storageWarn() from its catch block. */
@@ -2942,9 +2949,9 @@ function storageWarn() {
   try { BP.ui.toast('Phone storage is full. Progress may not be saved after you close the game.', 5000); } catch (e) { /* kit not ready */ }
 }
 
-let settings = { mode: 'cpu', diff: 'easy', preset: 'classic', size: 8, goal: 3, freq: 'some', powers: {}, confirm: 'two', marks: 'show', source: 'spaces', skin: 'blueprint', sound: 'on', haptics: 'on', cb: 'off', tour: false, hints: 'hide' };
+let settings = { mode: 'cpu', diff: 'novice', preset: 'classic', size: 8, goal: 3, freq: 'some', powers: {}, confirm: 'two', marks: 'show', source: 'spaces', skin: 'blueprint', sound: 'on', haptics: 'on', cb: 'off', tour: false, hints: 'hide' };
 POWER_IDS.forEach(id => settings.powers[id] = true);
-const freshStats = () => ({ played: 0, wins: 0, losses: 0, byDiff: { easy: { w: 0, l: 0 }, medium: { w: 0, l: 0 }, hard: { w: 0, l: 0 }, expert: { w: 0, l: 0 } }, pvp: 0, powersUsed: {}, purges: 0, longest: 0, fastest: 0, dailyDone: {}, dailyStreak: 0, bestStreak: 0, lastDaily: '', dailyTried: {}, ladder: {}, hinted: {}, tried: {}, hintDay: '', hintsUsed: 0 });
+const freshStats = () => ({ played: 0, wins: 0, losses: 0, byDiff: { novice: { w: 0, l: 0 }, easy: { w: 0, l: 0 }, medium: { w: 0, l: 0 }, hard: { w: 0, l: 0 }, expert: { w: 0, l: 0 } }, pvp: 0, powersUsed: {}, purges: 0, longest: 0, fastest: 0, dailyDone: {}, dailyStreak: 0, bestStreak: 0, lastDaily: '', dailyTried: {}, ladder: {}, hinted: {}, tried: {}, hintDay: '', hintsUsed: 0 });
 let S = freshStats();
 
 function load() {
@@ -2976,7 +2983,8 @@ function load() {
     S = f;
     /* v1.5.0: Easy is the new players' level. A save that still has the old default (Medium) but has never finished a
        game against the computer starts on Easy too; anyone who has played keeps the level they chose. */
-    if (settings.diff === 'medium' && !f.played) settings.diff = 'easy';
+    /* v1.6.0: Novice is now the gentlest level. A save that has never finished a game against the computer starts there. */
+    if ((settings.diff === 'medium' || settings.diff === 'easy') && !f.played) settings.diff = 'novice';
   } catch (e) { /* storage unavailable or unreadable: play without saving */ }
 }
 const oneOf = (...a) => v => a.includes(v);
@@ -3336,7 +3344,7 @@ const FEATURES = {
 const REMOTE_FEATURES_URL = ''; // e.g. 'https://yourname.github.io/triple4/features.json' (empty = off)
 const FEATURES_KEY = 'tf-features';
 /* What's new banner: change the id each release so returning players see it once. */
-const WHATS_NEW = { id: 'news-7', title: "What's new", body: 'Tap Play to start your usual game in one tap, or try a Quick game: first to 2 lines, about 2 minutes. Easy is friendlier, and you can share your daily result.' };
+const WHATS_NEW = { id: 'news-8', title: "What's new", body: 'A new Novice level is the gentlest way to start, and Easy is now the step up before Medium. Tap Play for your usual game, or try a Quick game: first to 2 lines, about 2 minutes.' };
 const ERR_KEY = 'triple-four-errors';
 /* a failed write (full or blocked storage) tells the player once; the game keeps going */
 const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : (localStorage.setItem(k, v), v); } catch (e) { if (v !== undefined) storageWarn(); return null; } };
@@ -3754,7 +3762,7 @@ function initHome() {
    The kit (bp-ui.js) is inlined before this file by build.sh. Game saves are untouched: settings and stats stay in
    'triple-four-v1', the saved game in 'tf-game' and feature switches in 'tf-features'. The kit store ('bp.triple-4.*')
    only holds kit data: purchases, themes unlocked with an ad, and the kit's own schema number. */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.6.0';
 /* gate:false: Triple 4 is for players 13 and over, so the kit's grown-up check (before buying and outside links) is off */
 const KIT_INFO = { id: 'triple-4', name: 'Triple 4-in-a-Row', version: APP_VERSION, pkg: '', gate: false };
 const kitStore = BP.Store('triple-4');
@@ -4069,6 +4077,7 @@ function useHint() {
 /* ---------- badges (kit BP.Badges, kept in the kit store) ---------- */
 const BADGES = [
   { id: 'first-win', name: 'First win', desc: 'Beat the computer on any level.' },
+  { id: 'beat-novice', name: 'Novice beaten', desc: 'Beat the computer on Novice.' },
   { id: 'beat-easy', name: 'Easy beaten', desc: 'Beat the computer on Easy.' },
   { id: 'beat-medium', name: 'Medium beaten', desc: 'Beat the computer on Medium.' },
   { id: 'beat-hard', name: 'Hard beaten', desc: 'Beat the computer on Hard.' },
@@ -4371,7 +4380,7 @@ function startGame(kind, level) {
       (G.hinted ? ' You used a hint on this puzzle, so solving it now gets up to 2 stars.' : '');
   } else if (kind === 'guided') {
     configure(7, 1);
-    G = { gen, mode: 'cpu', daily: null, guide: { i: 0 }, g: guideGrid(), m: emptyGrid(), gifts: new Set([idx(0, 2)]), source: 'none', turn: 1, inv: [0, null, null], busy: false, over: false, armed: null, sel: 2, msg: '', moves: 0, allowed: ['double'], freq: 'off', diff: 'easy' };
+    G = { gen, mode: 'cpu', daily: null, guide: { i: 0 }, g: guideGrid(), m: emptyGrid(), gifts: new Set([idx(0, 2)]), source: 'none', turn: 1, inv: [0, null, null], busy: false, over: false, armed: null, sel: 2, msg: '', moves: 0, allowed: ['double'], freq: 'off', diff: 'novice' };
     $('#gameTitle').textContent = 'Guided first game';
     $('#flipNote').textContent = 'You go first. Follow the two steps and you will win.';
   } else {

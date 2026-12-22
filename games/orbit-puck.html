@@ -1737,6 +1737,7 @@ const FEATURES={
   progress:true,        // XP, levels, badges, streak chip, BADGES screen
   skins:true,           // SKINS shelf: kit colour themes, bought with Stardust or unlocked by ad/buy
   extraTouch:true,      // out of touches on a Skill Shot level: watch an ad for +1 touch, once per try (never sold; never on daily/weekly)
+  adFreePerks:false,    // v1.9.1 (Ryan Dec 22): ad-free owners get NO free +1 touch for now; set true to give it back without an ad
   abilities:true,       // tap to use a ship ability (Dart Dash, Bruiser Shield, Needle Magnet). VS CPU and Time Attack only
   ships:{                // ships for sale in the HANGAR
     dart:true,           // starter ship, always on
@@ -2948,8 +2949,9 @@ function drawEnd(){
   let m=null;const close=()=>{if(m)m.close();if(endModal===m)endModal=null;};
   if(e.revive&&flagOn('extraTouch')){
     // v1.9.0: one extra touch per level try, by a rewarded ad (or free for ad-free owners). Nothing is sold here.
+    // v1.9.1: ad-free owners see no +1 touch offer unless the adFreePerks switch is on (Ryan Dec 22: hide for now, keep a way back)
     if(BP.iap.owned('remove_ads')){
-      body.appendChild(BP.ui.button('Continue \u00b7 +1 touch',{kind:'teal',block:true,onClick:()=>{close();e.revive();}}));
+      if(flagOn('adFreePerks'))body.appendChild(BP.ui.button('Continue \u00b7 +1 touch',{kind:'teal',block:true,onClick:()=>{close();e.revive();}}));
     }else if(BP.money.ads()){
       body.appendChild(BP.h('div',{class:'bp-sub'},['Out of touches? Watch a short ad for one more (once per try).']));
       body.appendChild(BP.ui.rewardedButton({label:'Watch ad: +1 touch',placement:'extra-touch',onReward:()=>{close();e.revive();}}));
@@ -3255,7 +3257,7 @@ function syncIap(){
 refreshColors();
 if(DOM){
   kstore=BP.Store('orbit-puck');
-  BP.init(kstore,{id:'orbit-puck',name:'Orbit Puck',version:'1.9.0',pkg:''});
+  BP.init(kstore,{id:'orbit-puck',name:'Orbit Puck',version:'1.9.1',pkg:''});
   kxp=BP.XP(kstore);kbadges=BP.Badges(kstore,BADGES);kskins=BP.Skins(kstore,opSkins());
   if(window.BPT&&BPT.claimFrost(()=>kstore.get('skinsOwned',[]).indexOf('frost')>=0,()=>kskins.unlock('frost')))setTimeout(()=>toastMsg('Winter Frost theme added. It is yours to keep.'),1600);
   kskins.apply();syncSnow();
@@ -3286,7 +3288,7 @@ if(typeof window!=='undefined')window.ORBIT={back:handleBack,pause:pauseGame,res
       get endInfo(){return endInfo;},get msg(){return msg;},get lives(){return lives;},get aiSkill(){return aiSkill;},get aiLvl(){return aiLvl;},cycleCpu,musicTick,get musicOn(){return musicOn;},sfx,get tRound(){return tRound;},reviveSkill,set wave(v){wave=v;},get wave(){return wave;},
       startVs,startTime,startTarget,startSkillLevel,restartCurrent,skillFail,checkTargets,survivalGoal,skillGoal,
       setPuck:(x,y,vx,vy)=>{puck.x=x;puck.y=y;puck.vx=vx||0;puck.vy=vy||0;},
-      setTouches:n=>{touchesUsed=n;},get dailyScored(){return dailyScored;},useDailyTry,puckPos:()=>({x:puck.x,y:puck.y,vx:puck.vx,vy:puck.vy}),playerPos:()=>player&&{x:player.x,y:player.y},update,draw,sanitizeSave,persist,opSkins,equipSkin,skinOwned}};
+      setTouches:n=>{touchesUsed=n;},get dailyScored(){return dailyScored;},useDailyTry,puckPos:()=>({x:puck.x,y:puck.y,vx:puck.vx,vy:puck.vy}),playerPos:()=>player&&{x:player.x,y:player.y},features:FEATURES,update,draw,sanitizeSave,persist,opSkins,equipSkin,skinOwned}};
 })();
 </script>
 </body>
