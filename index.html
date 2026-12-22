@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Game Room</title>
-<meta name="claude:search" content="The Blue Pickles Game Room: one page with twelve free family games that play in the browser on a phone, tablet or computer. Tap a game card to open it full screen, then tap All games to come back. Games include four in a row, dots and boxes, a math muncher, number puzzles, a 2048-style tile game, space air hockey, a screw puzzle, an arrow puzzle, a platformer and a boomerang party brawl. Bright blue page with a cartoon blue pickle and colourful game cards.">
+<meta name="claude:search" content="The Blue Pickles Game Room: one page with nine free family games that play in the browser on a phone, tablet or computer. Tap a game card to open it full screen, then tap All games to come back. Games include four in a row, dots and boxes, a math muncher, number puzzles, a 2048-style tile game, space air hockey, a screw puzzle and an arrow puzzle. Bright blue page with a cartoon blue pickle and colourful game cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
@@ -76,7 +76,7 @@ body.playing{overflow:hidden}
   <div>
    <div class="brand"><svg width="22" height="22" viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="3" width="22" height="34" rx="11" fill="#7fb3ff" stroke="#fff" stroke-width="3"/><circle cx="16" cy="14" r="2" fill="#fff"/><circle cx="23" cy="20" r="2" fill="#fff"/><circle cx="17" cy="27" r="2" fill="#fff"/></svg>Blue Pickles Game Studio</div>
    <h1>Game Room</h1>
-   <p>Twelve free games that play right here in your browser, on iPhone, Android, a tablet or a computer. Tap a game to start, and tap All games to come back.</p>
+   <p>Nine free games that play right here in your browser, on iPhone, Android, a tablet or a computer. Tap a game to start, and tap All games to come back.</p>
    <a class="go" href="#games">Pick a game</a>
   </div>
   <svg class="art" viewBox="0 0 440 320" role="img" aria-label="A cartoon blue pickle juggling game pieces">
@@ -116,7 +116,7 @@ body.playing{overflow:hidden}
  <div class="grid" id="grid"></div>
 
 
- <footer>Progress and high scores save in the browser you play in, so they stay on that phone or computer. Online play and the microphone game in Faith Steps don't work on this page.</footer>
+ <footer>Progress and high scores save in the browser you play in, so they stay on that phone or computer. Online play doesn't work on this page.</footer>
 </main>
 
 <div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
@@ -137,12 +137,6 @@ const games=[
  {id:'nom-grid',file:'nom-grid.html',name:'Nom Grid',kind:'Math · Kids',tone:'#2e9e5b',tags:'learn puzzle',
   text:'Munch the numbers that match the rule. Lessons, times-table practice and up to 4 player profiles.',
   icon:`<path d="M8 8h48v48H8zM24 8v48M40 8v48M8 24h48M8 40h48" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M48 32a14 14 0 1 1-4-10L32 32l12 10a14 14 0 0 0 4-10z" fill="#ffc93c"/><circle cx="34" cy="25" r="2.5" fill="#14204a"/>`},
- {id:'faith-steps',file:'faith-steps.html',name:'Faith Steps',kind:'Learning · Kids',tone:'#7a5cd6',tags:'learn',
-  text:'Learn the 13 Articles of Faith one step at a time, with a journey map, games and scripture packs.',
-  icon:`<path d="M8 52h12V40h12V28h12V16h12" ${S}/><circle cx="50" cy="9" r="4" fill="#ffc93c"/>`},
- {id:'nephis-trail',file:'nephis-trail.html',name:"Nephi's Trail",kind:'Adventure · 1 or 2 players',tone:'#c7802a',tags:'together learn',
-  text:'Run, climb and think your way through the wilderness in stages from 1 Nephi. Two players can team up on one screen.',
-  icon:`<path d="M4 52l18-26 10 12 8-10 20 24z" fill="#fff" opacity=".9"/><path d="M8 58c14-6 30-2 48-8" fill="none" stroke="#ffc93c" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/><circle cx="48" cy="12" r="6" fill="#ffc93c"/>`},
  {id:'reckon',file:'reckon.html',name:'Reckon',kind:'Number puzzle · Daily',tone:'#1f8f9e',tags:'puzzle learn',
   text:'Combine tiles with + − × ÷ to hit the target in the fewest moves. A new puzzle every day, plus unlimited ones from Kids to Hard.',
   icon:`<rect x="6" y="18" width="22" height="22" rx="5" fill="#fff"/><rect x="36" y="18" width="22" height="22" rx="5" fill="#fff"/><text x="17" y="35" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#1f8f9e">3</text><text x="47" y="35" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="16" fill="#1f8f9e">4</text><path d="M32 48v10M27 53h10" ${S}/><path d="M28 10h8" ${S}/>`},
@@ -160,10 +154,7 @@ const games=[
   icon:`<path d="M10 20h28m-8-8 8 8-8 8M54 44H26m8-8-8 8 8 8M44 58V34" ${S}/>`},
  {id:'plank-pop',file:'plank-pop.html',name:'Plank Pop',kind:'Screw puzzle · Solo',tone:'#9a6a3f',tags:'puzzle',
   text:'Back out the screws and free the planks in a cozy workshop, then take apart a dresser and a bookshelf.',
-  icon:`<rect x="6" y="22" width="52" height="16" rx="4" fill="#f1c890" transform="rotate(-12 32 30)"/><g fill="#fff" stroke="#5a3a1c" stroke-width="2"><circle cx="15" cy="34" r="5"/><circle cx="49" cy="26" r="5"/></g><path d="M12 34h6M49 23v6" stroke="#5a3a1c" stroke-width="2"/><path d="M28 48v10M22 56l6 4 6-4" ${S}/>`},
- {id:'rang-rumble',file:'rang-rumble.html',name:'Rang Rumble',kind:'Party brawl · 1 to 4 players',tone:'#3f9a3a',tags:'together',
-  text:'Throw boomerangs and catch them on the way back in a garden brawl. Up to 4 players on one tablet, 2v2 and king of the hill.',tip:'Turn your phone sideways',
-  icon:`<path d="M12 44 Q22 10 50 12 Q34 18 28 30 Q40 34 52 46 Q30 40 12 44z" fill="#ffc93c" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`}
+  icon:`<rect x="6" y="22" width="52" height="16" rx="4" fill="#f1c890" transform="rotate(-12 32 30)"/><g fill="#fff" stroke="#5a3a1c" stroke-width="2"><circle cx="15" cy="34" r="5"/><circle cx="49" cy="26" r="5"/></g><path d="M12 34h6M49 23v6" stroke="#5a3a1c" stroke-width="2"/><path d="M28 48v10M22 56l6 4 6-4" ${S}/>`}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const grid=document.getElementById('grid');
