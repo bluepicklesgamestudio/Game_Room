@@ -48,7 +48,7 @@ h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,7vw,56px);lin
 .label{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;}
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
 @media (max-width:560px){.slots{grid-template-columns:repeat(2,minmax(0,1fr));}}
-.slot{background:#18241e;border:3px solid var(--panel-edge);border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--cream);font:inherit;}
+.slot{background:#18241e;border:3px solid var(--panel-edge);border-radius:16px;padding:10px 8px;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--cream);font:inherit;}
 .slot canvas{width:64px;height:64px;}
 .slot .nm{font-family:var(--display);font-size:20px;line-height:1;}
 .slot .who{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:#2b3d33;color:var(--muted);}
@@ -59,15 +59,19 @@ h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,7vw,56px);lin
 .row{display:flex;flex-wrap:wrap;gap:14px;}
 .row>div{flex:1 1 180px;min-width:0;}
 .seg{display:flex;gap:6px;flex-wrap:wrap;}
-.seg button{flex:1 1 auto;font:inherit;font-weight:900;font-size:14px;padding:9px 10px;border-radius:12px;border:2px solid var(--panel-edge);background:#18241e;color:var(--cream);cursor:pointer;}
+.seg button{flex:1 1 auto;font:inherit;font-weight:900;font-size:14px;padding:9px 10px;min-height:48px;border-radius:12px;border:2px solid var(--panel-edge);background:#18241e;color:var(--cream);cursor:pointer;}
 .seg button[aria-pressed="true"]{background:var(--cream);color:var(--ink);border-color:var(--cream);}
-.btn{font-family:var(--display);font-size:24px;padding:12px 26px;border-radius:16px;border:none;cursor:pointer;background:var(--sun);color:#3a2706;box-shadow:0 5px 0 #a8741a;}
+.btn{font-family:var(--display);font-size:24px;padding:12px 26px;min-height:48px;border-radius:16px;border:none;cursor:pointer;background:var(--sun);color:#3a2706;box-shadow:0 5px 0 #a8741a;}
+/* v12 (Dec 22 review): one big Play button first; match settings on their own panel; every button at least 48 px */
+.btn.play{font-size:34px;padding:16px 56px;min-height:72px;border-radius:20px;}
+.setupline{text-align:center;}
+.sharebox{width:100%;box-sizing:border-box;min-height:120px;font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--panel-edge);background:#18241e;color:var(--cream);padding:10px;}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8741a;}
 .btn.ghost{background:#2b3d33;color:var(--cream);box-shadow:0 5px 0 #121a16;}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
-.help{font-size:13px;color:var(--muted);line-height:1.45;margin:0;}
+.help{font-size:14px;color:var(--muted);line-height:1.45;margin:0;}
 .help b{color:var(--cream);}
-details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
+details.help summary{cursor:pointer;color:var(--cream);font-weight:900;min-height:48px;display:flex;align-items:center;}
 .hint{display:none;font-size:13px;font-weight:800;color:var(--sun);margin:0;}
 @media (orientation:portrait) and (max-width:700px){.hint{display:block;}}
 .center{text-align:center;align-items:center;}
@@ -77,7 +81,7 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
 .tally canvas{width:56px;height:56px;}
 .btn.small{font-size:17px;padding:9px 16px;}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;}
-.item{background:#18241e;border:2px solid var(--panel-edge);border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--cream);font:inherit;font-size:13px;font-weight:900;cursor:pointer;}
+.item{background:#18241e;border:2px solid var(--panel-edge);border-radius:14px;padding:6px;min-height:48px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--cream);font:inherit;font-size:13px;font-weight:900;cursor:pointer;}
 .item canvas{width:52px;height:52px;}
 .item .pr{font-size:12px;color:var(--muted);}
 .item.wearing{border-color:var(--sun);}
@@ -110,8 +114,9 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
   .slot{padding:6px 4px;gap:3px;border-radius:12px;}
   .slot canvas{width:40px;height:40px;}
   .slot .nm{font-size:16px;}
-  .seg button{padding:6px 8px;font-size:13px;}
+  .seg button{padding:6px 8px;font-size:14px;}
   .btn{font-size:20px;padding:9px 22px;}
+  .btn.play{font-size:28px;padding:10px 44px;min-height:60px;}
   .label{margin-bottom:4px;}
 }
 @media (prefers-reduced-motion:reduce){.btn:active{transform:none;}}
@@ -123,13 +128,22 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
 <div id="safe" aria-hidden="true"></div>
 
 <div class="overlay" id="menu">
-  <div class="panel">
+  <div class="panel center">
     <div>
       <h1>Rang Rumble</h1>
-      <p class="byline">Blue Pickles · garden boomerang brawl · v11</p>
+      <p class="byline">Blue Pickles · garden boomerang brawl · v12</p>
       <p class="earned" id="menuNote" hidden></p>
     </div>
     <p class="hint">Turn your phone sideways for the best view.</p>
+    <div class="actions"><button class="btn play" id="startBtn">Play</button></div>
+    <p class="help setupline" id="setupLine"></p>
+    <div class="actions"><button class="btn ghost small" id="setupBtn">Settings</button><button class="btn ghost small" id="dailyBtn">Daily challenge</button><button class="btn ghost small" id="wardBtn">Wardrobe</button><button class="btn ghost small" id="shelfBtn">Trophies</button><button class="btn ghost small" id="practiceBtn">Practice moves</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="setupPanel" hidden>
+  <div class="panel">
+    <p class="big">Match settings</p>
     <div>
       <p class="label">Critters · tap to switch You / Player 2, 3, 4 / CPU / Off</p>
       <div class="slots" id="slots"></div>
@@ -153,8 +167,7 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
     <b>Daily challenge:</b> the same arena, power-up and goal for everyone each day. Your first try of the day is the scored one.<br>
     <b>Tickets:</b> wins, knockouts and carnival prizes earn tickets. Spend them on hats and colors in the Wardrobe. Nothing costs real money.<br>
     <b>Arenas:</b> water slows you down, sticky mud slows you more and shortens dashes, thorn pits knock you out unless you dash across, bumpers bounce you away (some of them move), logs slide back and forth, and the windmill fan bends rangs that fly near it.</p></details>
-    <div class="actions"><button class="btn" id="startBtn">Start brawl</button></div>
-    <div class="actions"><button class="btn ghost small" id="dailyBtn">Daily challenge</button><button class="btn ghost small" id="wardBtn">Wardrobe</button><button class="btn ghost small" id="shelfBtn">Trophies</button><button class="btn ghost small" id="practiceBtn">Practice moves</button></div>
+    <div class="actions"><button class="btn" id="setupGo">Start brawl</button><button class="btn ghost" id="setupDone">Done</button></div>
   </div>
 </div>
 
@@ -194,7 +207,7 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
     <p class="big">Daily challenge</p>
     <div class="dfacts" id="dailyFacts"></div>
     <p class="help" id="dailyStatus"></p>
-    <div class="actions"><button class="btn" id="dailyGo">Play</button><button class="btn ghost" id="dailyDone">Back</button></div>
+    <div class="actions"><button class="btn" id="dailyGo">Play</button><button class="btn ghost" id="dailyShare" hidden>Share result</button><button class="btn ghost" id="dailyDone">Back</button></div>
   </div>
 </div>
 <button class="btn ghost" id="tutSkip" hidden>Skip practice</button>
@@ -212,7 +225,16 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
     <p class="big" id="winText">Pip wins!</p>
     <div class="tally" id="tally"></div>
     <p class="earned" id="earned" hidden></p>
-    <div class="actions"><button class="btn" id="rematchBtn">Rematch</button><button class="btn ghost" id="menuBtn">Menu</button></div>
+    <div class="actions"><button class="btn" id="rematchBtn">Rematch</button><button class="btn ghost" id="shareBtn" hidden>Share result</button><button class="btn ghost" id="menuBtn">Menu</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="shareBox" hidden>
+  <div class="panel center">
+    <p class="big">Share your result</p>
+    <p class="help">Copy this and paste it in a message.</p>
+    <textarea class="sharebox" id="shareText" readonly aria-label="Result to copy"></textarea>
+    <div class="actions"><button class="btn" id="shareDone">Done</button></div>
   </div>
 </div>
 
@@ -423,6 +445,18 @@ const DAILY_GOALS = [
 ];
 const DAILY_POWERS = ['triple','boom','giant','seeker','ghost','zoom','shield','tiny'];
 const DAILY_TICKETS = 15;
+// v12 (Dec 22 review): a gentler daily opening. A player standing still used to last about 2.5 s against the Easy CPUs.
+// For the first DAILY_GRACE seconds of every daily round the CPUs leave human players alone (they go after each other,
+// and their seeker rangs don't home on you), then ease in over DAILY_EASE seconds. Until a player has cleared 3 dailies
+// the CPUs keep Beginner manners (they mostly pick on each other) all round; after that they play like Easy CPUs.
+const DAILY_GRACE = 6, DAILY_EASE = 8, DAILY_NEW_CLEARS = 3;
+// how much farther away a human looks to a CPU in the daily (1 = no change; huge = left alone)
+function dailyShy(){
+  if (!game.daily || game.mode === 'tutorial') return 1;
+  if (game.roundT < DAILY_GRACE) return 1e4;
+  const floor = profile.dailyClears < DAILY_NEW_CLEARS ? 2.4 : 1, k = Math.min(1, (game.roundT - DAILY_GRACE) / DAILY_EASE);
+  return 2.4 + (floor - 2.4) * k;
+}
 // Cosmetics bought with tickets earned in play. Nothing here costs real money.
 const HATS = [ {id:'none',name:'No hat',price:0}, {id:'party',name:'Party hat',price:15}, {id:'flower',name:'Flower',price:15},
   {id:'bow',name:'Bow',price:20}, {id:'cap',name:'Cap',price:20}, {id:'leaf',name:'Leaf',price:25}, {id:'tophat',name:'Top hat',price:30},
@@ -586,6 +620,7 @@ let firstLaunch = false;
   const dl = raw.daily && typeof raw.daily === 'object' ? raw.daily : {};
   profile.daily = { day: isDay(dl.day) ? dl.day : '', result: ['started','cleared','missed'].includes(dl.result) ? dl.result : '' };
   if (!profile.daily.day) profile.daily.result = '';
+  if (profile.daily.result === 'cleared' || profile.daily.result === 'missed'){ profile.daily.ko = num(dl.ko); profile.daily.catches = num(dl.catches); profile.daily.won = dl.won === true; }
   profile.dailyLast = isDay(raw.dailyLast) ? raw.dailyLast : '';
   profile.dailyStreak = num(raw.dailyStreak); profile.dailyClears = num(raw.dailyClears);
 })();
@@ -645,6 +680,13 @@ function buildMenu(){
   const ds = profile.daily.day === todayStr() ? profile.daily.result : '';
   document.getElementById('dailyBtn').textContent = ds === 'cleared' ? 'Daily challenge · cleared' : ds ? 'Daily challenge · tried' : 'Daily challenge · new';
   document.getElementById('wardBtn').textContent = `Wardrobe · ${profile.tickets} tickets`;
+  // v12: the front page says what Play starts; Settings opens the match settings panel
+  const sl = settings.slots, nh = sl.filter(x => HUMANS.includes(x)).length, nc = sl.filter(x => x === 'cpu').length;
+  const skillName = { beginner:'Beginner', easy:'Easy', normal:'Normal', hard:'Hard' }[settings.skill] || 'Beginner';
+  const who = nh === 0 ? `${nc} CPUs` : nh === 1 ? (nc ? `You vs ${nc} ${skillName} CPU${nc === 1 ? '' : 's'}` : 'You alone') : `${nh} players` + (nc ? ` + ${nc} ${skillName} CPU${nc === 1 ? '' : 's'}` : '');
+  const md = (MODES.find(m => m[0] === settings.mode) || [0, ''])[1];
+  const sline = document.getElementById('setupLine');
+  if (sline) sline.textContent = `${who} · first to ${settings.target} · ${settings.arena < 0 ? 'Random arena' : ARENAS[settings.arena].name}` + (md && settings.mode !== 'ffa' ? ` · ${md}` : '');
 }
 function cycleSlot(i){
   const order = [...HUMANS, 'cpu', 'off'];
@@ -1078,7 +1120,8 @@ function botInput(p, dt){
   if (flee) foes = [itP];
   if (!foes.length) return inp;
   let tgt = foes[0], bd = 1e9;
-  for (const q of foes){ const d = len(q.x-p.x, q.y-p.y) * (q.ctrl !== 'cpu' ? (S.humanBias || 1) : 1); if (d < bd){ bd = d; tgt = q; } }
+  const shy = dailyShy();   // v12: gentle daily opening
+  for (const q of foes){ const d = len(q.x-p.x, q.y-p.y) * (q.ctrl !== 'cpu' ? Math.max(S.humanBias || 1, shy) : 1); if (d < bd){ bd = d; tgt = q; } }
   const urgency = Math.min(1, game.roundT / 40);   // bots get bolder as a round drags on
 
   // 1. danger from flying rangs
@@ -1258,7 +1301,8 @@ function updateRang(r, dt){
     let vx = r.vx*c - r.vy*s, vy = r.vx*s + r.vy*c;
     if (r.seek){
       let best = null, bd = 360;
-      for (const q of game.players){ if (!q.alive || q.id === r.owner || sameSide(q, owner)) continue; const d = len(q.x-r.x, q.y-r.y); if (d < bd){ bd = d; best = q; } }
+      const spare = owner && owner.ctrl === 'cpu' && dailyShy() > 100;   // v12: CPU seekers leave you alone in the daily's opening seconds
+      for (const q of game.players){ if (!q.alive || q.id === r.owner || sameSide(q, owner) || (spare && q.ctrl !== 'cpu')) continue; const d = len(q.x-r.x, q.y-r.y); if (d < bd){ bd = d; best = q; } }
       if (best){
         const cur = Math.atan2(vy, vx), turn = clamp(angDiff(Math.atan2(best.y-r.y, best.x-r.x), cur), -4.5*dt, 4.5*dt), sl = len(vx, vy);
         vx = Math.cos(cur+turn)*sl; vy = Math.sin(cur+turn)*sl;
@@ -1465,7 +1509,7 @@ const TUT_TEXT = {
 function startTutorial(){
   audioInit();
   restoreSettings();
-  ['menu','tutOffer','matchEnd','pause','wardrobe','shelf','dailyPanel'].forEach(id => show(id, false)); show('tutSkip', true); show('menuNote', false);
+  ['menu','tutOffer','matchEnd','pause','wardrobe','shelf','dailyPanel','setupPanel','shareBox'].forEach(id => show(id, false)); show('tutSkip', true); show('menuNote', false);
   try { document.activeElement && document.activeElement.blur(); } catch(e){}
   game.mode = 'tutorial'; game.teams = false; game.rule = 'classic';
   if (H !== BASE_H){ H = BASE_H; resize(); }
@@ -2118,7 +2162,7 @@ function startFromMenu(){
   if (active < 2){ settings.slots = settings.slots.map((s,i) => s==='off' && i < 2 ? 'cpu' : s); }
   if (!settings.slots.some(s => s!=='off' && s!=='cpu')) { /* all CPU is fine: watch mode */ }
   saveSettings();
-  ['menu','matchEnd','pause','tutOffer','wardrobe','shelf','dailyPanel','menuNote','tutSkip'].forEach(id => show(id, false));
+  ['menu','matchEnd','pause','tutOffer','wardrobe','shelf','dailyPanel','setupPanel','shareBox','menuNote','tutSkip'].forEach(id => show(id, false));
   try { document.activeElement && document.activeElement.blur(); } catch(e){}
   floorCache = null;
   startMatch();
@@ -2144,7 +2188,9 @@ function showMatchEnd(id){
     d.append(pc, s, s2); t.appendChild(d); drawPortrait(pc, p.crit);
   });
   game.dailyPractice = !!(game.daily && !game.daily.scored);   // a daily practice run pays no tickets
+  game.dailyJustScored = false;
   const dmsg = game.daily ? finishDaily(champ) : '';
+  show('shareBtn', !!game.dailyJustScored); $('shareBtn').textContent = 'Share result';
   const msg = [dmsg, awardMatch(champ)].filter(Boolean).join(' · ');
   $('earned').textContent = msg; $('earned').hidden = !msg;
   $('rematchBtn').textContent = game.daily ? 'Practice run' : 'Rematch';
@@ -2190,8 +2236,8 @@ function finishDaily(champ){
   const goal = DAILY_GOALS.find(g => g.id === D.goal), s = game.stats[me.id];
   const done = goal.check(sameSide(me, champ), s, game.tickets[me.id]);
   if (!D.scored) return done ? 'Goal reached on a practice run (not scored)' : 'Practice run: goal not reached';
-  D.scored = false;
-  profile.daily = { day:D.day, result: done ? 'cleared' : 'missed' };
+  D.scored = false; game.dailyJustScored = true;
+  profile.daily = { day:D.day, result: done ? 'cleared' : 'missed', ko: s.ko, catches: s.catches, won: !!sameSide(me, champ) };
   if (!done){ saveProfile(); return "Daily goal missed. Today's scored try is used"; }
   profile.dailyStreak = profile.dailyLast === dayBefore(D.day) ? profile.dailyStreak + 1 : 1;
   profile.dailyLast = D.day; profile.dailyClears++;
@@ -2200,6 +2246,30 @@ function finishDaily(champ){
   profile.tickets = Math.min(1e6, profile.tickets + bonus); saveProfile();
   return `Daily challenge cleared! +${bonus} tickets${extra}` + (profile.dailyStreak > 1 ? ` · ${profile.dailyStreak} days in a row` : '');
 }
+// v12: spoiler-free share card for today's scored daily try: cleared or not, KOs, catches, streak. No kit here, so it
+// tries the app's share sheet, then the browser's, then the clipboard, then a box to copy from.
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dailyShareText(){
+  const d = profile.daily; if (!d.day || (d.result !== 'cleared' && d.result !== 'missed')) return '';
+  const [, m, dd] = d.day.split('-').map(Number), ko = d.ko || 0, ca = d.catches || 0;
+  const lines = [`Rang Rumble daily ${MON[m-1]} ${dd}`, d.result === 'cleared' ? '\u2705 Goal cleared' : '\u274C Goal missed',
+    [`${ko} KO${ko === 1 ? '' : 's'}`, `${ca} catch${ca === 1 ? '' : 'es'}`].concat(d.won ? ['won the match'] : []).join(' \u00b7 ')];
+  if (d.result === 'cleared' && profile.dailyLast === d.day && profile.dailyStreak > 0) lines.push(`Streak: ${profile.dailyStreak} day${profile.dailyStreak === 1 ? '' : 's'}`);
+  return lines.join('\n');
+}
+function shareResult(text){
+  if (!text) return '';
+  try { const cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    if (cap && cap.share){ cap.share({ title:'Rang Rumble', text, dialogTitle:'Share' }).catch(() => {}); return 'sheet'; } } catch(e){}
+  try { if (navigator.share){ navigator.share({ title:'Rang Rumble', text }).catch(e => { if (!e || e.name !== 'AbortError') copyResult(text); }); return 'sheet'; } } catch(e){}
+  return copyResult(text);
+}
+function copyResult(text){
+  try { if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(flashCopied, () => showShareBox(text)); return 'copy'; } } catch(e){}
+  showShareBox(text); return 'box';
+}
+function flashCopied(){ ['shareBtn','dailyShare'].forEach(id => { const b = $(id); if (b && !b.hidden){ b.textContent = 'Copied!'; setTimeout(() => { b.textContent = 'Share result'; }, 1800); } }); }
+function showShareBox(text){ $('shareText').value = text; show('shareBox', true); try { $('shareText').focus(); $('shareText').select(); } catch(e){} }
 function restoreSettings(){
   if (game.savedSettings){ try { Object.assign(settings, JSON.parse(game.savedSettings)); } catch(e){} game.savedSettings = null; }
   game.daily = null;
@@ -2209,12 +2279,13 @@ function buildDaily(){
   const st = profile.daily.day === D.day ? profile.daily.result : '';
   $('dailyDate').textContent = D.day;
   const f = $('dailyFacts'); f.innerHTML = '';
-  [['Arena', ARENAS[D.arena].name], ['Everyone gets', POWER_NAMES[D.power] + ' every round'], ['Goal', goal.text], ['Match', 'You and 3 Easy CPUs, first to 3']].forEach(([k,v]) => {
+  [['Arena', ARENAS[D.arena].name], ['Everyone gets', POWER_NAMES[D.power] + ' every round'], ['Goal', goal.text], ['Match', 'You and 3 Easy CPUs, first to 3'], ['Start', `The CPUs leave you alone for the first ${DAILY_GRACE} seconds of each round`]].forEach(([k,v]) => {
     const b = document.createElement('b'); b.textContent = k; const sp = document.createElement('span'); sp.textContent = v; f.append(b, sp); });
   $('dailyStatus').textContent = st === 'cleared' ? `Cleared today!${profile.dailyStreak > 1 ? ` ${profile.dailyStreak} days in a row.` : ''} A new challenge comes tomorrow. Practice runs aren't scored.`
     : st ? "Today's scored try is used. Practice runs aren't scored. A new challenge comes tomorrow."
     : `Your first match today is the scored try, and leaving early uses it. Clear the goal for ${DAILY_TICKETS} tickets.`;
   $('dailyGo').textContent = st ? 'Practice run' : 'Play';
+  show('dailyShare', st === 'cleared' || st === 'missed'); $('dailyShare').textContent = 'Share result';
 }
 function startDaily(){
   audioInit(); restoreSettings();
@@ -2223,7 +2294,7 @@ function startDaily(){
   game.savedSettings = JSON.stringify(settings);
   const me = Math.max(0, settings.slots.indexOf('human'));
   Object.assign(settings, { slots:[0,1,2,3].map(i => i === me ? 'human' : 'cpu'), arena:D.arena, target:3, skill:'easy', carnival:true, mode:'ffa' });
-  ['menu','matchEnd','pause','tutOffer','wardrobe','shelf','dailyPanel','menuNote','tutSkip'].forEach(id => show(id, false));
+  ['menu','matchEnd','pause','tutOffer','wardrobe','shelf','dailyPanel','setupPanel','shareBox','menuNote','tutSkip'].forEach(id => show(id, false));
   try { document.activeElement && document.activeElement.blur(); } catch(e){}
   floorCache = null;
   game.daily = { ...D, scored };
@@ -2233,14 +2304,14 @@ function toMenu(){
   restoreSettings();
   if (game.mode === 'tutorial'){ game.mode = 'match'; game.tut = null; profile.tutorialDone = true; saveProfile(); }
   resetTouch(); game.state = 'menu';
-  ['pause','matchEnd','tutSkip','tutOffer','wardrobe','shelf','dailyPanel','menuNote'].forEach(id => show(id, false));
+  ['pause','matchEnd','tutSkip','tutOffer','wardrobe','shelf','dailyPanel','setupPanel','shareBox','menuNote'].forEach(id => show(id, false));
   show('menu', true); buildMenu();
 }
 
 // ---------- wardrobe and trophy shelf ----------
 let wardCrit = 0;
 function openPanel(id){ show('menu', false); show('menuNote', false); show(id, true); armBack(); }
-function closePanel(){ show('wardrobe', false); show('shelf', false); show('dailyPanel', false); show('menu', true); buildMenu(); }
+function closePanel(){ show('wardrobe', false); show('shelf', false); show('dailyPanel', false); show('setupPanel', false); show('shareBox', false); show('menu', true); buildMenu(); }
 function buildWardrobe(){
   $('wTix').textContent = `${profile.tickets} tickets`;
   const cs = $('wCrit'); cs.innerHTML = '';
@@ -2334,6 +2405,12 @@ $('dailyBtn').addEventListener('click', () => { buildDaily(); openPanel('dailyPa
 $('dailyGo').addEventListener('click', startDaily);
 $('dailyDone').addEventListener('click', closePanel);
 $('shelfBtn').addEventListener('click', () => { buildShelf(); openPanel('shelf'); });
+$('setupBtn').addEventListener('click', () => { buildMenu(); openPanel('setupPanel'); });
+$('setupGo').addEventListener('click', startFromMenu);
+$('setupDone').addEventListener('click', closePanel);
+$('shareBtn').addEventListener('click', () => shareResult(dailyShareText()));
+$('dailyShare').addEventListener('click', () => shareResult(dailyShareText()));
+$('shareDone').addEventListener('click', () => show('shareBox', false));
 $('shelfDone').addEventListener('click', closePanel);
 $('practiceBtn').addEventListener('click', startTutorial);
 $('tutGo').addEventListener('click', startTutorial);
@@ -2355,7 +2432,8 @@ window.addEventListener('popstate', () => {
   backGuard = false;
   if (inMatch()){ setPaused(true); armBack(); }
   else if (game.state === 'paused' || game.state === 'matchEnd') toMenu();
-  else if (!$('wardrobe').hidden || !$('shelf').hidden || !$('dailyPanel').hidden) closePanel();
+  else if (!$('shareBox').hidden){ show('shareBox', false); armBack(); }
+  else if (!$('wardrobe').hidden || !$('shelf').hidden || !$('dailyPanel').hidden || !$('setupPanel').hidden) closePanel();
 });
 
 // ---------- loop ----------
@@ -2379,6 +2457,7 @@ window.__RR.start = (cfg) => { Object.assign(settings, cfg || {}); startFromMenu
 window.__RR.profile = profile; window.__RR.startTutorial = startTutorial; window.__RR.side = side; window.__RR.dressed = dressed;
 window.__RR.applyLook = applyLook; window.__RR.ARENA_LOOKS = ARENA_LOOKS; window.__RR.TEAMS = TEAMS; window.__RR.drawHat = drawHat;
 window.__RR.toMenu = toMenu; window.__RR.buildWardrobe = buildWardrobe; window.__RR.buildShelf = buildShelf;
+window.__RR.showMatchEnd = showMatchEnd; window.__RR.dailyShareText = dailyShareText; window.__RR.shareResult = shareResult; window.__RR.dailyShy = dailyShy; window.__RR.buildDaily = buildDaily; window.__RR.buildMenu = buildMenu;
 window.__RR.knockOut = knockOut; window.__RR.pickWinner = pickWinner; window.__RR.throwRang = throwRang; window.__RR.dailyFor = dailyFor; window.__RR.startDaily = startDaily; window.__RR.layoutTouch = layoutTouch; window.__RR.touchPads = touchPads; window.__RR.ARENAS = ARENAS;
 applyLook();
 if (window.__rrFrostNew){ const n = $('menuNote'); if (n){ n.textContent = 'Winter Frost arena look added in the Wardrobe. It is yours to keep.'; n.hidden = false; } }

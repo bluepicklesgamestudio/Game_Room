@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bitter:wght@600;700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;800&family=Orbitron:wght@600;800&display=swap">
 <!--BP:CSS--><style id="bp-ui-css">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.css  v1.2.3
+   Blue Pickles UI kit — bp-ui.css  v1.3.0
    The Workshop look: blueprint backgrounds, pegboard teal, sawdust tan,
    pickle green. Tokens first, components second. No external fonts/assets.
    ========================================================================== */
@@ -210,7 +210,7 @@ html.bp-app, body.bp-app {
 .bp-btn--ghost:active { transform: none; background: var(--bp-line); box-shadow: inset 0 0 0 2px var(--bp-line); }
 
 .bp-btn--lg    { min-height: 60px; padding: 0 30px; font-size: 22px; border-radius: 18px; }
-.bp-btn--sm    { min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
+.bp-btn--sm    { min-height: 48px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
 .bp-btn--block { display: flex; width: 100%; }
 .bp-btn--icon  { width: var(--bp-tap); padding: 0; }
 
@@ -298,8 +298,9 @@ html.bp-app, body.bp-app {
 /* ---------- 11. OVERLAYS: modal, toast, splash ---------- */
 .bp-overlay {
   position: fixed; inset: 0; z-index: 900;
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 24px; padding-top: 64px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;   /* long windows scroll */
   background: rgba(8, 16, 28, .66);
   animation: bp-fade .16s ease both;
 }
@@ -307,7 +308,8 @@ html.bp-app, body.bp-app {
 .bp-modal {
   position: relative;
   width: min(100%, 360px);
-  margin-top: 40px;
+  margin: auto;                       /* centred when it fits, scrolls from the top when it doesn't */
+  flex-shrink: 0;
   padding: 52px 20px 20px;
   background: var(--bp-surface);
   border-radius: 22px;
@@ -368,7 +370,7 @@ html.bp-app, body.bp-app {
 .bp-tile-name { font: 800 13px/1.1 var(--bp-font-display); }
 .bp-tile-tag { font-size: 11px; color: var(--bp-muted); line-height: 1.15; }
 .bp-footer { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 20px; }
-.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 38px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
+.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 48px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
 .bp-pill.on { background: var(--bp-accent); color: var(--bp-accent-ink); border-color: var(--bp-accent-dark); }
 .bp-textarea { width: 100%; border-radius: var(--bp-radius-sm); border: 2px solid var(--bp-line); background: var(--bp-bg); color: var(--bp-text); font: 16px/1.35 var(--bp-font); padding: 10px 12px; resize: none; -webkit-user-select: text; user-select: text; }
 .bp-textarea:focus { outline: 3px solid var(--bp-gold); outline-offset: 1px; }
@@ -386,6 +388,15 @@ html.bp-app, body.bp-app {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* v1.3.0: grown-up check, bundle, hidden money UI, focus ring */
+.bp-off, [hidden].bp-btn { display: none !important; }
+.bp-modal:focus { outline: none; }
+.bp-btn:focus-visible, .bp-pill:focus-visible, .bp-lv:focus-visible { outline: 3px solid var(--bp-gold, #f2b632); outline-offset: 2px; }
+.bp-gate-q { font-size: 30px; font-weight: 800; color: var(--bp-text); margin: 6px 0; }
+.bp-input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 8px 14px; font: inherit; font-size: 24px; text-align: center;
+  color: var(--bp-ink, #14202c); background: var(--bp-paper, #fff8e7); border: 3px solid var(--bp-line); border-radius: 14px; }
+.bp-bundle { border: 2px solid var(--bp-gold, #f2b632); }
 
 </style><!--/BP:CSS-->
 <style>
@@ -1140,6 +1151,14 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 .badge.on .badge-ic { color: var(--bp-gold, #ffc83d); }
 .badge .badge-pr { font-size: .8rem; font-weight: 600; color: var(--accent); }
 .goal-note { margin: -2px 0 6px; font-size: .8rem; color: var(--muted); text-align: right; }
+/* v1.5.0 (review Dec 22): one big Play button and a Quick game on the start screen; the game's own buttons are at least 48 px */
+.home-play { min-height: 76px; font-size: 1.45rem; flex-direction: column; line-height: 1.1; }
+.home-play small, .home-quick small { display: block; font-size: .8rem; font-weight: 500; opacity: .9; margin-top: 3px; letter-spacing: 0; text-transform: none; }
+.home-quick { min-height: 58px; flex-direction: column; line-height: 1.1; }
+.daily-share { margin-top: 8px; }
+.btn.small, .home-links .btn, .home-links .bp-btn, .tabs button, .seg button, .field-quiet .seg button, .moreopts, #custom .row.spread, .swatch { min-height: 48px; }
+.gameroom { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; }
+@media (orientation: landscape) and (max-height: 520px) { .pad .btn, #home .btn.big { min-height: 48px; } }
 </style>
 <main class="app">
 
@@ -1154,7 +1173,9 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 
     <div class="home-actions">
       <button class="bp-btn bp-btn--lg bp-btn--block" id="homeResume" hidden>Resume game</button>
-      <button class="bp-btn bp-btn--lg bp-btn--block" id="homeNew">New game</button>
+      <button class="bp-btn bp-btn--lg bp-btn--block home-play" id="homePlay">Play<small id="playSub">vs computer · Easy · 7&times;7 · 3 lines</small></button>
+      <button class="bp-btn bp-btn--teal bp-btn--block home-quick" id="homeQuick">Quick game<small>about 2 minutes · 7&times;7 · 2 lines win</small></button>
+      <button class="bp-btn bp-btn--ghost bp-btn--block" id="homeNew">Change setup</button>
       <button class="bp-btn bp-btn--ghost bp-btn--block" id="homeSettings">Settings</button>
       <button class="bp-btn bp-btn--ghost bp-btn--block" id="homeGames" data-feature="otherGames">More games</button>
     </div>
@@ -1163,6 +1184,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
       <div class="row spread"><div><span class="daily-badge">Daily challenge</span><h3 style="margin-top:6px" id="dailyTitle">Today's puzzle</h3></div>
         <button class="bp-btn bp-btn--gold bp-btn--sm" id="btnDaily">Play</button></div>
       <p class="hint" id="dailyHint">A half-finished board and one power-up. Find the winning moves.</p>
+      <button class="bp-btn bp-btn--teal bp-btn--sm daily-share" id="btnDailyShare" type="button" hidden>Share today's result</button>
     </div>
 
     <div class="card home-extra" id="ladderCard" data-feature="ladder">
@@ -1185,7 +1207,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
   <section id="setup" class="view" hidden>
     <header class="subhead">
       <button class="bp-btn bp-btn--ghost bp-btn--sm" id="setupBack">← Home</button>
-      <h2>New game</h2>
+      <h2>Game setup</h2>
     </header>
 
     <div class="card">
@@ -1349,7 +1371,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 </div>
 <!--BP:JS--><script id="bp-ui-js">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.js  v1.2.3   (no dependencies, works offline)
+   Blue Pickles UI kit — bp-ui.js  v1.3.0   (no dependencies, works offline)
    Sections: palette · helpers · storage · flags · progress (wallet/xp/streak/
    badges/daily) · sfx · icons · mascot · ui · ads · skins · theme
    Game code talks to BP.*; BP never touches game rules.
@@ -1358,7 +1380,17 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
   'use strict';
 
   var BP = root.BP = root.BP || {};
-  BP.version = '1.2.2';
+  BP.version = '1.3.0';
+  /* Dev mode turns on the stand-in ad and purchase windows ("Ad preview", "Test purchase") for testing.
+     Off by default, so a public web page or an app with no ad/billing service plugged in shows no prices,
+     no ad buttons and no free test rewards. Turn on with ?bpdev=1 in the address, localStorage
+     'bp.devMode' = '1', or BP_DEV = true before the kit loads. */
+  BP.devMode = (function () {
+    try { if (root.BP_DEV === true) return true; } catch (e) { }
+    try { if (/[?&]bpdev=1\b/.test(root.location.search || '')) return true; } catch (e) { }
+    try { return root.localStorage.getItem('bp.devMode') === '1'; } catch (e) { return false; }
+  })();
+  BP.isNative = function () { try { return !!(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()); } catch (e) { return false; } };
   BP.studio = 'Blue Pickles Game Studio';
   BP.mascotName = 'Pip';                       // working name; rename freely
   BP.currency = { name: 'Sawdust' };           // per-game for now (see README)
@@ -1487,9 +1519,15 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 
   BP.XP = function (store) {
     function need(l) { return 100 + (l - 1) * 50; }
+    /* XP before level l = 100(l-1) + 25(l-1)(l-2); solved directly so a huge or broken save can't hang the loop */
+    function before(l) { return 100 * (l - 1) + 25 * (l - 1) * (l - 2); }
     function calc(total) {
-      var l = 1, left = total;
-      while (left >= need(l)) { left -= need(l); l++; }
+      total = Number(total); if (!isFinite(total) || total < 0) total = 0;
+      total = Math.min(Math.floor(total), 1e12);
+      var l = Math.max(1, Math.floor((25 + Math.sqrt(625 + 100 * total)) / 50));   // root of 25l^2 + 25l - 50 - total, rounded down
+      while (l > 1 && before(l) > total) l--;
+      while (before(l + 1) <= total) l++;
+      var left = total - before(l);
       return { level: l, into: left, need: need(l), total: total };
     }
     return {
@@ -1531,6 +1569,48 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
         var b = store.get('badges', []);
         if (b.indexOf(id) >= 0) return false;
         b.push(id); store.set('badges', b); return true;
+      }
+    };
+  };
+
+  /* Daily puzzle record: one scored try a day (studio rule), stars per day, a streak of days played.
+     var d = BP.Daily(store); d.played() -> bool; d.record({stars, score}) -> {scored, streak, best}
+     A second call on the same day returns {scored:false} and changes nothing (practice replays never score). */
+  BP.Daily = function (store, key) {
+    key = key || 'daily';
+    function get() {
+      var v = store.get(key, null);
+      if (!v || typeof v !== 'object' || !v.days || typeof v.days !== 'object') v = { days: {}, streak: 0, best: 0, last: null };
+      return v;
+    }
+    function prevDay(k) { var p = k.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() - 1); return BP.dayKey(d); }
+    return {
+      today: function () { return BP.dayKey(); },
+      seed: function (d) { return BP.dailySeed(d); },
+      played: function (day) { return !!get().days[day || BP.dayKey()]; },
+      result: function (day) { return get().days[day || BP.dayKey()] || null; },
+      streak: function () {
+        var v = get(), t = BP.dayKey();
+        var alive = v.last === t || v.last === prevDay(t);
+        return { count: alive ? (v.streak | 0) : 0, best: v.best | 0 };
+      },
+      record: function (r) {
+        var v = get(), t = BP.dayKey();
+        if (v.days[t]) return { scored: false, streak: v.streak | 0, best: v.best | 0, result: v.days[t] };
+        r = r || {};
+        v.days[t] = { stars: Math.max(0, Math.min(3, r.stars | 0)), score: r.score == null ? null : r.score, win: !!r.win };
+        v.streak = (v.last === prevDay(t)) ? (v.streak | 0) + 1 : 1;
+        v.best = Math.max(v.best | 0, v.streak);
+        v.last = t;
+        var ks = Object.keys(v.days).sort(); while (ks.length > 120) delete v.days[ks.shift()];   // keep the save small
+        store.set(key, v);
+        return { scored: true, streak: v.streak, best: v.best, result: v.days[t] };
+      },
+      /* last n days, oldest first: [{day, stars|null}] for a star calendar */
+      recent: function (n) {
+        var v = get(), out = [], d = new Date();
+        for (var i = 0; i < (n || 7); i++) { var k = BP.dayKey(d); out.unshift({ day: k, stars: v.days[k] ? v.days[k].stars : null }); d.setDate(d.getDate() - 1); }
+        return out;
       }
     };
   };
@@ -1690,32 +1770,53 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
     setTimeout(function () { t.remove(); }, ms || 2400);
   };
 
-  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick}], dismissable, cls}) */
+  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick,keepOpen}], dismissable, cls}) */
+  var modalSeq = 0;
   ui.modal = function (o) {
     var ov = h('div', { class: 'bp-overlay' });
-    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true' });
+    var tid = 'bp-modal-t' + (++modalSeq);
+    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': o.title ? tid : null, 'aria-label': o.title ? null : (o.aria || 'Message'), tabindex: '-1' });
     if (o.mascot) card.appendChild(h('div', { class: 'bp-modal-mascot', html: BP.mascot(o.mascot, { size: 84 }) }));
-    if (o.title) card.appendChild(h('h2', { class: 'bp-h2' }, [o.title]));
+    if (o.title) card.appendChild(h('h2', { class: 'bp-h2', id: tid }, [o.title]));
     if (o.body) {
       var b = h('div', { class: 'bp-modal-body' });
       if (typeof o.body === 'string') b.textContent = o.body; else b.appendChild(o.body);
       card.appendChild(b);
     }
-    var closed = false;
+    var closed = false, opener = root.document.activeElement;
     var api = {
       el: card,
       closed: function () { return closed; },
-      close: function () { if (closed) return; closed = true; ov.classList.add('bp-out'); setTimeout(function () { ov.remove(); }, 170); }
+      close: function () {
+        if (closed) return; closed = true; ov.classList.add('bp-out');
+        root.document.removeEventListener('keydown', onKey, true);
+        setTimeout(function () { ov.remove(); }, 170);
+        try { if (opener && opener.focus && root.document.body.contains(opener)) opener.focus({ preventScroll: true }); } catch (e) { }
+      }
     };
+    /* Escape closes a dismissable window; Tab stays inside the window (screen readers and keyboards) */
+    function onKey(e) {
+      if (closed) return;
+      if (e.key === 'Escape' && o.dismissable) { e.preventDefault(); api.close(); if (o.onDismiss) o.onDismiss(); return; }
+      if (e.key === 'Tab') {
+        var f = card.querySelectorAll('button,input,textarea,select,a[href],[tabindex]:not([tabindex="-1"])');
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1], a = root.document.activeElement;
+        if (e.shiftKey && (a === first || a === card)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+      }
+    }
     var row = h('div', { class: 'bp-modal-actions' });
     (o.buttons || [{ label: 'OK' }]).forEach(function (bt) {
       /* one press per window: a fast double tap must not run the action twice */
-      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { if (closed) return; api.close(); if (bt.onClick) bt.onClick(); } }));
+      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { if (closed) return; if (!bt.keepOpen) api.close(); if (bt.onClick) bt.onClick(); } }));
     });
     card.appendChild(row);
     ov.appendChild(card);
-    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov) api.close(); });
+    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov && !closed) { api.close(); if (o.onDismiss) o.onDismiss(); } });
     root.document.body.appendChild(ov);
+    root.document.addEventListener('keydown', onKey, true);
+    try { (card.querySelector('input,textarea') || card).focus({ preventScroll: true }); } catch (e) { }
     return api;
   };
 
@@ -1805,6 +1906,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
   ui.rewardedButton = function (o) {
     var b = ui.button(o.label || 'Watch ad', { kind: 'gold', block: o.block !== false });
     b.classList.add('bp-btn--reward');
+    if (!BP.ads.available()) { b.hidden = true; b.style.display = 'none'; b.setAttribute('aria-hidden', 'true'); b.classList.add('bp-off'); }
     var pending = false;                                    // one ad at a time, even on a double tap
     b.addEventListener('click', function () {
       if (pending) return; pending = true;
@@ -1823,14 +1925,16 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
      ==================================================================== */
   BP.ads = {
     provider: null,
-    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    devFallback: BP.devMode && !BP.isNative(),                 // stand-in "Ad preview" only in dev mode on the web
     setProvider: function (p) { this.provider = p; },
+    /* true when an ad can actually be shown: a real ad service, or dev mode. Games hide ad offers otherwise. */
+    available: function () { return this.enabled !== false && !!((this.provider && this.provider.showRewarded) || this.devFallback); },
     showRewarded: function (placement, cb) {
       if (this.provider && this.provider.showRewarded) return this.provider.showRewarded(placement, function (ok) { cb(!!ok); });
       if (!this.devFallback) return cb(false);                 // production with no SDK: never hand out free rewards
       ui.modal({
         title: 'Ad preview', mascot: 'think',
-        body: 'Dev stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
+        body: 'Dev mode stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
         buttons: [
           { label: 'Watch (skip)', kind: 'gold', onClick: function () { cb(true); } },
           { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }
@@ -1855,8 +1959,14 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
     function find(id) { return defs.filter(function (s) { return s.id === id; })[0]; }
     var api = {
       list: function () { return defs; },
-      owned: function (id) { var s = find(id); return !!s && (s.price === 0 || store.get('skinsOwned', []).indexOf(id) >= 0); },
-      unlock: function (id) { var o = store.get('skinsOwned', []); if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
+      owned: function (id) {
+        var s = find(id); if (!s) return false;
+        if (s.price === 0) return true;
+        /* the bundle owns every look except Winter Frost, the free seasonal gift (claimed, never sold) */
+        if (s.id !== 'frost' && !s.gift && BP.themesAllOwned && BP.themesAllOwned()) return true;
+        var o = store.get('skinsOwned', []); return Array.isArray(o) && o.indexOf(id) >= 0;
+      },
+      unlock: function (id) { var o = store.get('skinsOwned', []); if (!Array.isArray(o)) o = []; if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
       equipped: function () { return store.get('skin', 'blueprint'); },
       equip: function (id) {
         if (!api.owned(id)) return false;
@@ -1915,7 +2025,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
     freeWithAds:   'Free to play, supported by optional ads.',
     adsExplain:    'Watching an ad is always your choice. Ads never interrupt a level.',
     unlockTitle:   'Unlock {item}',
-    unlockChoose:  'Watch a short ad or buy it to keep it forever.',
+    unlockChoose:  'Watch a short ad or buy it. Either way it stays unlocked.',
     unlockOr:      'or',
     buyUnlock:     'Buy for {price}',
     adUnlock:      'Watch ad to unlock',
@@ -1929,7 +2039,14 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
     restoreDone:   'Purchases restored.',
     restoreNone:   'No purchases found on this account.',
     buyFail:       'Purchase did not go through. You were not charged.',
-    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.'
+    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.',
+    unlockLater:   'Unlocks open in a later version. Keep playing to earn more!',
+    unlockChooseAd:'Watch a short ad to unlock it. It stays unlocked.',
+    unlockChooseBuy:'Buy it once and it stays unlocked.',
+    oneTime:       'Works once, for this try only.',
+    bundleTitle:   'Remove ads + all themes',
+    bundleBody:    'One purchase turns off the optional ad offers and unlocks every theme, now and later.',
+    shareResult:   'Share result'
   };
   /* Copy skins: a game's own voice, layered over the neutral defaults (like token skins for colours). */
   BP.COPY_SKINS = {
@@ -1973,16 +2090,19 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
     nom:    '<circle cx="24" cy="25" r="16"/><path d="M14 27 Q24 36 34 27" fill="none" stroke="#14202c"/><circle cx="18" cy="20" r="2.5" fill="#14202c" stroke="none"/><circle cx="30" cy="20" r="2.5" fill="#14202c" stroke="none"/>',
     generic:'<circle cx="24" cy="24" r="12" fill="none"/>'
   };
+  /* Only status:'live' games with a pkg appear on the shelf; until one is live the shelf is hidden. */
   BP.GAMES = [
+    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
+    { id: 'pegboard-duel', name: 'Pegboard Duel',      tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
+    { id: 'nom-grid',      name: 'Nom Grid',           tagline: 'Munch the right numbers',  color: '#2f8f9d', glyph: 'nom',     status: 'soon', pkg: '' },
     { id: 'plank-pop',     name: 'Plank Pop',          tagline: 'Unscrew the fun',          color: '#b9824a', glyph: 'plank',   status: 'soon', pkg: '' },
     { id: 'arrow-escape',  name: 'Arrow Escape',       tagline: 'Slide every arrow free',   color: '#2f8f9d', glyph: 'arrow',   status: 'soon', pkg: '' },
     { id: 'orbit-puck',    name: 'Orbit Puck',         tagline: 'Space air hockey',         color: '#5b4fc4', glyph: 'puck',    status: 'soon', pkg: '' },
-    { id: 'drift-gate',    name: 'Drift Gate',         tagline: 'Zero-g team battles',      color: '#1b3556', glyph: 'gate',    status: 'soon', pkg: '' },
     { id: 'bearing-clash', name: 'Bearing Clash',      tagline: 'Fire. Bounce. Score.',     color: '#8a8f98', glyph: 'bearing', status: 'soon', pkg: '' },
-    { id: 'dot-claim',     name: 'Dot Claim',          tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
-    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
-    { id: 'chess-trainer', name: 'Chess Trainer',      tagline: 'Learn openings by playing', color: '#3e7a22', glyph: 'chess',  status: 'soon', pkg: '' },
-    { id: 'nom-grid',      name: 'Nom Grid',           tagline: 'Munch the right numbers',  color: '#2f8f9d', glyph: 'nom',     status: 'soon', pkg: '' },
+    { id: 'reckon',        name: 'Reckon',             tagline: 'A number puzzle a day',    color: '#1f6a75', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'faith-steps',   name: 'Faith Steps',        tagline: 'Learn it one step at a time', color: '#3e7a22', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'nephis-trail',  name: "Nephi's Trail",      tagline: 'A story you climb through', color: '#8a5a2b', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'rang-rumble',   name: 'Rang Rumble',        tagline: 'Throw it, catch it',       color: '#d9534f', glyph: 'generic', status: 'soon', pkg: '' },
     /* held back from the shelf until renamed / store-checked */
     { id: 'block-dude',    name: 'Block Dude clone',   tagline: '', color: '#2f8f9d', glyph: 'blocks',  status: 'soon', pkg: '', promo: false },
     { id: 'double-sum',    name: 'Double Sum 2048',    tagline: '', color: '#e0a75a', glyph: 'sum',     status: 'soon', pkg: '', promo: false },
@@ -1993,21 +2113,40 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
      BP.iap.setProvider({ purchase(sku, cb), restore(cb), price(sku) }) with the Capacitor billing plugin.
      owned() is cached in the game's Store so the UI works offline; the provider stays the source of truth.
      Same safety rule as ads: native build + no provider = nothing is granted. */
+  BP.BUNDLE_SKU = 'bundle_noads_themes';            // "Remove ads + all themes" (price placeholder until billing is wired)
   BP.iap = {
     provider: null, store: null,
-    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    devFallback: BP.devMode && !BP.isNative(),                 // stand-in "Test purchase" only in dev mode on the web
+    consumables: [],                                           // use-up items (hint packs etc.): never saved as owned
     setProvider: function (p) { this.provider = p; },
     attach: function (store) { this.store = store; },
-    owned: function (sku) { return !!this.store && this.store.get('iap', []).indexOf(sku) >= 0 || (sku !== 'remove_ads' && this.owned('remove_ads') && sku.indexOf('adgated:') === 0); },
-    grant: function (sku) { if (!this.store) return; var o = this.store.get('iap', []); if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
+    /* true when a real purchase can happen: a billing service, or dev mode. Games hide prices otherwise. */
+    available: function () { return !!((this.provider && this.provider.purchase) || this.devFallback); },
+    isConsumable: function (sku) { return this.consumables.indexOf(sku) >= 0 || /^(pack|consumable)[:_]/.test(sku); },
+    ownedRaw: function (sku) { if (!this.store) return false; var o = this.store.get('iap', []); return Array.isArray(o) && o.indexOf(sku) >= 0; },   // a damaged save reads as nothing owned
+    owned: function (sku) {
+      if (this.ownedRaw(sku)) return true;
+      var bundle = this.ownedRaw(BP.BUNDLE_SKU);
+      if (bundle && (sku === 'remove_ads' || sku === 'themes_all' || sku.indexOf('theme:') === 0 || sku.indexOf('skin:') === 0)) return true;
+      return sku !== 'remove_ads' && sku.indexOf('adgated:') === 0 && this.owned('remove_ads');
+    },
+    grant: function (sku) { if (!this.store || this.isConsumable(sku)) return; var o = this.store.get('iap', []); if (!Array.isArray(o)) o = []; if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
     price: function (sku, fallback) { try { return (this.provider && this.provider.price && this.provider.price(sku)) || fallback || ''; } catch (e) { return fallback || ''; } },
-    purchase: function (sku, cb) {
-      var self = this;
-      function done(ok) { if (ok) self.grant(sku); cb(!!ok); }
-      if (this.provider && this.provider.purchase) return this.provider.purchase(sku, done);
-      if (!this.devFallback) return cb(false);
-      ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
-        buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+    /* purchase(sku, cb, {consumable}) — asks the grown-up check first (BP.gate). A use-up item is
+       reported to the provider as consumable (provider.consume(sku) if it has one) and never saved as owned. */
+    purchase: function (sku, cb, opt) {
+      var self = this, cons = !!(opt && opt.consumable) || this.isConsumable(sku);
+      if (cons && this.consumables.indexOf(sku) < 0) this.consumables.push(sku);
+      function done(ok) {
+        if (ok) { self.grant(sku); if (cons && self.provider && self.provider.consume) { try { self.provider.consume(sku); } catch (e) { } } }
+        cb(!!ok);
+      }
+      if (!this.available()) return cb(false);
+      BP.gate(function () {
+        if (self.provider && self.provider.purchase) return self.provider.purchase(sku, done, { consumable: cons });
+        ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev mode stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
+          buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+      }, { reason: 'buy', onCancel: function () { cb(false); } });
     },
     restore: function (cb) {
       var self = this;
@@ -2015,43 +2154,172 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
       cb(0);
     }
   };
+  /* Money in one place: BP.money.ads() / BP.money.buy() / BP.money.any() say whether to show ad and price UI at all */
+  BP.money = {
+    ads: function () { return BP.ads.available(); },
+    buy: function () { return BP.iap.available(); },
+    any: function () { return BP.ads.available() || BP.iap.available(); }
+  };
+  BP.themesAllOwned = function () { return BP.iap.owned('themes_all'); };
+
+  /* ====================================================================
+     GROWN-UP CHECK — one shared gate before buy screens and outside links.
+     A two-digit times one-digit sum typed in, new numbers each time; 3 misses lock it for 30 s.
+     A pass is remembered for 60 s so "check, then buy" asks once.
+     BP.gate(fn, {reason, onCancel}); BP.current.gate === false turns it off for a 13+ game.
+     ==================================================================== */
+  var gatePassedAt = 0, gateMisses = 0, gateLockUntil = 0;
+  BP.gateOn = function () { return !(BP.current && BP.current.gate === false); };
+  BP.gate = function (fn, o) {
+    o = o || {};
+    if (!BP.gateOn() || Date.now() - gatePassedAt < 60000) { fn(); return; }
+    if (Date.now() < gateLockUntil) { ui.toast('Grown-up check locked for a moment. Try again soon.'); if (o.onCancel) o.onCancel(); return; }
+    return ui.parentGate({ reason: o.reason, onPass: fn, onCancel: o.onCancel });
+  };
+  ui.parentGate = function (o) {
+    o = o || {};
+    var a = 11 + Math.floor(Math.random() * 9), b = 6 + Math.floor(Math.random() * 4), done = false;
+    var why = o.reason === 'buy' ? 'This leads to a purchase.' : o.reason === 'link' ? 'This opens something outside the game.' : 'This part is for grown-ups.';
+    var input = h('input', { class: 'bp-input bp-gate-input', type: 'text', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', 'aria-label': 'Answer', maxlength: '4' });
+    var msg = h('div', { class: 'bp-small', role: 'alert', style: 'min-height:1.2em;color:var(--bp-danger)' });
+    var body = h('div', { class: 'bp-col' }, [
+      h('div', null, [why + ' Ask a grown-up to answer:']),
+      h('div', { class: 'bp-num bp-gate-q', 'aria-label': a + ' times ' + b }, [a + ' \u00d7 ' + b + ' = ?']),
+      input, msg
+    ]);
+    function check() {
+      if (done) return;
+      if (parseInt(input.value, 10) === a * b) { done = true; gateMisses = 0; gatePassedAt = Date.now(); m.close(); if (o.onPass) o.onPass(); return; }
+      gateMisses++;
+      if (gateMisses >= 3) { gateMisses = 0; gateLockUntil = Date.now() + 30000; done = true; m.close(); ui.toast('Not quite. Try again in 30 seconds.'); if (o.onCancel) o.onCancel(); return; }
+      msg.textContent = 'Not quite. Try again.'; input.value = ''; try { input.focus(); } catch (e) { }
+    }
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+    var m = ui.modal({ title: 'Grown-ups only', body: body, dismissable: true, cls: 'bp-modal--gate',
+      onDismiss: function () { if (!done) { done = true; if (o.onCancel) o.onCancel(); } },
+      /* keepOpen: a wrong answer leaves the window up */
+      buttons: [{ label: 'Continue', kind: 'primary', keepOpen: true, onClick: check }, { label: 'Cancel', kind: 'ghost', onClick: function () { done = true; if (o.onCancel) o.onCancel(); } }] });
+    return m;
+  };
+
+  /* ====================================================================
+     SHARE — spoiler-free result text through the phone's share sheet,
+     else copy to the clipboard, else a window with the text to copy.
+     BP.share({title, text}, cb(how)); BP.shareCard({game, label, stars, grid, lines}) -> text
+     ==================================================================== */
+  BP.shareCard = function (o) {
+    o = o || {};
+    var name = o.game || (BP.current && BP.current.name) || 'Blue Pickles';
+    var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], d = new Date();
+    var head = name + ' ' + (o.label || ('daily ' + M[d.getMonth()] + ' ' + d.getDate()));
+    var out = [head];
+    if (o.stars != null) { var st = ''; for (var i = 0; i < 3; i++) st += i < o.stars ? '\u2b50' : '\u2606'; out.push(st); }
+    if (o.grid) out.push(Array.isArray(o.grid) ? o.grid.join('\n') : String(o.grid));
+    (o.lines || []).forEach(function (l) { if (l) out.push(String(l)); });
+    if (o.streak) out.push('Streak: ' + o.streak + (o.streak === 1 ? ' day' : ' days'));
+    return out.join('\n');
+  };
+  BP.share = function (o, cb) {
+    o = o || {}; cb = cb || function () { };
+    var text = String(o.text || '');
+    function copied() { ui.toast('Copied. Paste it to share.'); cb('copy'); }
+    function fallback() {
+      try { if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) { root.navigator.clipboard.writeText(text).then(copied, show); return; } } catch (e) { }
+      show();
+    }
+    function show() {
+      var ta = h('textarea', { class: 'bp-textarea', rows: String(Math.min(8, text.split('\n').length + 1)), readonly: true, 'aria-label': 'Result to copy' });
+      ta.value = text;
+      ui.modal({ title: 'Share your result', body: h('div', { class: 'bp-col' }, [h('div', null, ['Copy this and paste it in a message.']), ta]), dismissable: true, buttons: [{ label: 'Done', kind: 'primary' }] });
+      setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) { } }, 50);
+      cb('show');
+    }
+    try {
+      var cap = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.Share;
+      if (cap && cap.share) { cap.share({ title: o.title || '', text: text, dialogTitle: o.title || 'Share' }).then(function () { cb('sheet'); }, function () { cb('cancel'); }); return; }
+    } catch (e) { }
+    try {
+      if (root.navigator && root.navigator.share) { root.navigator.share({ title: o.title || '', text: text }).then(function () { cb('sheet'); }, function (e) { if (e && e.name === 'AbortError') cb('cancel'); else fallback(); }); return; }
+    } catch (e) { }
+    fallback();
+  };
+  ui.shareButton = function (getText, o) {
+    o = o || {};
+    return ui.button(o.label || 'Share result', { kind: o.kind || 'teal', size: o.size, block: o.block, onClick: function () {
+      var t = typeof getText === 'function' ? getText() : getText;
+      BP.share({ title: o.title || ((BP.current && BP.current.name) || 'Blue Pickles'), text: t });
+    } });
+  };
 
   /* The unlock prompt: ad path AND buy path side by side. Ad-free owners skip straight through.
      BP.ui.unlockChoice({ sku, item:'Walnut Bench', price:'$1.99', placement, onUnlock }) */
   ui.unlockChoice = function (o) {
     if (BP.iap.owned(o.sku)) { o.onUnlock('owned'); return; }
+    var canAd = BP.ads.available() && !BP.iap.owned('remove_ads'), canBuy = BP.iap.available();
+    if (!canAd && !canBuy) { ui.toast(BP.say('unlockLater')); if (o.onUnavailable) o.onUnavailable(); return null; }
     var buying = false;
     var body = h('div', { class: 'bp-col' }, [
-      h('div', null, [BP.say('unlockChoose')]),
-      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
-      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
-      ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
+      h('div', null, [canAd && canBuy ? BP.say('unlockChoose') : canAd ? BP.say('unlockChooseAd') : BP.say('unlockChooseBuy')]),
+      canAd ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
+      canAd && canBuy ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
+      canBuy ? ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
         if (buying) return; buying = true;                  // one purchase flow at a time
         BP.iap.purchase(o.sku, function (ok) { buying = false; if (ok) { modal.close(); BP.sfx.play('unlock'); ui.toast(BP.say('owned')); o.onUnlock('buy'); } else ui.toast(BP.say('buyFail')); });
-      } }),
-      h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')])
+      } }) : null,
+      canBuy ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')]) : null
     ]);
-    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: 'happy', body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
+    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: o.mascot === undefined ? 'happy' : o.mascot, body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
     return modal;
+  };
+
+  /* "Remove ads + all themes" bundle card. Hidden when no billing service is plugged in (no fake prices),
+     or once it is owned. BP.ui.bundleOffer(container, {price:'$3.99', onChange}) */
+  ui.bundleOffer = function (container, o) {
+    o = o || {};
+    if (!BP.iap.available() || BP.iap.ownedRaw(BP.BUNDLE_SKU)) return null;
+    var busy = false;
+    var card = h('div', { class: 'bp-card bp-bundle' }, [
+      h('div', { class: 'bp-h3' }, [BP.say('bundleTitle')]),
+      h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('bundleBody')]),
+      ui.button(BP.say('buyUnlock', { price: BP.iap.price(BP.BUNDLE_SKU, o.price || '$3.99') }).trim(), { kind: 'gold', block: true, onClick: function () {
+        if (busy) return; busy = true;
+        BP.iap.purchase(BP.BUNDLE_SKU, function (ok) {
+          busy = false;
+          if (ok) { BP.sfx.play('unlock'); ui.toast(BP.say('owned')); if (card.parentNode) card.parentNode.removeChild(card); if (o.onChange) o.onChange(); }
+          else ui.toast(BP.say('buyFail'));
+        });
+      } })
+    ]);
+    if (container) container.appendChild(card);
+    return card;
   };
 
   /* Store/settings rows: "Remove ads" + "Restore purchases" + disclosure line */
   ui.storeRows = function (container, o) {
     o = o || {};
     var wrap = h('div', { class: 'bp-col' });
-    if (!BP.iap.owned('remove_ads')) {
-      wrap.appendChild(h('div', { class: 'bp-card' }, [
-        h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
-        h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
-        ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
-          BP.iap.purchase('remove_ads', function (ok) { ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
-        } })
-      ]));
+    if (!BP.money.any()) {                                    // nothing to sell or show on this build
+      if (container) container.appendChild(wrap);
+      return wrap;
     }
-    wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
-      BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
-    } }));
-    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
+    if (BP.iap.available()) {
+      if (o.bundle !== false) ui.bundleOffer(wrap, { price: o.bundlePrice, onChange: o.onChange });
+      if (!BP.iap.owned('remove_ads') && BP.ads.available()) {
+        var rbusy = false;
+        wrap.appendChild(h('div', { class: 'bp-card' }, [
+          h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
+          h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
+          ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
+            if (rbusy) return; rbusy = true;
+            BP.iap.purchase('remove_ads', function (ok) { rbusy = false; ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
+          } })
+        ]));
+      }
+      wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
+        BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
+      } }));
+    }
+    if (BP.ads.available()) wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
     wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('adsDisclosure')]));
     if (container) container.appendChild(wrap);
     return wrap;
@@ -2066,18 +2334,24 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
     });
   };
 
-  BP.openUrl = function (url) {
+  /* Every outside link (store page, email, web) goes through the grown-up check first. */
+  BP.openUrl = function (url, opt) {
+    opt = opt || {};
+    if (!opt.noGate) { BP.gate(function () { BP.openUrl(url, { noGate: true, onOpen: opt.onOpen }); }, { reason: 'link', onCancel: opt.onCancel }); return; }
+    if (opt.onOpen) { try { opt.onOpen(); } catch (e) { } }
     try { if (root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()) { root.open(url, '_system'); return; } } catch (e) { }
     root.open(url, '_blank');
   };
 
-  /* "More from the Workshop" shelf. Skips the current game and promo:false entries. */
+  /* "More from Blue Pickles" shelf. Live games only (skips the current game and promo:false entries). */
   ui.moreGames = function (container, o) {
     o = o || {};
     var cur = o.current || (BP.current && BP.current.id);
+    var live = BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false && g.status === 'live' && g.pkg; });
+    if (!live.length && !o.showSoon) return null;            // hidden until another game is on the store
     var wrap = h('div', { class: 'bp-shelf-wrap' }, [h('div', { class: 'bp-h3', style: 'padding:0 16px 8px' }, [BP.say('moreTitle')])]);
     var shelf = h('div', { class: 'bp-shelf' });
-    BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }).forEach(function (g) {
+    (o.showSoon ? BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }) : live).forEach(function (g) {
       var live = g.status === 'live' && g.pkg;
       var tile = h('button', { class: 'bp-tile', type: 'button', 'aria-label': g.name + (live ? '' : ', coming soon') }, [
         ui.gameIcon(g, 64),
@@ -2121,8 +2395,8 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
     var info = '\n\n---\n' + (c.name || '') + ' v' + (c.version || '?') + ' · kit ' + BP.version + ' · ' + ((root.navigator && root.navigator.userAgent) || '').slice(0, 110);
     var full = text + info, to = BP.studioInfo.feedbackEmail;
     if (to) {
-      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full));
-      ui.toast(BP.say('feedbackThanks'));
+      /* thank the player only once the grown-up check has passed and the email app is opening */
+      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full), { onOpen: function () { ui.toast(BP.say('feedbackThanks')); } });
     } else {
       try { root.navigator.clipboard.writeText(subject + '\n\n' + full); ui.toast('Copied. Set BP.studioInfo.feedbackEmail to send directly.'); }
       catch (e) { ui.toast('Set BP.studioInfo.feedbackEmail to enable sending'); }
@@ -2146,13 +2420,14 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
     var f = h('div', { class: 'bp-footer' });
     if (o.shelf !== false) ui.moreGames(f);
     f.appendChild(h('div', { class: 'bp-row bp-center' }, [ui.feedbackButton(), ui.rateButton()]));
-    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + ' · ' + BP.say('noForcedAds')]));
+    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + (BP.ads.available() ? ' · ' + BP.say('noForcedAds') : '')]));
     if (container) container.appendChild(f);
     return f;
   };
 
   /* call once at startup: adds .bp-app, applies theme/skin, records which game this is.
-     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'}) */
+     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'})
+     Add gate:false for a 13+ game that needs no grown-up check. */
   BP.init = function (store, info) {
     var d = root.document;
     BP.current = info || BP.current || {};
@@ -2238,7 +2513,9 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
     }
     function frame(t) {
       raf = 0; if (!on || !cv) return;
-      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+      /* about 24 frames a second is plenty for drifting snow, and spares slow phones */
+      if (last && t - last < 40) { raf = root.requestAnimationFrame(frame); return; }
+      var dt = last ? Math.min(0.08, (t - last) / 1000) : 0.04; last = t;
       var w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.55)';
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i]; f.y += f.s * dt * 3; f.w += dt; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
@@ -2480,7 +2757,9 @@ function negamax(g, inv, p, depth, alpha, beta) {
 }
 
 const LEVELS = {
-  easy:   { d: 1, rand: 0.55, label: 'Easy' },
+  /* v1.5.0 (review Dec 22): a simple beginner won only about 1 game in 5 on the old Easy. Easy now takes a win it sees about a
+     third of the time, rarely blocks, and drops anywhere otherwise: a simple beginner wins about 60% (tests-node/beginner.js). */
+  easy:   { d: 1, rand: 0.55, soft: { win: 0.35, block: 0.1 }, label: 'Easy' },
   medium: { d: 2, rand: 0.30, look: 0.35, safe: true, label: 'Medium' }, /* safe: always takes a win and blocks an obvious one */
   hard:   { d: 3, rand: 0.05, safe: true, label: 'Hard' },
   expert: { d: 5, rand: 0, safe: true, label: 'Expert' }
@@ -2489,6 +2768,7 @@ const LEVELS = {
 function chooseAct(g, inv, p, diff, gifts) {
   const cfg = LEVELS[diff];
   const acts = genActs(g, inv[p]);
+  if (cfg.soft) return softAct(g, inv, p, cfg.soft, acts);
   if (cfg.safe) { /* never miss a winning move, never ignore the opponent's winning drop */
     for (const a of acts) { const g2 = g.slice(); if (applyCore(g2, a, p, null).winner === p) return a; }
     const q = 3 - p, threats = validCols(g, null).filter(c => { const g2 = g.slice(); return applyCore(g2, { col: c, power: null }, q, null).winner === q; });
@@ -2532,6 +2812,19 @@ function chooseAct(g, inv, p, diff, gifts) {
   for (let d = 2; d <= depth; d++) { const r = search(d); if (!r) break; bests = r; }
   aborted = false; deadline = Infinity;
   return pick(bests.length ? bests : acts);
+}
+
+/* Easy (v1.5.0): a beatable computer for first-timers. It never searches ahead: it takes a winning drop it sees some of
+   the time, blocks your winning drop now and then, and otherwise drops anywhere (sometimes using its power-up). */
+function softAct(g, inv, p, o, acts) {
+  const q = 3 - p;
+  if (Math.random() < o.win) for (const a of acts) { const g2 = g.slice(); if (applyCore(g2, a, p, null).winner === p) return a; }
+  if (Math.random() < o.block) {
+    const t = validCols(g, null).find(c => { const g2 = g.slice(); return applyCore(g2, { col: c, power: null }, q, null).winner === q; });
+    if (t !== undefined) return { col: t, power: null };
+  }
+  const nm = acts.filter(a => !a.power), pw = acts.filter(a => a.power);
+  return pw.length && Math.random() < 0.25 ? pick(pw) : pick(nm.length ? nm : acts);
 }
 
 /* ===== Daily challenge ===== */
@@ -2649,7 +2942,7 @@ function storageWarn() {
   try { BP.ui.toast('Phone storage is full. Progress may not be saved after you close the game.', 5000); } catch (e) { /* kit not ready */ }
 }
 
-let settings = { mode: 'cpu', diff: 'medium', preset: 'classic', size: 8, goal: 3, freq: 'some', powers: {}, confirm: 'two', marks: 'show', source: 'spaces', skin: 'blueprint', sound: 'on', haptics: 'on', cb: 'off', tour: false, hints: 'hide' };
+let settings = { mode: 'cpu', diff: 'easy', preset: 'classic', size: 8, goal: 3, freq: 'some', powers: {}, confirm: 'two', marks: 'show', source: 'spaces', skin: 'blueprint', sound: 'on', haptics: 'on', cb: 'off', tour: false, hints: 'hide' };
 POWER_IDS.forEach(id => settings.powers[id] = true);
 const freshStats = () => ({ played: 0, wins: 0, losses: 0, byDiff: { easy: { w: 0, l: 0 }, medium: { w: 0, l: 0 }, hard: { w: 0, l: 0 }, expert: { w: 0, l: 0 } }, pvp: 0, powersUsed: {}, purges: 0, longest: 0, fastest: 0, dailyDone: {}, dailyStreak: 0, bestStreak: 0, lastDaily: '', dailyTried: {}, ladder: {}, hinted: {}, tried: {}, hintDay: '', hintsUsed: 0 });
 let S = freshStats();
@@ -2681,6 +2974,9 @@ function load() {
     Object.keys(obj(ost.hinted)).forEach(k => { const n = +k; if (Number.isInteger(n) && n >= 1 && n <= LADDER_N && ost.hinted[k] === true) f.hinted[n] = true; });
     if (typeof ost.hintDay === 'string' && /^\d{4}-\d\d-\d\d$/.test(ost.hintDay)) { f.hintDay = ost.hintDay; f.hintsUsed = num(ost.hintsUsed); }
     S = f;
+    /* v1.5.0: Easy is the new players' level. A save that still has the old default (Medium) but has never finished a
+       game against the computer starts on Easy too; anyone who has played keeps the level they chose. */
+    if (settings.diff === 'medium' && !f.played) settings.diff = 'easy';
   } catch (e) { /* storage unavailable or unreadable: play without saving */ }
 }
 const oneOf = (...a) => v => a.includes(v);
@@ -2782,7 +3078,10 @@ function refreshSetup() {
   $('#btnDaily').disabled = !dz;
   $('#homeResume').hidden = !hasSave();
   $('#setup').classList.toggle('no-hints', settings.hints === 'hide');
-  $('#homeNew').classList.toggle('bp-btn--teal', hasSave()); /* Resume is the main action when a game is saved */
+  $('#homePlay').classList.toggle('bp-btn--teal', hasSave()); /* Resume is the main action when a game is saved */
+  { const c = cfg(); /* v1.5.0: the big Play button starts the last-used setup in one tap */
+    $('#playSub').textContent = (settings.mode === 'pvp' ? 'Pass and Play' : 'vs computer · ' + LEVELS[settings.diff].label) + ' · ' + c.n + '×' + c.n + ' · ' + c.goal + ' line' + (c.goal > 1 ? 's' : ''); }
+  { const sh = $('#btnDailyShare'); if (sh) sh.hidden = !(FEATURES.dailyShare && dz && (done || missed)); } /* v1.5.0: share today's scored result */
   refreshLadder();
   if (window.BP) BP.sfx.enable(settings.sound !== 'off');
 }
@@ -2831,7 +3130,7 @@ const HELP_HTML = `<div class="prose help">
 <li>Land on a gold ★ to pick one up. You can hold one at a time.</li>
 <li>Tap <i>Use it</i>, then pick a column. Skip it and you keep it for later.</li>
 <li>Double and Switch are common. Bomb is rare and Whirlwind is rarest.</li>
-<li>Don't like a power-up? Turn it off under New game, More options.</li>
+<li>Don't like a power-up? Turn it off under Change setup, More options.</li>
 <li>Each star works once. New stars appear when the board clears.</li>
 </ul>
 <h4>Things to know</h4>
@@ -2865,7 +3164,7 @@ function renderSheet() {
   }
   else if (sheetTab === 'badges') body.innerHTML = badgesHtml();
   else if (sheetTab === 'powers') {
-    body.innerHTML = '<p class="hint">You start with Double and Switch. Beat the computer on a level to unlock the next power-up. Wins count on any board size. Don\'t like one? Turn it off under New game, More options.</p>' +
+    body.innerHTML = '<p class="hint">You start with Double and Switch. Beat the computer on a level to unlock the next power-up. Wins count on any board size. Don\'t like one? Turn it off under Change setup, More options.</p>' +
       POWER_IDS.map(id => { const lk = !isUnlocked(id);
         return '<div class="pwrow' + (lk ? ' locked' : '') + '">' + pwIcon(id, 'lg') + '<div><b>' + POWERS[id].name + '</b> ' +
           (lk ? '<span class="lock">Locked: beat ' + LEVELS[UNLOCKS[id]].label + '</span>' : (UNLOCKS[id] ? '<span class="lock ok">Unlocked</span>' : '')) +
@@ -2913,7 +3212,7 @@ function netLeave() {
 async function netOpen(code, role) {
   netLeave();
   const lobby = (window.claude && claude.use) ? await claude.use('room') : null;
-  if (!lobby) { netNote('Phone-to-phone play doesn\u2019t work on this website yet. You can still play two players on one phone.'); return false; }
+  if (!lobby) { netNote('Phone-to-phone play is not available in this view. Open the shared page in claude.ai on both phones.'); return false; }
   let room;
   try { room = await lobby.join('tf-' + code.toLowerCase()); }
   catch (e) { netNote('Could not open the game room (' + ((e && e.code) || 'error') + '). Make sure the page is shared with your friend with permission to interact.'); return false; }
@@ -3037,7 +3336,7 @@ const FEATURES = {
 const REMOTE_FEATURES_URL = ''; // e.g. 'https://yourname.github.io/triple4/features.json' (empty = off)
 const FEATURES_KEY = 'tf-features';
 /* What's new banner: change the id each release so returning players see it once. */
-const WHATS_NEW = { id: 'news-6', title: "What's new", body: 'The puzzle list is grouped by power-up and jumps to your next puzzle, each new power-up is explained when you meet it, and badges show how close you are.' };
+const WHATS_NEW = { id: 'news-7', title: "What's new", body: 'Tap Play to start your usual game in one tap, or try a Quick game: first to 2 lines, about 2 minutes. Easy is friendlier, and you can share your daily result.' };
 const ERR_KEY = 'triple-four-errors';
 /* a failed write (full or blocked storage) tells the player once; the game keeps going */
 const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : (localStorage.setItem(k, v), v); } catch (e) { if (v !== undefined) storageWarn(); return null; } };
@@ -3221,7 +3520,7 @@ function fallbackCopy(text) {
 function feedback() {
   const note = $('#fbNote');
   const report = buildReport();
-  if (FEEDBACK_URL) { window.open(FEEDBACK_URL, '_blank', 'noopener'); }
+  if (FEEDBACK_URL) BP.openUrl(FEEDBACK_URL); /* kit 1.3.0: outside links go through BP.openUrl (no grown-up check: 13+ game) */
   copyText(report).then(ok => {
     if (note) note.textContent = ok
       ? (FEEDBACK_URL ? 'Report copied. Paste it into the feedback form that just opened.' : 'Report copied. Paste it into a message to the developer.')
@@ -3287,16 +3586,27 @@ function afterEnd(winner) {
   let st = box.querySelector('.res-stars'); /* ladder puzzles: the stars this solve earned */
   if (st) st.remove();
   if (G.ladder && winner === 1) { st = BP.ui.stars(G.ladderStars || 0, { size: 'lg', pop: true }); st.classList.add('res-stars'); box.insertBefore(st, box.querySelector('#resText')); }
-  if (G.daily && !G.ladder && winner === 1 && G.scoredWin && FEATURES.dailyShare) { /* v1.4.1: only the scored try is shared */
+  if (G.daily && !G.ladder && G.scored && FEATURES.dailyShare) { /* only the scored try is shared; v1.5.0: a scored loss too, like any daily game */
     if (!sh) { sh = document.createElement('button'); sh.className = 'bp-btn bp-btn--gold bp-btn--sm share'; sh.dataset.act = 'share'; sh.textContent = 'Share result'; row.appendChild(sh); }
     sh.hidden = false;
   } else if (sh) sh.hidden = true;
 }
+/* v1.5.0: spoiler-free share card (kit BP.shareCard): moves used out of the moves allowed as a row of squares, and the streak.
+   It never shows the board or the winning moves. */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function dailyShareText(day) {
+  const t = day || todayStr(), dz = getDaily(), max = (dz && dz.date === t ? dz.moves : 0) || S.dailyDone[t] || 3, done = S.dailyDone[t];
+  const p = t.split('-');
+  return BP.shareCard({
+    game: 'Triple 4-in-a-Row', label: 'daily ' + MONTHS[+p[1] - 1] + ' ' + (+p[2]),
+    grid: [done ? '\u{1F7E9}'.repeat(done) + '\u2B1C'.repeat(Math.max(0, max - done)) : '\u{1F7E5}'.repeat(max)],
+    lines: [done ? 'Solved in ' + done + ' of ' + max + ' moves' : 'Not solved today'],
+    streak: liveStreak()
+  });
+}
 function shareDaily() {
-  const used = G.dailyUsed || G.moves, day = (G.daily && G.daily.date) || todayStr();
-  const text = "I solved today's Triple 4-in-a-Row puzzle in " + used + ' move' + (used === 1 ? '' : 's') + ' (' + day + ').';
-  if (navigator.share) { navigator.share({ text }).catch(() => {}); return; }
-  copyText(text).then(ok => { const n = $('#resText'); if (n) n.textContent = ok ? 'Result copied. Paste it anywhere to share.' : text; });
+  const day = (G && G.daily && !G.ladder && !$('#game').hidden && G.daily.date) || todayStr();
+  BP.share({ title: 'Triple 4-in-a-Row', text: dailyShareText(day) });
 }
 
 /* ---- feature switches: cached remote file, then the code defaults ---- */
@@ -3351,7 +3661,7 @@ function saveGame() {
   if (!G || G.over || G.daily || G.guide || G.mode === 'online') return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      n: N, goal: GOAL, mode: G.mode, diff: G.diff, source: G.source, freq: G.freq, allowed: G.allowed,
+      n: N, goal: GOAL, mode: G.mode, diff: G.diff, source: G.source, freq: G.freq, allowed: G.allowed, quick: !!G.quick,
       turn: G.turn, inv: G.inv, g: G.g, m: G.m, gifts: [...G.gifts], last: G.last ? [...G.last] : [], lastP: G.lastP, sel: G.sel, moves: G.moves,
       used: G.used || {}, broken: G.broken || {} /* v1.3.0: so Bomb squad and Comeback still count after Resume */
     }));
@@ -3389,8 +3699,8 @@ function resumeGame() {
   G = { gen, mode: s.mode, daily: null, g: s.g, m, gifts: new Set(cells(s.gifts)), source: ['spaces', 'turns', 'both'].includes(s.source) ? s.source : 'spaces', turn: s.turn, inv: [0, pw(inv[1]), pw(inv[2])], busy: false, over: false, armed: null,
     sel: Math.max(0, Math.min(Number.isInteger(s.sel) ? s.sel : Math.floor(N / 2), N - 1)), msg: '', moves: Number.isInteger(s.moves) && s.moves >= 0 ? s.moves : 0,
     allowed: Array.isArray(s.allowed) ? s.allowed.filter(id => POWER_IDS.includes(id)) : [], freq: ['off', 'some', 'lots'].includes(s.freq) ? s.freq : 'some', diff: LEVELS[s.diff] ? s.diff : 'medium',
-    last: new Set(cells(s.last)), lastP: s.lastP, resumed: true, used: savedUsed(s.used), broken: savedBroken(s.broken) };
-  $('#gameTitle').textContent = 'Triple 4-in-a-Row';
+    last: new Set(cells(s.last)), lastP: s.lastP, resumed: true, used: savedUsed(s.used), broken: savedBroken(s.broken), quick: s.quick === true };
+  $('#gameTitle').textContent = G.quick ? 'Quick game' : 'Triple 4-in-a-Row';
   $('#flipNote').textContent = 'Picked up where you left off.';
   buildBoard();
   $('#result').hidden = true;
@@ -3444,8 +3754,9 @@ function initHome() {
    The kit (bp-ui.js) is inlined before this file by build.sh. Game saves are untouched: settings and stats stay in
    'triple-four-v1', the saved game in 'tf-game' and feature switches in 'tf-features'. The kit store ('bp.triple-4.*')
    only holds kit data: purchases, themes unlocked with an ad, and the kit's own schema number. */
-const APP_VERSION = '1.4.1';
-const KIT_INFO = { id: 'triple-4', name: 'Triple 4-in-a-Row', version: APP_VERSION, pkg: '' };
+const APP_VERSION = '1.5.0';
+/* gate:false: Triple 4 is for players 13 and over, so the kit's grown-up check (before buying and outside links) is off */
+const KIT_INFO = { id: 'triple-4', name: 'Triple 4-in-a-Row', version: APP_VERSION, pkg: '', gate: false };
 const kitStore = BP.Store('triple-4');
 /* kit v1.2.1: a full or blocked phone store tells the player once (storageWarn lives in ui1.js) */
 BP.onStorageFail = storageWarn;
@@ -3455,26 +3766,26 @@ BP.copy.removeAdsBody = 'One purchase unlocks every theme and turns off the opti
 /* kit v1.2.1: one purchase flow at a time. The kit's Remove ads button (storeRows) has no guard of its own, so guard BP.iap.purchase here. */
 (function () {
   const orig = BP.iap.purchase; let busy = false, t = 0;
-  BP.iap.purchase = function (sku, cb) {
+  BP.iap.purchase = function (sku, cb, opt) {
     if (busy && Date.now() - t < 60000) return;
     busy = true; t = Date.now();
-    return orig.call(BP.iap, sku, function (ok) { busy = false; cb(ok); });
+    return orig.call(BP.iap, sku, function (ok) { busy = false; cb(ok); }, opt);
   };
 })();
 /* placeholder prices: the real ones come from Google Play once BP.iap has a billing provider */
-const PRICES = { theme: '$0.99', removeAds: '$2.99' };
+const PRICES = { theme: '$0.99', removeAds: '$2.99', bundle: '$3.99' };
 const FREE_THEMES = ['blueprint', 'meadow', 'daynight', 'easy'];
 const SEASONAL_THEMES = ['frost']; /* Winter Frost: free to claim Dec to Feb (BPT.claimFrost), kept after; never sold */
 const themeSku = id => 'adgated:theme-' + id; /* 'adgated:' items are also unlocked by Remove ads (see BP.iap.owned) */
 
-/* Ads and purchases only make sense when something can serve them: the web build has the kit's test stand-ins,
-   and the Android build needs AdMob / Play Billing plugged into BP.ads / BP.iap. Until then the app build
-   behaves as before: every theme is free and the shop card is hidden. */
-function moneyReady() { return BP.ads.devFallback || !!BP.ads.provider || !!BP.iap.provider; }
+/* Ads and purchases only make sense when something can serve them (kit 1.3.0, BP.money): AdMob / Play Billing plugged into
+   BP.ads / BP.iap, or dev mode (?bpdev=1) with the kit's test stand-ins. Otherwise, on the public web page and in the app
+   until then, every theme is free, no price or ad button shows and the shop card is hidden. */
+function moneyReady() { return BP.money.any(); }
 function themesGated() { return !!(FEATURES.purchases && FEATURES.themeUnlocks && moneyReady()); }
 function themeOwned(id) {
   if (SEASONAL_THEMES.includes(id)) return kitStore.get('themesOwned', []).includes(id);
-  return !themesGated() || FREE_THEMES.includes(id) || BP.iap.owned(themeSku(id)) || kitStore.get('themesOwned', []).includes(id);
+  return !themesGated() || FREE_THEMES.includes(id) || BP.themesAllOwned() || BP.iap.owned(themeSku(id)) || kitStore.get('themesOwned', []).includes(id);
 }
 function grantTheme(id) { kitStore.update('themesOwned', a => (a.includes(id) ? a : a.concat(id)), []); }
 function themeName(id) { const s = SKINS.find(x => x[0] === id); return s ? s[1] : id; }
@@ -3499,14 +3810,18 @@ function refreshThemes() {
   });
 }
 
-/* Settings: Remove ads, Restore purchases and the "free with optional ads" line */
+/* Settings: the "Remove ads + all themes" bundle (kit 1.3.0), Restore purchases and the "free with optional ads" line.
+   This game's own Remove ads item already unlocks every theme, so the bundle takes its place in the list (an old
+   Remove ads purchase keeps working and hides the bundle, which would add nothing). */
 function renderShop() {
   const card = $('#shopCard'), rows = $('#shopRows');
   if (!card || !rows) return;
   const on = !!(FEATURES.purchases && moneyReady());
   card.hidden = !on;
   rows.innerHTML = '';
-  if (on) BP.ui.storeRows(rows, { price: PRICES.removeAds, onChange: () => { renderShop(); refreshThemes(); } });
+  if (!on) return;
+  const wrap = BP.ui.storeRows(rows, { price: PRICES.removeAds, bundlePrice: PRICES.bundle, bundle: !BP.iap.owned('remove_ads'), onChange: () => { renderShop(); refreshThemes(); } });
+  wrap.querySelectorAll('.bp-card').forEach(c => { if (!c.classList.contains('bp-bundle')) c.remove(); });
 }
 
 /* Start screen footer: More games shelf, Feedback, Rate, studio line */
@@ -4060,10 +4375,12 @@ function startGame(kind, level) {
     $('#gameTitle').textContent = 'Guided first game';
     $('#flipNote').textContent = 'You go first. Follow the two steps and you will win.';
   } else {
+    /* v1.5.0 Quick game: a 7x7 board where 2 lines win (about 2 minutes), standard power-ups, your opponent and level */
+    if (kind === 'quick') c = Object.assign({}, c, { n: QUICK.n, goal: QUICK.goal, freq: 'some', source: FEATURES.powerupSpaces ? 'spaces' : 'turns', allowed: POWER_IDS.filter(isUnlocked) });
     configure(c.n, c.goal);
     const first = Math.random() < 0.5 ? 1 : 2;
-    G = { gen, mode: settings.mode, daily: null, g: emptyGrid(), m: emptyGrid(), source: c.source, gifts: makeGifts(c.n, c.freq, c.source), turn: first, inv: [0, null, null], busy: false, over: false, armed: null, sel: Math.floor(N / 2), msg: '', moves: 0, allowed: c.allowed, freq: c.freq, diff: settings.diff };
-    $('#gameTitle').textContent = 'Triple 4-in-a-Row';
+    G = { gen, mode: settings.mode, daily: null, quick: kind === 'quick', g: emptyGrid(), m: emptyGrid(), source: c.source, gifts: makeGifts(c.n, c.freq, c.source), turn: first, inv: [0, null, null], busy: false, over: false, armed: null, sel: Math.floor(N / 2), msg: '', moves: 0, allowed: c.allowed, freq: c.freq, diff: settings.diff };
+    $('#gameTitle').textContent = G.quick ? 'Quick game' : 'Triple 4-in-a-Row';
     const who = settings.mode === 'pvp' ? 'Player ' + first + ' goes first.' : (first === 1 ? 'you go first.' : 'the computer goes first.');
     $('#flipNote').textContent = 'Coin flip: ' + who + ' First to ' + GOAL + ' line' + (GOAL > 1 ? 's' : '') + ' wins.';
   }
@@ -4210,6 +4527,9 @@ function humanDrop(c) {
   perform({ col: c, power: pw });
 }
 
+/* v1.5.0 Quick game board: 7x7, first to 2 lines (a simple beginner's game vs Easy lasts about 25 drops in all) */
+const QUICK = { n: 7, goal: 2 };
+
 /* ---------- ending ---------- */
 function endGame(winner) {
   G.over = true; G.busy = false;
@@ -4339,11 +4659,15 @@ function initGame() {
   $('#btnMarks').addEventListener('click', () => { settings.marks = settings.marks === 'show' ? 'hide' : 'show'; save(); if (G) { render(G.g, {}); updateUI(); } });
   $('#btnStart').addEventListener('click', () => { save(); startGame('normal'); });
   $('#btnDaily').addEventListener('click', () => startGame('daily'));
+  /* v1.5.0: one big Play button (last-used setup) and a one-tap Quick game on the start screen */
+  $('#homePlay').addEventListener('click', () => { save(); startGame('normal'); });
+  $('#homeQuick').addEventListener('click', () => { save(); startGame('quick'); });
+  $('#btnDailyShare').addEventListener('click', shareDaily);
   $('#btnGuide').addEventListener('click', () => { save(); startGame('guided'); });
   /* in the puzzle ladder, Play again after a win moves on to the next puzzle; Restart always replays this one */
   const again = next => (G && G.mode === 'online') ? netRematch()
     : G && G.ladder ? startGame('ladder', next && G.over && G.ladderStars && G.ladder < LADDER_N ? G.ladder + 1 : G.ladder)
-      : startGame(G && G.daily ? 'daily' : 'normal');
+      : startGame(G && G.daily ? 'daily' : G && G.quick ? 'quick' : 'normal');
   $('#btnAgain').addEventListener('click', () => again(true));
   $('#btnRestart').addEventListener('click', () => again(false));
   /* leaving the board stops this game's timers: G.gen no longer matches, so the computer's pending move and any
@@ -4363,4 +4687,5 @@ show('home');
 setSkin(settings.skin);
 refreshSetup();
 </script>
-<script>/* Game Room package: inside the room's frame, hide the old link back to the room (the room has its own back bar). */try{if(window.parent!==window)for(var a of document.querySelectorAll('a[href$="index.html"]'))a.style.setProperty("display","none","important")}catch(e){}</script>
+<script>/* Game Room package: inside the room's frame, hide the old link back to the room (the room has its own back bar). */try{if(window.parent!==window)for(var a of document.querySelectorAll('a[href*="SbMUTRYmzUCCBgF4HBTn6x"]'))a.style.setProperty("display","none","important")}catch(e){}</script>
+<script>/* Game Room repo copy: the back link goes to the room's own menu in this tab (not an outside link, so no grown-up check) */window.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href="../index.html"]');if(!a)return;e.preventDefault();e.stopImmediatePropagation();location.href=a.href;},true);</script>

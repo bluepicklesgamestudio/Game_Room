@@ -7,7 +7,7 @@
 <title>Nephi's Trail</title>
 <!--BP:CSS--><style id="bp-ui-css">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.css  v1.2.3
+   Blue Pickles UI kit — bp-ui.css  v1.3.0
    The Workshop look: blueprint backgrounds, pegboard teal, sawdust tan,
    pickle green. Tokens first, components second. No external fonts/assets.
    ========================================================================== */
@@ -198,7 +198,7 @@ html.bp-app, body.bp-app {
 .bp-btn--ghost:active { transform: none; background: var(--bp-line); box-shadow: inset 0 0 0 2px var(--bp-line); }
 
 .bp-btn--lg    { min-height: 60px; padding: 0 30px; font-size: 22px; border-radius: 18px; }
-.bp-btn--sm    { min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
+.bp-btn--sm    { min-height: 48px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
 .bp-btn--block { display: flex; width: 100%; }
 .bp-btn--icon  { width: var(--bp-tap); padding: 0; }
 
@@ -286,8 +286,9 @@ html.bp-app, body.bp-app {
 /* ---------- 11. OVERLAYS: modal, toast, splash ---------- */
 .bp-overlay {
   position: fixed; inset: 0; z-index: 900;
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 24px; padding-top: 64px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;   /* long windows scroll */
   background: rgba(8, 16, 28, .66);
   animation: bp-fade .16s ease both;
 }
@@ -295,7 +296,8 @@ html.bp-app, body.bp-app {
 .bp-modal {
   position: relative;
   width: min(100%, 360px);
-  margin-top: 40px;
+  margin: auto;                       /* centred when it fits, scrolls from the top when it doesn't */
+  flex-shrink: 0;
   padding: 52px 20px 20px;
   background: var(--bp-surface);
   border-radius: 22px;
@@ -356,7 +358,7 @@ html.bp-app, body.bp-app {
 .bp-tile-name { font: 800 13px/1.1 var(--bp-font-display); }
 .bp-tile-tag { font-size: 11px; color: var(--bp-muted); line-height: 1.15; }
 .bp-footer { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 20px; }
-.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 38px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
+.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 48px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
 .bp-pill.on { background: var(--bp-accent); color: var(--bp-accent-ink); border-color: var(--bp-accent-dark); }
 .bp-textarea { width: 100%; border-radius: var(--bp-radius-sm); border: 2px solid var(--bp-line); background: var(--bp-bg); color: var(--bp-text); font: 16px/1.35 var(--bp-font); padding: 10px 12px; resize: none; -webkit-user-select: text; user-select: text; }
 .bp-textarea:focus { outline: 3px solid var(--bp-gold); outline-offset: 1px; }
@@ -374,6 +376,15 @@ html.bp-app, body.bp-app {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* v1.3.0: grown-up check, bundle, hidden money UI, focus ring */
+.bp-off, [hidden].bp-btn { display: none !important; }
+.bp-modal:focus { outline: none; }
+.bp-btn:focus-visible, .bp-pill:focus-visible, .bp-lv:focus-visible { outline: 3px solid var(--bp-gold, #f2b632); outline-offset: 2px; }
+.bp-gate-q { font-size: 30px; font-weight: 800; color: var(--bp-text); margin: 6px 0; }
+.bp-input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 8px 14px; font: inherit; font-size: 24px; text-align: center;
+  color: var(--bp-ink, #14202c); background: var(--bp-paper, #fff8e7); border: 3px solid var(--bp-line); border-radius: 14px; }
+.bp-bundle { border: 2px solid var(--bp-gold, #f2b632); }
 
 </style><!--/BP:CSS-->
 <style>
@@ -485,6 +496,12 @@ html.bp-app, body.bp-app {
 .nt-look { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; margin-bottom: 10px; }
 .nt-look.on { outline: 3px solid var(--bp-accent); }
 .nt-look.locked { opacity: .65; }
+/* v0.8.0: Daily Trail entry and results; "Finished" in place of stars when no leaf was found */
+.nt-daily { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.nt-daily-line { text-align: center; }
+.nt-daily-done { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.nt-finished { color: var(--bp-gold); font: 800 13px/1.2 var(--bp-font-display); white-space: nowrap; }
+.nt-finished--lg { font-size: 24px; margin: 6px 0; }
 
 </style>
 </head>
@@ -492,7 +509,7 @@ html.bp-app, body.bp-app {
 <div class="bp-shell bp-bg" id="app"></div>
 <!--BP:JS--><script id="bp-ui-js">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.js  v1.2.3   (no dependencies, works offline)
+   Blue Pickles UI kit — bp-ui.js  v1.3.0   (no dependencies, works offline)
    Sections: palette · helpers · storage · flags · progress (wallet/xp/streak/
    badges/daily) · sfx · icons · mascot · ui · ads · skins · theme
    Game code talks to BP.*; BP never touches game rules.
@@ -501,7 +518,17 @@ html.bp-app, body.bp-app {
   'use strict';
 
   var BP = root.BP = root.BP || {};
-  BP.version = '1.2.2';
+  BP.version = '1.3.0';
+  /* Dev mode turns on the stand-in ad and purchase windows ("Ad preview", "Test purchase") for testing.
+     Off by default, so a public web page or an app with no ad/billing service plugged in shows no prices,
+     no ad buttons and no free test rewards. Turn on with ?bpdev=1 in the address, localStorage
+     'bp.devMode' = '1', or BP_DEV = true before the kit loads. */
+  BP.devMode = (function () {
+    try { if (root.BP_DEV === true) return true; } catch (e) { }
+    try { if (/[?&]bpdev=1\b/.test(root.location.search || '')) return true; } catch (e) { }
+    try { return root.localStorage.getItem('bp.devMode') === '1'; } catch (e) { return false; }
+  })();
+  BP.isNative = function () { try { return !!(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()); } catch (e) { return false; } };
   BP.studio = 'Blue Pickles Game Studio';
   BP.mascotName = 'Pip';                       // working name; rename freely
   BP.currency = { name: 'Sawdust' };           // per-game for now (see README)
@@ -630,9 +657,15 @@ html.bp-app, body.bp-app {
 
   BP.XP = function (store) {
     function need(l) { return 100 + (l - 1) * 50; }
+    /* XP before level l = 100(l-1) + 25(l-1)(l-2); solved directly so a huge or broken save can't hang the loop */
+    function before(l) { return 100 * (l - 1) + 25 * (l - 1) * (l - 2); }
     function calc(total) {
-      var l = 1, left = total;
-      while (left >= need(l)) { left -= need(l); l++; }
+      total = Number(total); if (!isFinite(total) || total < 0) total = 0;
+      total = Math.min(Math.floor(total), 1e12);
+      var l = Math.max(1, Math.floor((25 + Math.sqrt(625 + 100 * total)) / 50));   // root of 25l^2 + 25l - 50 - total, rounded down
+      while (l > 1 && before(l) > total) l--;
+      while (before(l + 1) <= total) l++;
+      var left = total - before(l);
       return { level: l, into: left, need: need(l), total: total };
     }
     return {
@@ -674,6 +707,48 @@ html.bp-app, body.bp-app {
         var b = store.get('badges', []);
         if (b.indexOf(id) >= 0) return false;
         b.push(id); store.set('badges', b); return true;
+      }
+    };
+  };
+
+  /* Daily puzzle record: one scored try a day (studio rule), stars per day, a streak of days played.
+     var d = BP.Daily(store); d.played() -> bool; d.record({stars, score}) -> {scored, streak, best}
+     A second call on the same day returns {scored:false} and changes nothing (practice replays never score). */
+  BP.Daily = function (store, key) {
+    key = key || 'daily';
+    function get() {
+      var v = store.get(key, null);
+      if (!v || typeof v !== 'object' || !v.days || typeof v.days !== 'object') v = { days: {}, streak: 0, best: 0, last: null };
+      return v;
+    }
+    function prevDay(k) { var p = k.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() - 1); return BP.dayKey(d); }
+    return {
+      today: function () { return BP.dayKey(); },
+      seed: function (d) { return BP.dailySeed(d); },
+      played: function (day) { return !!get().days[day || BP.dayKey()]; },
+      result: function (day) { return get().days[day || BP.dayKey()] || null; },
+      streak: function () {
+        var v = get(), t = BP.dayKey();
+        var alive = v.last === t || v.last === prevDay(t);
+        return { count: alive ? (v.streak | 0) : 0, best: v.best | 0 };
+      },
+      record: function (r) {
+        var v = get(), t = BP.dayKey();
+        if (v.days[t]) return { scored: false, streak: v.streak | 0, best: v.best | 0, result: v.days[t] };
+        r = r || {};
+        v.days[t] = { stars: Math.max(0, Math.min(3, r.stars | 0)), score: r.score == null ? null : r.score, win: !!r.win };
+        v.streak = (v.last === prevDay(t)) ? (v.streak | 0) + 1 : 1;
+        v.best = Math.max(v.best | 0, v.streak);
+        v.last = t;
+        var ks = Object.keys(v.days).sort(); while (ks.length > 120) delete v.days[ks.shift()];   // keep the save small
+        store.set(key, v);
+        return { scored: true, streak: v.streak, best: v.best, result: v.days[t] };
+      },
+      /* last n days, oldest first: [{day, stars|null}] for a star calendar */
+      recent: function (n) {
+        var v = get(), out = [], d = new Date();
+        for (var i = 0; i < (n || 7); i++) { var k = BP.dayKey(d); out.unshift({ day: k, stars: v.days[k] ? v.days[k].stars : null }); d.setDate(d.getDate() - 1); }
+        return out;
       }
     };
   };
@@ -833,32 +908,53 @@ html.bp-app, body.bp-app {
     setTimeout(function () { t.remove(); }, ms || 2400);
   };
 
-  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick}], dismissable, cls}) */
+  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick,keepOpen}], dismissable, cls}) */
+  var modalSeq = 0;
   ui.modal = function (o) {
     var ov = h('div', { class: 'bp-overlay' });
-    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true' });
+    var tid = 'bp-modal-t' + (++modalSeq);
+    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': o.title ? tid : null, 'aria-label': o.title ? null : (o.aria || 'Message'), tabindex: '-1' });
     if (o.mascot) card.appendChild(h('div', { class: 'bp-modal-mascot', html: BP.mascot(o.mascot, { size: 84 }) }));
-    if (o.title) card.appendChild(h('h2', { class: 'bp-h2' }, [o.title]));
+    if (o.title) card.appendChild(h('h2', { class: 'bp-h2', id: tid }, [o.title]));
     if (o.body) {
       var b = h('div', { class: 'bp-modal-body' });
       if (typeof o.body === 'string') b.textContent = o.body; else b.appendChild(o.body);
       card.appendChild(b);
     }
-    var closed = false;
+    var closed = false, opener = root.document.activeElement;
     var api = {
       el: card,
       closed: function () { return closed; },
-      close: function () { if (closed) return; closed = true; ov.classList.add('bp-out'); setTimeout(function () { ov.remove(); }, 170); }
+      close: function () {
+        if (closed) return; closed = true; ov.classList.add('bp-out');
+        root.document.removeEventListener('keydown', onKey, true);
+        setTimeout(function () { ov.remove(); }, 170);
+        try { if (opener && opener.focus && root.document.body.contains(opener)) opener.focus({ preventScroll: true }); } catch (e) { }
+      }
     };
+    /* Escape closes a dismissable window; Tab stays inside the window (screen readers and keyboards) */
+    function onKey(e) {
+      if (closed) return;
+      if (e.key === 'Escape' && o.dismissable) { e.preventDefault(); api.close(); if (o.onDismiss) o.onDismiss(); return; }
+      if (e.key === 'Tab') {
+        var f = card.querySelectorAll('button,input,textarea,select,a[href],[tabindex]:not([tabindex="-1"])');
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1], a = root.document.activeElement;
+        if (e.shiftKey && (a === first || a === card)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+      }
+    }
     var row = h('div', { class: 'bp-modal-actions' });
     (o.buttons || [{ label: 'OK' }]).forEach(function (bt) {
       /* one press per window: a fast double tap must not run the action twice */
-      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { if (closed) return; api.close(); if (bt.onClick) bt.onClick(); } }));
+      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { if (closed) return; if (!bt.keepOpen) api.close(); if (bt.onClick) bt.onClick(); } }));
     });
     card.appendChild(row);
     ov.appendChild(card);
-    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov) api.close(); });
+    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov && !closed) { api.close(); if (o.onDismiss) o.onDismiss(); } });
     root.document.body.appendChild(ov);
+    root.document.addEventListener('keydown', onKey, true);
+    try { (card.querySelector('input,textarea') || card).focus({ preventScroll: true }); } catch (e) { }
     return api;
   };
 
@@ -948,6 +1044,7 @@ html.bp-app, body.bp-app {
   ui.rewardedButton = function (o) {
     var b = ui.button(o.label || 'Watch ad', { kind: 'gold', block: o.block !== false });
     b.classList.add('bp-btn--reward');
+    if (!BP.ads.available()) { b.hidden = true; b.style.display = 'none'; b.setAttribute('aria-hidden', 'true'); b.classList.add('bp-off'); }
     var pending = false;                                    // one ad at a time, even on a double tap
     b.addEventListener('click', function () {
       if (pending) return; pending = true;
@@ -966,14 +1063,16 @@ html.bp-app, body.bp-app {
      ==================================================================== */
   BP.ads = {
     provider: null,
-    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    devFallback: BP.devMode && !BP.isNative(),                 // stand-in "Ad preview" only in dev mode on the web
     setProvider: function (p) { this.provider = p; },
+    /* true when an ad can actually be shown: a real ad service, or dev mode. Games hide ad offers otherwise. */
+    available: function () { return this.enabled !== false && !!((this.provider && this.provider.showRewarded) || this.devFallback); },
     showRewarded: function (placement, cb) {
       if (this.provider && this.provider.showRewarded) return this.provider.showRewarded(placement, function (ok) { cb(!!ok); });
       if (!this.devFallback) return cb(false);                 // production with no SDK: never hand out free rewards
       ui.modal({
         title: 'Ad preview', mascot: 'think',
-        body: 'Dev stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
+        body: 'Dev mode stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
         buttons: [
           { label: 'Watch (skip)', kind: 'gold', onClick: function () { cb(true); } },
           { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }
@@ -998,8 +1097,14 @@ html.bp-app, body.bp-app {
     function find(id) { return defs.filter(function (s) { return s.id === id; })[0]; }
     var api = {
       list: function () { return defs; },
-      owned: function (id) { var s = find(id); return !!s && (s.price === 0 || store.get('skinsOwned', []).indexOf(id) >= 0); },
-      unlock: function (id) { var o = store.get('skinsOwned', []); if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
+      owned: function (id) {
+        var s = find(id); if (!s) return false;
+        if (s.price === 0) return true;
+        /* the bundle owns every look except Winter Frost, the free seasonal gift (claimed, never sold) */
+        if (s.id !== 'frost' && !s.gift && BP.themesAllOwned && BP.themesAllOwned()) return true;
+        var o = store.get('skinsOwned', []); return Array.isArray(o) && o.indexOf(id) >= 0;
+      },
+      unlock: function (id) { var o = store.get('skinsOwned', []); if (!Array.isArray(o)) o = []; if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
       equipped: function () { return store.get('skin', 'blueprint'); },
       equip: function (id) {
         if (!api.owned(id)) return false;
@@ -1058,7 +1163,7 @@ html.bp-app, body.bp-app {
     freeWithAds:   'Free to play, supported by optional ads.',
     adsExplain:    'Watching an ad is always your choice. Ads never interrupt a level.',
     unlockTitle:   'Unlock {item}',
-    unlockChoose:  'Watch a short ad or buy it to keep it forever.',
+    unlockChoose:  'Watch a short ad or buy it. Either way it stays unlocked.',
     unlockOr:      'or',
     buyUnlock:     'Buy for {price}',
     adUnlock:      'Watch ad to unlock',
@@ -1072,7 +1177,14 @@ html.bp-app, body.bp-app {
     restoreDone:   'Purchases restored.',
     restoreNone:   'No purchases found on this account.',
     buyFail:       'Purchase did not go through. You were not charged.',
-    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.'
+    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.',
+    unlockLater:   'Unlocks open in a later version. Keep playing to earn more!',
+    unlockChooseAd:'Watch a short ad to unlock it. It stays unlocked.',
+    unlockChooseBuy:'Buy it once and it stays unlocked.',
+    oneTime:       'Works once, for this try only.',
+    bundleTitle:   'Remove ads + all themes',
+    bundleBody:    'One purchase turns off the optional ad offers and unlocks every theme, now and later.',
+    shareResult:   'Share result'
   };
   /* Copy skins: a game's own voice, layered over the neutral defaults (like token skins for colours). */
   BP.COPY_SKINS = {
@@ -1116,16 +1228,19 @@ html.bp-app, body.bp-app {
     nom:    '<circle cx="24" cy="25" r="16"/><path d="M14 27 Q24 36 34 27" fill="none" stroke="#14202c"/><circle cx="18" cy="20" r="2.5" fill="#14202c" stroke="none"/><circle cx="30" cy="20" r="2.5" fill="#14202c" stroke="none"/>',
     generic:'<circle cx="24" cy="24" r="12" fill="none"/>'
   };
+  /* Only status:'live' games with a pkg appear on the shelf; until one is live the shelf is hidden. */
   BP.GAMES = [
+    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
+    { id: 'pegboard-duel', name: 'Pegboard Duel',      tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
+    { id: 'nom-grid',      name: 'Nom Grid',           tagline: 'Munch the right numbers',  color: '#2f8f9d', glyph: 'nom',     status: 'soon', pkg: '' },
     { id: 'plank-pop',     name: 'Plank Pop',          tagline: 'Unscrew the fun',          color: '#b9824a', glyph: 'plank',   status: 'soon', pkg: '' },
     { id: 'arrow-escape',  name: 'Arrow Escape',       tagline: 'Slide every arrow free',   color: '#2f8f9d', glyph: 'arrow',   status: 'soon', pkg: '' },
     { id: 'orbit-puck',    name: 'Orbit Puck',         tagline: 'Space air hockey',         color: '#5b4fc4', glyph: 'puck',    status: 'soon', pkg: '' },
-    { id: 'drift-gate',    name: 'Drift Gate',         tagline: 'Zero-g team battles',      color: '#1b3556', glyph: 'gate',    status: 'soon', pkg: '' },
     { id: 'bearing-clash', name: 'Bearing Clash',      tagline: 'Fire. Bounce. Score.',     color: '#8a8f98', glyph: 'bearing', status: 'soon', pkg: '' },
-    { id: 'dot-claim',     name: 'Dot Claim',          tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
-    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
-    { id: 'chess-trainer', name: 'Chess Trainer',      tagline: 'Learn openings by playing', color: '#3e7a22', glyph: 'chess',  status: 'soon', pkg: '' },
-    { id: 'nom-grid',      name: 'Nom Grid',           tagline: 'Munch the right numbers',  color: '#2f8f9d', glyph: 'nom',     status: 'soon', pkg: '' },
+    { id: 'reckon',        name: 'Reckon',             tagline: 'A number puzzle a day',    color: '#1f6a75', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'faith-steps',   name: 'Faith Steps',        tagline: 'Learn it one step at a time', color: '#3e7a22', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'nephis-trail',  name: "Nephi's Trail",      tagline: 'A story you climb through', color: '#8a5a2b', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'rang-rumble',   name: 'Rang Rumble',        tagline: 'Throw it, catch it',       color: '#d9534f', glyph: 'generic', status: 'soon', pkg: '' },
     /* held back from the shelf until renamed / store-checked */
     { id: 'block-dude',    name: 'Block Dude clone',   tagline: '', color: '#2f8f9d', glyph: 'blocks',  status: 'soon', pkg: '', promo: false },
     { id: 'double-sum',    name: 'Double Sum 2048',    tagline: '', color: '#e0a75a', glyph: 'sum',     status: 'soon', pkg: '', promo: false },
@@ -1136,21 +1251,40 @@ html.bp-app, body.bp-app {
      BP.iap.setProvider({ purchase(sku, cb), restore(cb), price(sku) }) with the Capacitor billing plugin.
      owned() is cached in the game's Store so the UI works offline; the provider stays the source of truth.
      Same safety rule as ads: native build + no provider = nothing is granted. */
+  BP.BUNDLE_SKU = 'bundle_noads_themes';            // "Remove ads + all themes" (price placeholder until billing is wired)
   BP.iap = {
     provider: null, store: null,
-    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    devFallback: BP.devMode && !BP.isNative(),                 // stand-in "Test purchase" only in dev mode on the web
+    consumables: [],                                           // use-up items (hint packs etc.): never saved as owned
     setProvider: function (p) { this.provider = p; },
     attach: function (store) { this.store = store; },
-    owned: function (sku) { return !!this.store && this.store.get('iap', []).indexOf(sku) >= 0 || (sku !== 'remove_ads' && this.owned('remove_ads') && sku.indexOf('adgated:') === 0); },
-    grant: function (sku) { if (!this.store) return; var o = this.store.get('iap', []); if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
+    /* true when a real purchase can happen: a billing service, or dev mode. Games hide prices otherwise. */
+    available: function () { return !!((this.provider && this.provider.purchase) || this.devFallback); },
+    isConsumable: function (sku) { return this.consumables.indexOf(sku) >= 0 || /^(pack|consumable)[:_]/.test(sku); },
+    ownedRaw: function (sku) { if (!this.store) return false; var o = this.store.get('iap', []); return Array.isArray(o) && o.indexOf(sku) >= 0; },   // a damaged save reads as nothing owned
+    owned: function (sku) {
+      if (this.ownedRaw(sku)) return true;
+      var bundle = this.ownedRaw(BP.BUNDLE_SKU);
+      if (bundle && (sku === 'remove_ads' || sku === 'themes_all' || sku.indexOf('theme:') === 0 || sku.indexOf('skin:') === 0)) return true;
+      return sku !== 'remove_ads' && sku.indexOf('adgated:') === 0 && this.owned('remove_ads');
+    },
+    grant: function (sku) { if (!this.store || this.isConsumable(sku)) return; var o = this.store.get('iap', []); if (!Array.isArray(o)) o = []; if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
     price: function (sku, fallback) { try { return (this.provider && this.provider.price && this.provider.price(sku)) || fallback || ''; } catch (e) { return fallback || ''; } },
-    purchase: function (sku, cb) {
-      var self = this;
-      function done(ok) { if (ok) self.grant(sku); cb(!!ok); }
-      if (this.provider && this.provider.purchase) return this.provider.purchase(sku, done);
-      if (!this.devFallback) return cb(false);
-      ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
-        buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+    /* purchase(sku, cb, {consumable}) — asks the grown-up check first (BP.gate). A use-up item is
+       reported to the provider as consumable (provider.consume(sku) if it has one) and never saved as owned. */
+    purchase: function (sku, cb, opt) {
+      var self = this, cons = !!(opt && opt.consumable) || this.isConsumable(sku);
+      if (cons && this.consumables.indexOf(sku) < 0) this.consumables.push(sku);
+      function done(ok) {
+        if (ok) { self.grant(sku); if (cons && self.provider && self.provider.consume) { try { self.provider.consume(sku); } catch (e) { } } }
+        cb(!!ok);
+      }
+      if (!this.available()) return cb(false);
+      BP.gate(function () {
+        if (self.provider && self.provider.purchase) return self.provider.purchase(sku, done, { consumable: cons });
+        ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev mode stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
+          buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+      }, { reason: 'buy', onCancel: function () { cb(false); } });
     },
     restore: function (cb) {
       var self = this;
@@ -1158,43 +1292,172 @@ html.bp-app, body.bp-app {
       cb(0);
     }
   };
+  /* Money in one place: BP.money.ads() / BP.money.buy() / BP.money.any() say whether to show ad and price UI at all */
+  BP.money = {
+    ads: function () { return BP.ads.available(); },
+    buy: function () { return BP.iap.available(); },
+    any: function () { return BP.ads.available() || BP.iap.available(); }
+  };
+  BP.themesAllOwned = function () { return BP.iap.owned('themes_all'); };
+
+  /* ====================================================================
+     GROWN-UP CHECK — one shared gate before buy screens and outside links.
+     A two-digit times one-digit sum typed in, new numbers each time; 3 misses lock it for 30 s.
+     A pass is remembered for 60 s so "check, then buy" asks once.
+     BP.gate(fn, {reason, onCancel}); BP.current.gate === false turns it off for a 13+ game.
+     ==================================================================== */
+  var gatePassedAt = 0, gateMisses = 0, gateLockUntil = 0;
+  BP.gateOn = function () { return !(BP.current && BP.current.gate === false); };
+  BP.gate = function (fn, o) {
+    o = o || {};
+    if (!BP.gateOn() || Date.now() - gatePassedAt < 60000) { fn(); return; }
+    if (Date.now() < gateLockUntil) { ui.toast('Grown-up check locked for a moment. Try again soon.'); if (o.onCancel) o.onCancel(); return; }
+    return ui.parentGate({ reason: o.reason, onPass: fn, onCancel: o.onCancel });
+  };
+  ui.parentGate = function (o) {
+    o = o || {};
+    var a = 11 + Math.floor(Math.random() * 9), b = 6 + Math.floor(Math.random() * 4), done = false;
+    var why = o.reason === 'buy' ? 'This leads to a purchase.' : o.reason === 'link' ? 'This opens something outside the game.' : 'This part is for grown-ups.';
+    var input = h('input', { class: 'bp-input bp-gate-input', type: 'text', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', 'aria-label': 'Answer', maxlength: '4' });
+    var msg = h('div', { class: 'bp-small', role: 'alert', style: 'min-height:1.2em;color:var(--bp-danger)' });
+    var body = h('div', { class: 'bp-col' }, [
+      h('div', null, [why + ' Ask a grown-up to answer:']),
+      h('div', { class: 'bp-num bp-gate-q', 'aria-label': a + ' times ' + b }, [a + ' \u00d7 ' + b + ' = ?']),
+      input, msg
+    ]);
+    function check() {
+      if (done) return;
+      if (parseInt(input.value, 10) === a * b) { done = true; gateMisses = 0; gatePassedAt = Date.now(); m.close(); if (o.onPass) o.onPass(); return; }
+      gateMisses++;
+      if (gateMisses >= 3) { gateMisses = 0; gateLockUntil = Date.now() + 30000; done = true; m.close(); ui.toast('Not quite. Try again in 30 seconds.'); if (o.onCancel) o.onCancel(); return; }
+      msg.textContent = 'Not quite. Try again.'; input.value = ''; try { input.focus(); } catch (e) { }
+    }
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+    var m = ui.modal({ title: 'Grown-ups only', body: body, dismissable: true, cls: 'bp-modal--gate',
+      onDismiss: function () { if (!done) { done = true; if (o.onCancel) o.onCancel(); } },
+      /* keepOpen: a wrong answer leaves the window up */
+      buttons: [{ label: 'Continue', kind: 'primary', keepOpen: true, onClick: check }, { label: 'Cancel', kind: 'ghost', onClick: function () { done = true; if (o.onCancel) o.onCancel(); } }] });
+    return m;
+  };
+
+  /* ====================================================================
+     SHARE — spoiler-free result text through the phone's share sheet,
+     else copy to the clipboard, else a window with the text to copy.
+     BP.share({title, text}, cb(how)); BP.shareCard({game, label, stars, grid, lines}) -> text
+     ==================================================================== */
+  BP.shareCard = function (o) {
+    o = o || {};
+    var name = o.game || (BP.current && BP.current.name) || 'Blue Pickles';
+    var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], d = new Date();
+    var head = name + ' ' + (o.label || ('daily ' + M[d.getMonth()] + ' ' + d.getDate()));
+    var out = [head];
+    if (o.stars != null) { var st = ''; for (var i = 0; i < 3; i++) st += i < o.stars ? '\u2b50' : '\u2606'; out.push(st); }
+    if (o.grid) out.push(Array.isArray(o.grid) ? o.grid.join('\n') : String(o.grid));
+    (o.lines || []).forEach(function (l) { if (l) out.push(String(l)); });
+    if (o.streak) out.push('Streak: ' + o.streak + (o.streak === 1 ? ' day' : ' days'));
+    return out.join('\n');
+  };
+  BP.share = function (o, cb) {
+    o = o || {}; cb = cb || function () { };
+    var text = String(o.text || '');
+    function copied() { ui.toast('Copied. Paste it to share.'); cb('copy'); }
+    function fallback() {
+      try { if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) { root.navigator.clipboard.writeText(text).then(copied, show); return; } } catch (e) { }
+      show();
+    }
+    function show() {
+      var ta = h('textarea', { class: 'bp-textarea', rows: String(Math.min(8, text.split('\n').length + 1)), readonly: true, 'aria-label': 'Result to copy' });
+      ta.value = text;
+      ui.modal({ title: 'Share your result', body: h('div', { class: 'bp-col' }, [h('div', null, ['Copy this and paste it in a message.']), ta]), dismissable: true, buttons: [{ label: 'Done', kind: 'primary' }] });
+      setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) { } }, 50);
+      cb('show');
+    }
+    try {
+      var cap = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.Share;
+      if (cap && cap.share) { cap.share({ title: o.title || '', text: text, dialogTitle: o.title || 'Share' }).then(function () { cb('sheet'); }, function () { cb('cancel'); }); return; }
+    } catch (e) { }
+    try {
+      if (root.navigator && root.navigator.share) { root.navigator.share({ title: o.title || '', text: text }).then(function () { cb('sheet'); }, function (e) { if (e && e.name === 'AbortError') cb('cancel'); else fallback(); }); return; }
+    } catch (e) { }
+    fallback();
+  };
+  ui.shareButton = function (getText, o) {
+    o = o || {};
+    return ui.button(o.label || 'Share result', { kind: o.kind || 'teal', size: o.size, block: o.block, onClick: function () {
+      var t = typeof getText === 'function' ? getText() : getText;
+      BP.share({ title: o.title || ((BP.current && BP.current.name) || 'Blue Pickles'), text: t });
+    } });
+  };
 
   /* The unlock prompt: ad path AND buy path side by side. Ad-free owners skip straight through.
      BP.ui.unlockChoice({ sku, item:'Walnut Bench', price:'$1.99', placement, onUnlock }) */
   ui.unlockChoice = function (o) {
     if (BP.iap.owned(o.sku)) { o.onUnlock('owned'); return; }
+    var canAd = BP.ads.available() && !BP.iap.owned('remove_ads'), canBuy = BP.iap.available();
+    if (!canAd && !canBuy) { ui.toast(BP.say('unlockLater')); if (o.onUnavailable) o.onUnavailable(); return null; }
     var buying = false;
     var body = h('div', { class: 'bp-col' }, [
-      h('div', null, [BP.say('unlockChoose')]),
-      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
-      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
-      ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
+      h('div', null, [canAd && canBuy ? BP.say('unlockChoose') : canAd ? BP.say('unlockChooseAd') : BP.say('unlockChooseBuy')]),
+      canAd ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
+      canAd && canBuy ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
+      canBuy ? ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
         if (buying) return; buying = true;                  // one purchase flow at a time
         BP.iap.purchase(o.sku, function (ok) { buying = false; if (ok) { modal.close(); BP.sfx.play('unlock'); ui.toast(BP.say('owned')); o.onUnlock('buy'); } else ui.toast(BP.say('buyFail')); });
-      } }),
-      h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')])
+      } }) : null,
+      canBuy ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')]) : null
     ]);
-    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: 'happy', body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
+    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: o.mascot === undefined ? 'happy' : o.mascot, body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
     return modal;
+  };
+
+  /* "Remove ads + all themes" bundle card. Hidden when no billing service is plugged in (no fake prices),
+     or once it is owned. BP.ui.bundleOffer(container, {price:'$3.99', onChange}) */
+  ui.bundleOffer = function (container, o) {
+    o = o || {};
+    if (!BP.iap.available() || BP.iap.ownedRaw(BP.BUNDLE_SKU)) return null;
+    var busy = false;
+    var card = h('div', { class: 'bp-card bp-bundle' }, [
+      h('div', { class: 'bp-h3' }, [BP.say('bundleTitle')]),
+      h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('bundleBody')]),
+      ui.button(BP.say('buyUnlock', { price: BP.iap.price(BP.BUNDLE_SKU, o.price || '$3.99') }).trim(), { kind: 'gold', block: true, onClick: function () {
+        if (busy) return; busy = true;
+        BP.iap.purchase(BP.BUNDLE_SKU, function (ok) {
+          busy = false;
+          if (ok) { BP.sfx.play('unlock'); ui.toast(BP.say('owned')); if (card.parentNode) card.parentNode.removeChild(card); if (o.onChange) o.onChange(); }
+          else ui.toast(BP.say('buyFail'));
+        });
+      } })
+    ]);
+    if (container) container.appendChild(card);
+    return card;
   };
 
   /* Store/settings rows: "Remove ads" + "Restore purchases" + disclosure line */
   ui.storeRows = function (container, o) {
     o = o || {};
     var wrap = h('div', { class: 'bp-col' });
-    if (!BP.iap.owned('remove_ads')) {
-      wrap.appendChild(h('div', { class: 'bp-card' }, [
-        h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
-        h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
-        ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
-          BP.iap.purchase('remove_ads', function (ok) { ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
-        } })
-      ]));
+    if (!BP.money.any()) {                                    // nothing to sell or show on this build
+      if (container) container.appendChild(wrap);
+      return wrap;
     }
-    wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
-      BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
-    } }));
-    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
+    if (BP.iap.available()) {
+      if (o.bundle !== false) ui.bundleOffer(wrap, { price: o.bundlePrice, onChange: o.onChange });
+      if (!BP.iap.owned('remove_ads') && BP.ads.available()) {
+        var rbusy = false;
+        wrap.appendChild(h('div', { class: 'bp-card' }, [
+          h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
+          h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
+          ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
+            if (rbusy) return; rbusy = true;
+            BP.iap.purchase('remove_ads', function (ok) { rbusy = false; ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
+          } })
+        ]));
+      }
+      wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
+        BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
+      } }));
+    }
+    if (BP.ads.available()) wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
     wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('adsDisclosure')]));
     if (container) container.appendChild(wrap);
     return wrap;
@@ -1209,18 +1472,24 @@ html.bp-app, body.bp-app {
     });
   };
 
-  BP.openUrl = function (url) {
+  /* Every outside link (store page, email, web) goes through the grown-up check first. */
+  BP.openUrl = function (url, opt) {
+    opt = opt || {};
+    if (!opt.noGate) { BP.gate(function () { BP.openUrl(url, { noGate: true, onOpen: opt.onOpen }); }, { reason: 'link', onCancel: opt.onCancel }); return; }
+    if (opt.onOpen) { try { opt.onOpen(); } catch (e) { } }
     try { if (root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()) { root.open(url, '_system'); return; } } catch (e) { }
     root.open(url, '_blank');
   };
 
-  /* "More from the Workshop" shelf. Skips the current game and promo:false entries. */
+  /* "More from Blue Pickles" shelf. Live games only (skips the current game and promo:false entries). */
   ui.moreGames = function (container, o) {
     o = o || {};
     var cur = o.current || (BP.current && BP.current.id);
+    var live = BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false && g.status === 'live' && g.pkg; });
+    if (!live.length && !o.showSoon) return null;            // hidden until another game is on the store
     var wrap = h('div', { class: 'bp-shelf-wrap' }, [h('div', { class: 'bp-h3', style: 'padding:0 16px 8px' }, [BP.say('moreTitle')])]);
     var shelf = h('div', { class: 'bp-shelf' });
-    BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }).forEach(function (g) {
+    (o.showSoon ? BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }) : live).forEach(function (g) {
       var live = g.status === 'live' && g.pkg;
       var tile = h('button', { class: 'bp-tile', type: 'button', 'aria-label': g.name + (live ? '' : ', coming soon') }, [
         ui.gameIcon(g, 64),
@@ -1264,8 +1533,8 @@ html.bp-app, body.bp-app {
     var info = '\n\n---\n' + (c.name || '') + ' v' + (c.version || '?') + ' · kit ' + BP.version + ' · ' + ((root.navigator && root.navigator.userAgent) || '').slice(0, 110);
     var full = text + info, to = BP.studioInfo.feedbackEmail;
     if (to) {
-      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full));
-      ui.toast(BP.say('feedbackThanks'));
+      /* thank the player only once the grown-up check has passed and the email app is opening */
+      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full), { onOpen: function () { ui.toast(BP.say('feedbackThanks')); } });
     } else {
       try { root.navigator.clipboard.writeText(subject + '\n\n' + full); ui.toast('Copied. Set BP.studioInfo.feedbackEmail to send directly.'); }
       catch (e) { ui.toast('Set BP.studioInfo.feedbackEmail to enable sending'); }
@@ -1289,13 +1558,14 @@ html.bp-app, body.bp-app {
     var f = h('div', { class: 'bp-footer' });
     if (o.shelf !== false) ui.moreGames(f);
     f.appendChild(h('div', { class: 'bp-row bp-center' }, [ui.feedbackButton(), ui.rateButton()]));
-    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + ' · ' + BP.say('noForcedAds')]));
+    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + (BP.ads.available() ? ' · ' + BP.say('noForcedAds') : '')]));
     if (container) container.appendChild(f);
     return f;
   };
 
   /* call once at startup: adds .bp-app, applies theme/skin, records which game this is.
-     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'}) */
+     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'})
+     Add gate:false for a 13+ game that needs no grown-up check. */
   BP.init = function (store, info) {
     var d = root.document;
     BP.current = info || BP.current || {};
@@ -1381,7 +1651,9 @@ html.bp-app, body.bp-app {
     }
     function frame(t) {
       raf = 0; if (!on || !cv) return;
-      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+      /* about 24 frames a second is plenty for drifting snow, and spares slow phones */
+      if (last && t - last < 40) { raf = root.requestAnimationFrame(frame); return; }
+      var dt = last ? Math.min(0.08, (t - last) / 1000) : 0.04; last = t;
       var w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.55)';
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i]; f.y += f.s * dt * 3; f.w += dt; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
@@ -1466,6 +1738,7 @@ html.bp-app, body.bp-app {
     if (!lv.goal) throw new Error(def.id + ' has no goal (G)');
     lv.guards = (def.guards || []).map(function (g) { return { x0: g.x0, x1: g.x1, y: g.y, ph: g.ph || 0 }; });
     lv.period = def.period || C.period;
+    lv.mistMax = (typeof def.mistMax === 'number' && def.mistMax > 0) ? def.mistMax : C.mistMax;   // v0.8.0: a stage may give more time in the mist (3-1, 3-2)
     lv.mist = (def.mist || []).map(function (m) { return { x0: m.x0, x1: m.x1, y0: m.y0 == null ? 0 : m.y0, y1: m.y1 == null ? h - 1 : m.y1 }; });   // tile rectangles, inclusive
     lv.rods = (def.rods || []).map(function (r) { return { x0: r[0], x1: r[1], y: r[2] }; });                                                           // iron rod spans along a row
     lv.rod = {}; lv.rods.forEach(function (r) { for (var x = r.x0; x <= r.x1; x++) lv.rod[x + ',' + r.y] = 1; });
@@ -1547,7 +1820,7 @@ html.bp-app, body.bp-app {
     }
     s.anim += Math.abs(s.vx) * dt;
     if (lv.mist.length && !s.noMist) { var my = s.y - 0.45; if (NT.inMist(lv, s.x, my) && !NT.onRod(lv, s.x, my)) s.mist++; else s.mist = 0; }
-    s.dead = s.y > lv.h + 1.5 || tile(lv, Math.floor(s.x), Math.floor(s.y - 0.2)) === '~' || s.mist > C.mistMax;
+    s.dead = s.y > lv.h + 1.5 || tile(lv, Math.floor(s.x), Math.floor(s.y - 0.2)) === '~' || s.mist > (lv.mistMax || C.mistMax);
   };
 
   function boxHit(s, ix, iy, r) { return s.x + C.w / 2 > ix - r && s.x - C.w / 2 < ix + r && s.y > iy - r && s.y - C.h < iy + r; }
@@ -1655,7 +1928,7 @@ html.bp-app, body.bp-app {
       p = w.players[i];
       var cpu = w.coop === 'ai' && i === 1, inp = cpu ? NT.ai(w, 1, 0) : (ins[i] || { dir: 0, jump: false }), why = 'die';
       NT.step(p, inp, lv, ob(w));
-      if (p.dead && p.mist > C.mistMax) why = 'mist';
+      if (p.dead && p.mist > (lv.mistMax || C.mistMax)) why = 'mist';
       if (!p.dead && w.guardsOn && !cpu && NT.seen(lv, w.n, p)) { p.dead = true; why = 'caught'; }   // CPU Sam keeps to the shadows on his own
       if (p.dead && cpu) { toLeader(w, p, w.players[0], 1); continue; }              // CPU Sam just bubbles back; no death, no sound loop
       if (p.dead) { respawn(w, p, i, why); continue; }
@@ -1948,7 +2221,7 @@ html.bp-app, body.bp-app {
 
   /* ================= Chapter 2: The Brass Plates (night) ================= */
   L.push(B('2-1', 'Back to Jerusalem', 42, 14, { ch: 2, theme: 'night', hint: 'Stand in a dark doorway to hide. Wait for the guard to walk away, then move.',
-    guards: [{ x0: 13.5, x1: 25.5, y: 11 }] })
+    period: 240, guards: [{ x0: 14.5, x1: 22.5, y: 11, ph: 60 }] })   // v0.8.0: shorter patrol (8 tiles, 4 s round trip, same walking speed; was 12 tiles, 6 s)
     .ground(0, 41, 11).fill(6, 9, 7, 10, '#').plat(15, 17, 9).plat(20, 22, 7).fill(31, 10, 32, 10, '#')
     .put(1, 10, 'P').put(11, 10, 'H').put(18, 10, 'H').put(39, 10, 'G').many('*', [[3, 7], [21, 5], [32, 7]])
     .many('o', [[4, 10], [9, 10], [14, 10], [16, 8], [20, 6], [24, 10], [28, 10], [35, 10]]).done());
@@ -1956,7 +2229,8 @@ html.bp-app, body.bp-app {
   L.push(B('2-2', 'The Chase', 50, 14, { ch: 2, theme: 'night', hint: 'Guards always walk the same path. Watch first, then go.',
     guards: [{ x0: 6.5, x1: 17.5, y: 11 }, { x0: 30.5, x1: 42.5, y: 11, ph: 90 }] })
     .ground(0, 20, 11).water(21, 23, 12).ground(24, 49, 11).plat(9, 11, 9).plat(38, 40, 9).plat(42, 44, 7)
-    .put(1, 10, 'P').put(11, 10, 'H').put(25, 10, 'C').put(36, 10, 'H').put(48, 10, 'G').many('*', [[10, 7], [22, 7], [43, 5]])
+    .put(1, 10, 'P').put(11, 10, 'H').put(25, 10, 'C').put(36, 10, 'H').put(40, 8, 'C').put(48, 10, 'G')   /* v0.8.0: second flag up on the ledge past the second guard */
+   .many('*', [[10, 7], [22, 7], [43, 5]])
     .many('o', [[3, 10], [8, 10], [14, 10], [19, 10], [22, 9], [27, 10], [33, 10], [39, 8], [46, 10]]).done());
 
   (function () {
@@ -1971,21 +2245,22 @@ html.bp-app, body.bp-app {
 
   L.push(B('2-4', 'The Treasury', 48, 14, { ch: 2, theme: 'night', spirit: true, goalKind: 'plates', hint: 'Carry the stone past the guard. Set it on the plate to open the treasury.',
     guards: [{ x0: 6.5, x1: 16.5, y: 11 }, { x0: 26.5, x1: 36.5, y: 11, ph: 120 }] })
-    .ground(0, 47, 11).fill(44, 0, 44, 10, 'D').plat(28, 30, 9).plat(32, 34, 7)
+    .ground(0, 47, 11).fill(44, 0, 44, 10, 'D').plat(28, 30, 9).plat(32, 34, 7).plat(12, 14, 9).put(13, 8, 'C')   /* v0.8.0: a mid flag on a ledge above the first guard */
+   
     .put(1, 10, 'P').put(21, 10, 'C').put(22, 10, 'S').put(41, 10, 'T').put(46, 10, 'G').many('H', [[4, 10], [11, 10], [31, 10]])
     .many('*', [[11, 7], [33, 5], [46, 7]]).many('o', [[8, 10], [14, 10], [19, 10], [29, 8], [38, 10], [45, 10]]).done());
 
   /* ================= Chapter 3: The Iron Rod (Lehi's dream) =================
      mist: tile rectangles. rods: [x0, x1, row]. In mist you are slow and after C.mistMax frames you are lost,
-     unless you are beside the rod. Islands float: falling off the bottom sends you back. */
+     unless you are beside the rod (a stage's mistMax can give more time). Islands float: falling off the bottom sends you back. */
   L.push(B('3-1', 'The Dark Land', 40, 14, { ch: 3, theme: 'dream', hint: 'The mist slows you. Stay in it too long and you lose your way. Cross quickly.',
-    mist: [{ x0: 11, x1: 13 }, { x0: 17, x1: 20 }, { x0: 26, x1: 28 }] })
+    mistMax: 135, mist: [{ x0: 11, x1: 13 }, { x0: 17, x1: 20 }, { x0: 26, x1: 28 }] })   // v0.8.0: 2.25 s in the mist (was 1.7 s)
     .fill(0, 11, 17, 12, '#').fill(20, 11, 39, 12, '#').plat(31, 33, 9)
     .put(1, 10, 'P').put(22, 10, 'C').put(37, 10, 'G').many('*', [[12, 8], [18, 7], [27, 8]])
     .many('o', [[4, 10], [8, 10], [12, 10], [15, 10], [23, 10], [27, 10], [32, 8], [35, 10]]).done());
 
   L.push(B('3-2', 'The Iron Rod', 44, 14, { ch: 3, theme: 'dream', hint: 'Stay beside the iron rod. The mist cannot take you there.',
-    mist: [{ x0: 4, x1: 39 }], rods: [[4, 39, 10]] })
+    mistMax: 135, mist: [{ x0: 4, x1: 39 }], rods: [[4, 39, 10]] })   // v0.8.0: 2.25 s in the mist
     .fill(0, 11, 7, 12, '#').fill(10, 11, 17, 12, '#').fill(20, 11, 28, 12, '#').fill(31, 11, 43, 12, '#').plat(22, 24, 9)
     .put(1, 10, 'P').put(21, 10, 'C').put(42, 10, 'G').many('*', [[13, 7], [23, 7], [34, 7]])
     .many('o', [[6, 10], [9, 8], [15, 10], [19, 8], [26, 10], [30, 8], [37, 10]]).done());
@@ -3130,7 +3405,7 @@ html.bp-app, body.bp-app {
       gl.disableVertexAttribArray(1);
     }
     /* screen overlays: night vignette, mist darkness, the white flash at the goal */
-    var mf = 0; w.players.forEach(function (p, i) { if (!(w.coop === 'ai' && i === 1)) mf = Math.max(mf, p.mist / NT.C.mistMax); });
+    var mf = 0; w.players.forEach(function (p, i) { if (!(w.coop === 'ai' && i === 1)) mf = Math.max(mf, p.mist / (w.lv.mistMax || NT.C.mistMax)); });
     var flash = g.finishing ? Math.min(0.5, (0.9 - g.finishing) * 0.7) : 0;
     var nightV = this.theme === 'night' && !g.still;
     if (mf > 0 || flash > 0 || nightV) {
@@ -3174,7 +3449,7 @@ html.bp-app, body.bp-app {
       t.style.display = show ? '' : 'none'; if (show) { t.style.opacity = two ? 1 : 0.8; t.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px) translate(-50%,-100%)'; }
       var r = self.rings[i], on = p.mist > 0 && !p.noMist;
       r.style.display = on ? '' : 'none';
-      if (on) { var mfr = Math.min(1, p.mist / NT.C.mistMax), rq = self.project(p.x, -p.y + 1.45, 0); r.style.transform = 'translate(' + rq.x.toFixed(1) + 'px,' + rq.y.toFixed(1) + 'px) translate(-50%,-50%)'; r.style.setProperty('--p', ((1 - mfr) * 360).toFixed(0) + 'deg'); r.classList.toggle('low', mfr > 0.65); }
+      if (on) { var mfr = Math.min(1, p.mist / (w.lv.mistMax || NT.C.mistMax)), rq = self.project(p.x, -p.y + 1.45, 0); r.style.transform = 'translate(' + rq.x.toFixed(1) + 'px,' + rq.y.toFixed(1) + 'px) translate(-50%,-50%)'; r.style.setProperty('--p', ((1 - mfr) * 360).toFixed(0) + 'deg'); r.classList.toggle('low', mfr > 0.65); }
     });
   };
 
@@ -3195,7 +3470,7 @@ html.bp-app, body.bp-app {
   BP.mascot = function () { return ''; };
 
   /* ---------- CONFIG: every feature behind a flag ---------- */
-  var APP_VERSION = '0.7.0';
+  var APP_VERSION = '0.8.0';
   var TEST_HOOK = false;     // make.js --test turns this on for the browser tests; release builds carry no debug hook
   var CONFIG = {
     id: 'nephis-trail', name: "Nephi's Trail", version: APP_VERSION, pkg: '',
@@ -3217,14 +3492,15 @@ html.bp-app, body.bp-app {
       brothers: true,         // Brothers Together: bonus stages with two foot plates that need both brothers (With Sam or 2 Players)
       camp: true,             // Family Camp: spend honey to build up the family's camp
       readAloud: true,        // speaker buttons that read the story, facts, speech and quiz out loud (needs a phone voice)
+      daily: true,            // v0.8.0 Daily Trail: one stage a day before sunset, one scored try, stars = leaves, streak and share card
       render3d: true,         // WebGL 3D view (render3d.js); falls back to the 2D canvas view when WebGL is missing or this is off
       autoQuality: true,      // 3D view: if frames run slow for a few seconds, lower pixel density, then drop cast shadows
       backButton: true,       // Android Back (Capacitor App plugin) and Escape: close a dialog, pause, or step back a screen
       /* planned, not built yet: */
-      daily: false, cosmetics: false, rewardedHooks: false, money: false, unlockAll: false,
+      cosmetics: false, rewardedHooks: false, money: false, unlockAll: false,
       bow: false, compass: false, codex: false, landscape: false
     },
-    xp: { win: 20, perLeaf: 15, recall: 15 }, viewTiles: 9, maxDpr: 1.5      // canvas pixel density cap: sharp on phones, ~44% fewer pixels than 2x
+    xp: { win: 20, perLeaf: 15, recall: 15, daily: 5, dailyStar: 5 }, viewTiles: 9, maxDpr: 1.5      // canvas pixel density cap: sharp on phones, ~44% fewer pixels than 2x
   };
   window.NT_CONFIG = CONFIG;
 
@@ -3416,6 +3692,75 @@ html.bp-app, body.bp-app {
   function playable(d, mode) { return !d.bonus || (mode || Save.mode()) !== 'off'; }
   function chapterLabel(ch) { return ch.bonus ? 'Bonus · ' + ch.name : 'Chapter ' + ch.id + ' · ' + ch.name; }
 
+  /* ---------- Daily Trail (v0.8.0): one stage a day, find the Plate Leaves and reach the end before sunset ----------
+     The stage comes from the day's seed, picked among the main stages this player has opened (no spoilers).
+     Stars = leaves in hand at the end (0 to 3); sunset first = 0 stars. Studio rule: the first try each day is the
+     scored one (small XP and honey); later tries are practice and pay nothing. Leaving a scored try part way counts it. */
+  var daily = BP.Daily(store, 'daily');
+  var DAILY_TIME = { '1-2': 150, '2-3': 150, '3-3': 150, '2-4': 150 }, DAILY_DEFAULT = 120;     // seconds of daylight; tall and stone stages get more
+  var BADGES = BP.Badges(store, [
+    { id: 'daily1', name: 'First Daily Trail', desc: 'Walk your first Daily Trail.' },
+    { id: 'daily3', name: 'Three days walking', desc: 'A 3-day Daily Trail streak.' },
+    { id: 'daily7', name: 'A week on the trail', desc: 'A 7-day Daily Trail streak.' },
+    { id: 'dailyLeaves', name: 'Every leaf', desc: 'All 3 leaves on a Daily Trail.' }
+  ]);
+  function dailyIndex(day) {                               // index into stageList() of the day's stage
+    var L = stageList(), pool = [];
+    L.forEach(function (d, i) { if (!d.bonus && Save.unlocked(i)) pool.push(i); });
+    if (!pool.length) return 0;
+    var mix = Math.imul(daily.seed(day) | 0, 2654435761) >>> 0;
+    return pool[mix % pool.length];
+  }
+  function dailyLimit(def) { return DAILY_TIME[def.id] || DAILY_DEFAULT; }
+  function clock(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  function dailyLast() { var v = store.get('dailyLast', null); return isObj(v) && v.day === BP.dayKey() ? v : null; }
+  /* a scored try that was left part way (Leave, or the app closed) counts as played with 0 stars */
+  function settleDaily() {
+    var t = store.get('dailyTry', null); if (t == null) return;
+    store.remove('dailyTry');
+    if (t === BP.dayKey() && !daily.played()) { daily.record({ stars: 0, score: 0, win: false }); store.set('dailyLast', { day: t, leaves: 0, time: 0, win: false, left: true }); }
+  }
+  function dailyShareText() {
+    var r = daily.result(), last = dailyLast() || {}; if (!r) return '';
+    var n = r.score | 0;
+    return BP.shareCard({ game: CONFIG.name, stars: r.stars, lines: [r.win ? n + ' of 3 leaves' + (last.time ? ' in ' + clock(last.time) : '') : 'The sun set before the end'], streak: daily.streak().count });
+  }
+  function dailyBadges(rec, stars) {
+    var got = [];
+    if (BADGES.award('daily1')) got.push('daily1');
+    if (rec.streak >= 3 && BADGES.award('daily3')) got.push('daily3');
+    if (rec.streak >= 7 && BADGES.award('daily7')) got.push('daily7');
+    if (stars >= 3 && BADGES.award('dailyLeaves')) got.push('dailyLeaves');
+    return got.map(function (id) { return BADGES.defs.filter(function (b) { return b.id === id; })[0].name; });
+  }
+  function dailyEntry() {
+    var r = daily.result(), sk = daily.streak().count, box = h('div', { class: 'nt-daily' });
+    box.appendChild(BP.ui.button(r ? 'Daily Trail  \u2713' : 'Daily Trail', { kind: 'teal', block: true, aria: 'Daily Trail', onClick: showDaily }));
+    var line = r ? 'Today: ' + (r.win ? (r.score | 0) + ' of 3 leaves' : 'the sun set') + (sk ? '  \u00b7  Streak ' + sk + (sk === 1 ? ' day' : ' days') : '')
+      : 'A new trail each day. Find the leaves before sunset.' + (sk ? '  Streak ' + sk + '.' : '');
+    box.appendChild(h('div', { class: 'bp-small nt-daily-line' }, [line]));
+    if (r) box.appendChild(BP.ui.shareButton(dailyShareText, { kind: 'ghost', block: true, title: CONFIG.name }));
+    return box;
+  }
+  function showDaily() {
+    var L = stageList(), i = dailyIndex(), d = L[i], r = daily.result(), sk = daily.streak(), lim = dailyLimit(d), mode = Save.mode();
+    var have = BADGES.all().map(function (id) { return BADGES.defs.filter(function (b) { return b.id === id; })[0]; }).filter(Boolean);
+    var body = h('div', { class: 'bp-col' }, [
+      h('div', { class: 'nt-card-goal' }, ['Today\u2019s trail: ' + d.id + ' ' + d.name]),
+      h('div', null, ['Find the 3 Plate Leaves and reach the end before sunset (' + clock(lim) + '). Each leaf is a star.']),
+      r ? h('div', { class: 'nt-daily-done' }, [h('div', null, ['Today\u2019s try is done.']), BP.ui.stars(r.stars, { size: 'sm' }), h('div', { class: 'bp-small' }, ['You can walk it again for practice. Practice gives no XP or honey.'])])
+        : h('div', { class: 'bp-small' }, ['Your first try today counts. Leaving part way ends today\u2019s try.']),
+      sk.count || sk.best ? h('div', { class: 'bp-small' }, ['Streak: ' + sk.count + (sk.count === 1 ? ' day' : ' days') + (sk.best > sk.count ? '  \u00b7  Best ' + sk.best : '')]) : null,
+      have.length ? h('div', { class: 'bp-row bp-wrap', style: 'gap:6px' }, have.map(function (b) { return BP.ui.chip(b.name); })) : null
+    ]);
+    var btns = [{ label: r ? 'Practice' : 'Start', kind: 'primary', size: 'lg', onClick: function () { startStage(i, true, { daily: true }); } }];
+    if (r) btns.push({ label: 'Share result', kind: 'teal', keepOpen: true, onClick: function () { BP.share({ title: CONFIG.name, text: dailyShareText() }); } });
+    btns.push({ label: 'Not now', kind: 'ghost' });
+    if (d.bonus || !playable(d, mode)) btns = [{ label: 'Not now', kind: 'ghost' }];
+    BP.ui.modal({ title: 'Daily Trail', cls: 'nt-modal', body: body, dismissable: true, buttons: btns });
+  }
+  NT.dailyIndex = dailyIndex;   // read by the tests
+
   /* ---------- boot ---------- */
   BP.init(store, CONFIG);
   BP.sfx.enable(Save.sound());                          // kit buttons click too, so the switch mutes the kit's sounds as well
@@ -3435,7 +3780,7 @@ html.bp-app, body.bp-app {
   var BANNER = { id: 'banner', name: '', ch: 1, theme: 'day', rows: ['...............', '..o...*........', '....P..G.......', '###############', '###############'] };
 
   function showMenu() {
-    clear(); applyLook('wilderness');
+    clear(); applyLook('wilderness'); settleDaily();
     var scr = h('div', { class: 'nt-screen' }), body = h('div', { class: 'nt-scroll' });
     var banner = h('canvas', { class: 'nt-banner' });
     body.appendChild(banner);
@@ -3450,12 +3795,13 @@ html.bp-app, body.bp-app {
     body.appendChild(modes);
     body.appendChild(h('div', { class: 'bp-small', style: 'text-align:center;margin-bottom:16px' }, [cur === 'ai' ? 'Sam follows you and helps carry the load.' : cur === 'two' ? 'One device, two players: best on a tablet. Player 2 uses the small buttons at the top.' : 'Just Nephi.']));
     body.appendChild(BP.ui.button('Play', { size: 'lg', block: true, onClick: showStages }));
-    if (flags.on('journal')) body.appendChild(h('div', { style: 'margin-top:12px' }, [BP.ui.button('Story Journal', { kind: 'teal', block: true, onClick: showJournal })]));
+    if (flags.on('daily')) body.appendChild(dailyEntry());
+    if (flags.on('journal')) body.appendChild(h('div', { style: 'margin-top:12px' }, [BP.ui.button('Story Journal', { kind: flags.on('daily') ? 'ghost' : 'teal', block: true, onClick: showJournal })]));
     body.appendChild(h('div', { style: 'margin-top:12px' }, [BP.ui.button('World Looks', { kind: 'ghost', block: true, onClick: showLooks })]));
     if (flags.on('camp')) body.appendChild(h('div', { style: 'margin-top:12px' }, [BP.ui.button('Family Camp  ' + Save.camp().length + '/' + CAMP.length, { kind: 'gold', block: true, aria: 'Family Camp', onClick: showCamp })]));
     if (flags.on('sound')) body.appendChild(h('div', { class: 'nt-read' }, [BP.ui.switchRow({ label: 'Sound', checked: Save.sound(), onChange: function (v) { Save.setSound(v); if (v) snd('tap'); } })]));
     if (Voice.ok()) body.appendChild(h('div', { class: 'nt-read' }, [BP.ui.switchRow({ label: 'Read to me', checked: Save.readAloud(), onChange: function (v) { Save.setReadAloud(v); if (v) Voice.say('I will read the story to you.'); else Voice.stop(); } })]));
-    body.appendChild(h('div', { class: 'bp-row bp-center', style: 'margin-top:14px' }, [BP.ui.chip('Honey ' + Save.honey()), BP.ui.chip('Level ' + xp.get().level)]));
+    body.appendChild(h('div', { class: 'bp-row bp-center', style: 'margin-top:14px' }, [BP.ui.chip('Honey ' + Save.honey()), BP.ui.chip('Level ' + xp.get().level), flags.on('daily') && daily.streak().count ? BP.ui.chip('Streak ' + daily.streak().count) : null]));
     BP.ui.menuFooter(body);
     scr.appendChild(body); app.appendChild(scr);
     var bw = NT.World(BANNER, { coop: 'ai' }); bw.players[1].x = bw.players[0].x - 1.3;
@@ -3484,7 +3830,7 @@ html.bp-app, body.bp-app {
       var card = h('button', { class: 'bp-card nt-stage', type: 'button', disabled: lock || solo ? true : null }, [
         h('div', { class: 'nt-num' + (d.theme === 'night' ? ' night' : d.theme === 'dream' ? ' dream' : '') }, [d.id]),
         h('div', { class: 'nt-meta' }, [h('div', { class: 'nt-name' }, [d.name]), h('div', { class: 'nt-leafs' }, [lock ? (d.bonus && need && !st[need.id].done ? 'Finish ' + need.id + ' first' : 'Locked') : solo ? 'Needs Sam or a second player' : 'Plate leaves ' + bits(s.leaves) + '/3' + (qz[d.id] ? '  ·  Story ✓' : '')])]),
-        lock ? null : BP.ui.stars(s.done ? Math.max(1, bits(s.leaves)) : 0, { size: 'sm' })
+        lock ? null : s.done && !bits(s.leaves) ? h('span', { class: 'nt-finished' }, ['Finished']) : BP.ui.stars(s.done ? bits(s.leaves) : 0, { size: 'sm' })   // v0.8.0: stars are leaves (0 leaves shows Finished)
       ]);
       card.addEventListener('click', function () { if (picked) return; picked = true; snd('tap'); startStage(i); });      // one press: a double tap starts one stage
       body.appendChild(card);
@@ -3587,15 +3933,18 @@ html.bp-app, body.bp-app {
   var G = null, raf = 0;
   function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0; if (G) { G.dead = true; window.removeEventListener('keydown', G.kd); window.removeEventListener('keyup', G.ku); window.removeEventListener('resize', G.rs); document.removeEventListener('visibilitychange', G.vc); window.removeEventListener('blur', G.bl); if (G.r3) { G.r3.dispose(); G.r3 = null; } } G = null; }
 
-  function startStage(i, quick) {        // quick: Restart / Replay skip the story card
-    clear();
+  function startStage(i, quick, opt) {        // quick: Restart / Replay skip the story card; opt.daily: a Daily Trail run
+    clear(); opt = opt || {};
     var L = stageList(), def = L[i], mode = Save.mode(), night = def.theme === 'night';
+    var dly = opt.daily ? { scored: !daily.played(), limit: dailyLimit(def) } : null;
+    if (dly) { quick = true; if (dly.scored) store.set('dailyTry', BP.dayKey()); }
     applyLook(SKIN_FOR[def.theme] || 'wilderness');
     var world = NT.World(def, { coop: mode, guards: flags.on('stealth') }), lv = world.lv;
     var root = h('div', { class: 'nt-play' + (mode === 'two' ? ' two' : '') }), cv = h('canvas'), hud = h('div', { class: 'nt-hud' });
     var honeyChip = BP.ui.chip('Honey 0'), leafChip = BP.ui.chip('Leaves 0/' + lv.leaves.length);
     var pauseBtn = BP.ui.button('II', { kind: 'ghost', size: 'sm', aria: 'Pause', onClick: function () { pause(); } });
-    hud.appendChild(honeyChip); hud.appendChild(leafChip); hud.appendChild(h('div', { class: 'bp-spacer' })); hud.appendChild(pauseBtn);
+    var sunChip = dly ? BP.ui.chip('\u2600 ' + clock(dly.limit), { gold: true }) : null;
+    hud.appendChild(honeyChip); hud.appendChild(leafChip); if (sunChip) hud.appendChild(sunChip); hud.appendChild(h('div', { class: 'bp-spacer' })); hud.appendChild(pauseBtn);
     root.appendChild(cv); root.appendChild(hud);
 
     /* input: p[0] = Nephi, p[1] = Sam (two-player only) */
@@ -3660,7 +4009,7 @@ html.bp-app, body.bp-app {
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
 
     var g = G = { world: world, def: def, i: i, cv: cv, ctx: cv.getContext('2d'), cam: null, t: 0, parts: [], pal: readPalette(), theme: def.theme || 'day', view: CONFIG.viewTiles,
-      paused: false, card: !!card, finishing: 0, gate: 0, twinGate: 0, dead: false, kd: kd, ku: ku, honeyChip: honeyChip, leafChip: leafChip, wasG: [true, true], spirit: null };
+      paused: false, card: !!card, finishing: 0, gate: 0, twinGate: 0, dead: false, kd: kd, ku: ku, honeyChip: honeyChip, leafChip: leafChip, wasG: [true, true], spirit: null, daily: dly, sunChip: sunChip };
     use3d(g, root);
     g.rs = function () { sizeCanvas(g); g.idle = 0; }; window.addEventListener('resize', g.rs); sizeCanvas(g);
     g.vc = function () { if (document.hidden) pause(); }; document.addEventListener('visibilitychange', g.vc);
@@ -3670,8 +4019,16 @@ html.bp-app, body.bp-app {
 
     function pause() {
       if (!G || G.paused || G.finishing || G.card) return; G.paused = true; release();
+      var resumeB = { label: 'Resume', kind: 'primary', size: 'lg', onClick: function () { g.pauseBox = null; if (G) { G.paused = false; G.last = 0; } } };
+      if (g.daily) {                          // Daily Trail: a scored try has no Restart (one scored try a day); leaving ends it
+        g.pauseBox = BP.ui.modal({ title: 'Paused', cls: 'nt-modal', body: h('div', null, [h('div', { class: 'nt-card-goal' }, ['Daily Trail: find the leaves before sunset.']),
+          h('div', { class: 'bp-small', style: 'margin-top:8px' }, [g.daily.scored ? 'Leaving now ends today\u2019s try.' : 'Practice run: nothing is scored.'])]), buttons: g.daily.scored
+          ? [resumeB, { label: 'Leave', kind: 'ghost', onClick: showMenu }]
+          : [resumeB, { label: 'Restart', kind: 'ghost', onClick: function () { startStage(i, true, { daily: true }); } }, { label: 'Menu', kind: 'ghost', onClick: showMenu }] });
+        return;
+      }
       g.pauseBox = BP.ui.modal({ title: 'Paused', cls: 'nt-modal', body: def.goal ? h('div', null, [h('div', { class: 'nt-card-goal' }, ['Your goal: ' + def.goal]), h('div', { class: 'bp-small', style: 'margin-top:8px' }, [def.story])]) : null, buttons: [
-        { label: 'Resume', kind: 'primary', size: 'lg', onClick: function () { g.pauseBox = null; if (G) { G.paused = false; G.last = 0; } } },
+        resumeB,
         { label: 'Restart', kind: 'ghost', onClick: function () { startStage(i, true); } },
         { label: 'Stages', kind: 'ghost', onClick: showStages }] });
     }
@@ -3692,12 +4049,14 @@ html.bp-app, body.bp-app {
         if (g.finishing) { g.finishing -= C.dt; if (g.finishing <= 0) { g.finishing = 0; g.paused = true; finish(g); } continue; }   // the world stands still once the goal is touched
         world.tick(ins, acts);
         world.events.forEach(function (ev) { onEvent(g, ev); });
+        if (g.daily && !g.finishing && !world.done && g.t >= g.daily.limit) { g.paused = true; release(); dailyFinish(g, false); break; }   // sunset
         world.players.forEach(function (p, k) {
           if (p.jumped) { p.jumped = false; snd('tap'); puff(g, p.x, p.y, 4); }
           if (p.grounded && !g.wasG[k]) puff(g, p.x, p.y, 6);
           g.wasG[k] = p.grounded;
         });
       }
+      if (g.sunChip) g.sunChip.setText('\u2600 ' + clock(g.daily.limit - g.t));
       var gs = lv.stones.length ? NT.grabState(world, 0) : 'none';
       if (gs !== g.grab) { g.grab = gs; ab.textContent = gs === 'set' ? 'SET' : gs === 'drop' ? 'DROP' : 'GRAB'; ab.classList.toggle('ready', gs === 'pick' || gs === 'set'); }
       g.gate += ((world.open ? 1 : 0) - g.gate) * ease(g, 0.1);
@@ -3759,10 +4118,11 @@ html.bp-app, body.bp-app {
       flags.on('brothers') ? h('div', { class: 'bp-small' }, ['The bonus brother stages are waiting for you' + (flags.on('camp') ? ', and so is the Family Camp.' : '.')]) : flags.on('camp') ? h('div', { class: 'bp-small' }, ['The Family Camp is waiting for you.']) : null]);
   }
   function finish(g) {
+    if (g.daily) { dailyFinish(g, true); return; }
     var w = g.world, lv = w.lv, mask = 0, k, nl = 0, L = stageList();
     for (k = 0; k < lv.leaves.length; k++) if (w.leaves[k]) { mask |= (1 << k); nl++; }
     var hm = 0; Object.keys(w.honey).forEach(function (i) { hm |= (1 << +i); });
-    var stars = Math.max(1, nl);
+    var stars = nl;                                       // v0.8.0: stars are the leaves found this run (0 leaves: "Finished", no stars)
     var r = NT.reward(Save.stages()[lv.id], mask, hm, CONFIG.xp), nh = r.honey, gain = r.xp;      // first finds only: a replay pays nothing for what was already found
     var shut = L.map(function (d, k) { return d.bonus && !Save.unlocked(k); });
     Save.finish(lv.id, r); Save.addHoney(nh);
@@ -3770,7 +4130,7 @@ html.bp-app, body.bp-app {
     var mains = L.filter(function (d) { return !d.bonus; }), last = r.first && mains.length && mains[mains.length - 1].id === lv.id && flags.on('chapter3');
     var next = g.i + 1 < L.length && Save.unlocked(g.i + 1) && playable(L[g.i + 1]);        // brother stages are skipped in Solo
     var got = xp.add(gain);
-    var body = h('div', null, [BP.ui.stars(stars, { size: 'lg' }),
+    var body = h('div', null, [stars ? BP.ui.stars(stars, { size: 'lg' }) : h('div', { class: 'nt-finished nt-finished--lg' }, ['Finished']), stars ? null : h('div', { class: 'bp-small', style: 'margin-top:4px' }, ['Find Plate Leaves to earn stars.']),
       lv.meta.goalKind === 'plates' ? h('div', { style: 'margin-top:8px' }, ['You carried the brass plates out of the city.']) : lv.meta.goalKind === 'tree' ? h('div', { style: 'margin-top:8px' }, ['You held to the rod and reached the tree.']) : null,
       h('div', { class: 'bp-row bp-center bp-wrap', style: 'margin-top:12px' }, [BP.ui.chip('Leaves ' + nl + '/' + lv.leaves.length), BP.ui.chip('Honey +' + nh, { gold: true }), BP.ui.chip('+' + gain + ' XP')]),
       lv.meta.bonus ? h('div', { style: 'margin-top:8px' }, ['You and your brother did it together.']) : null,
@@ -3785,6 +4145,39 @@ html.bp-app, body.bp-app {
     btns.push({ label: 'Replay', kind: next ? 'ghost' : 'primary', onClick: function () { startStage(g.i, true); } });
     btns.push({ label: 'Stages', kind: 'ghost', onClick: showStages });
     BP.ui.modal({ title: nl >= lv.leaves.length ? BP.say('perfectTitle') : BP.say('winTitle'), cls: 'nt-modal', body: body, buttons: btns });
+  }
+
+  /* Daily Trail result. win = reached the end before sunset. The first try today scores; practice pays nothing. */
+  function dailyFinish(g, win) {
+    if (g.dailyDone) return; g.dailyDone = true;
+    var w = g.world, lv = w.lv, nl = 0, k;
+    for (k = 0; k < lv.leaves.length; k++) if (w.leaves[k]) nl++;
+    var stars = win ? Math.min(3, nl) : 0, time = Math.min(g.t, g.daily.limit), gain = 0, honeyGain = 0, rec = null, names = [];
+    if (g.daily.scored) {
+      store.remove('dailyTry');
+      rec = daily.record({ stars: stars, score: win ? nl : 0, win: win });
+      if (rec.scored) {
+        store.set('dailyLast', { day: BP.dayKey(), leaves: win ? nl : 0, time: win ? Math.round(time) : 0, win: win });
+        gain = CONFIG.xp.daily + CONFIG.xp.dailyStar * stars; honeyGain = stars;
+        Save.addHoney(honeyGain); names = dailyBadges(rec, stars);
+      }
+    }
+    var got = gain ? xp.add(gain) : { leveledUp: false };
+    var scored = !!(rec && rec.scored), sk = daily.streak().count;
+    var body = h('div', null, [
+      stars ? BP.ui.stars(stars, { size: 'lg' }) : h('div', { class: 'nt-finished nt-finished--lg' }, [win ? 'Finished' : 'The sun has set']),
+      h('div', { class: 'bp-row bp-center bp-wrap', style: 'margin-top:12px' }, [BP.ui.chip('Leaves ' + nl + '/' + lv.leaves.length), win ? BP.ui.chip('Time ' + clock(time)) : null,
+        scored ? BP.ui.chip('+' + gain + ' XP') : null, scored && honeyGain ? BP.ui.chip('Honey +' + honeyGain, { gold: true }) : null]),
+      !win ? h('div', { style: 'margin-top:8px' }, ['Reach the end before sunset to count your leaves.']) : null,
+      scored ? h('div', { style: 'margin-top:8px' }, ['Streak: ' + sk + (sk === 1 ? ' day' : ' days') + '. A new trail opens tomorrow.']) : h('div', { style: 'margin-top:8px;color:var(--bp-muted)' }, ['Practice run: today\u2019s score stays as it was.']),
+      names.length ? h('div', { class: 'nt-newbonus' }, ['New badge: ' + names.join(', ')]) : null,
+      got.leveledUp ? h('div', { style: 'margin-top:10px' }, [BP.say('levelUp', { n: got.level })]) : null]);
+    snd(win ? 'win' : 'lose');
+    var btns = [];
+    if (daily.played()) btns.push({ label: 'Share result', kind: 'teal', keepOpen: true, onClick: function () { BP.share({ title: CONFIG.name, text: dailyShareText() }); } });
+    btns.push({ label: 'Practice', kind: 'ghost', onClick: function () { startStage(g.i, true, { daily: true }); } });
+    btns.push({ label: 'Menu', kind: 'primary', onClick: showMenu });
+    BP.ui.modal({ title: win ? (stars >= 3 ? BP.say('perfectTitle') : BP.say('winTitle')) : 'The sun has set', cls: 'nt-modal nt-daily-result', body: body, buttons: btns });
   }
 
   /* ====================================================================
@@ -3997,7 +4390,7 @@ html.bp-app, body.bp-app {
     var ps = fr(g) / 60; g.parts = g.parts.filter(function (p) { p.life -= ps; p.vy += p.gv * ps; p.x += p.vx * ps; p.y += p.vy * ps; if (p.life <= 0) return false; ctx.globalAlpha = Math.max(0, p.life / p.max) * (p.gv ? 1 : 0.6); ctx.fillStyle = P[p.c] || P.gold; circ(ctx, p.x * T, p.y * T, T * p.r * (p.gv ? 1 : 2 - p.life / p.max)); ctx.fill(); ctx.globalAlpha = 1; return true; });
     ctx.restore();
     if (night && !g.still) ctx.drawImage(cached(g, 'vignette', function (c, w, hh) { var vg = c.createRadialGradient(w / 2, hh * 0.5, T * 2.4, w / 2, hh * 0.5, Math.max(w, hh) * 0.75); vg.addColorStop(0, 'rgba(6,8,26,0)'); vg.addColorStop(1, 'rgba(6,8,26,0.5)'); c.fillStyle = vg; c.fillRect(0, 0, w, hh); }), 0, 0);
-    var mf = Math.max.apply(null, w.players.map(function (p, i) { return (w.coop === 'ai' && i === 1) ? 0 : p.mist / C.mistMax; }));
+    var mf = Math.max.apply(null, w.players.map(function (p, i) { return (w.coop === 'ai' && i === 1) ? 0 : p.mist / (lv.mistMax || C.mistMax); }));
     if (mf > 0) { var mg = ctx.createRadialGradient(W / 2, H * 0.45, T * (3.5 - mf * 2.5), W / 2, H * 0.45, Math.max(W, H) * 0.7); mg.addColorStop(0, 'rgba(20,14,40,0)'); mg.addColorStop(1, 'rgba(20,14,40,' + (0.35 + mf * 0.6) + ')'); ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H); }
     if (g.finishing) { ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.5, (0.9 - g.finishing) * 0.7) + ')'; ctx.fillRect(0, 0, W, H); }
   }
@@ -4234,7 +4627,7 @@ html.bp-app, body.bp-app {
     figure(ctx, T, { sw: air ? 0.6 : cyc * run, air: air, run: run, t: t + idx, carry: p.carry >= 0, main: idx ? P.sam : P.nephi, dark: idx ? P.samDark : P.nephiDark, band: idx ? P.paper : P.sash, skin: P.skin, hair: P.hair, shoe: P.plankDark, ink: P.ink, blush: P.sam });
     ctx.restore();
     if (p.carry >= 0) stone(ctx, p.x * T, p.y * T - T * 1.0 - bob, T, P);
-    if (p.mist > 0 && !p.noMist) { var mfr = Math.min(1, p.mist / C.mistMax), my = p.y * T - T * 1.45; ctx.lineCap = 'round'; ctx.lineWidth = T * 0.09; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(p.x * T, my, T * 0.2, 0, 6.2832); ctx.stroke(); ctx.strokeStyle = mfr > 0.65 ? P.danger : P.paper; ctx.beginPath(); ctx.arc(p.x * T, my, T * 0.2, -Math.PI / 2, -Math.PI / 2 + 6.2832 * (1 - mfr)); ctx.stroke(); }
+    if (p.mist > 0 && !p.noMist) { var mfr = Math.min(1, p.mist / (lv.mistMax || C.mistMax)), my = p.y * T - T * 1.45; ctx.lineCap = 'round'; ctx.lineWidth = T * 0.09; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(p.x * T, my, T * 0.2, 0, 6.2832); ctx.stroke(); ctx.strokeStyle = mfr > 0.65 ? P.danger : P.paper; ctx.beginPath(); ctx.arc(p.x * T, my, T * 0.2, -Math.PI / 2, -Math.PI / 2 + 6.2832 * (1 - mfr)); ctx.stroke(); }
     var two = w.coop === 'two';
     if (two || idx === 1) { ctx.fillStyle = P.paper; ctx.globalAlpha = two ? 1 : 0.8; ctx.font = '800 ' + Math.round(T * 0.2) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(idx === 0 ? 'NEPHI' : 'SAM', p.x * T, p.y * T - T * (p.carry >= 0 ? 1.65 : 1.22)); ctx.globalAlpha = 1; }
   }
@@ -4257,7 +4650,7 @@ html.bp-app, body.bp-app {
   function handleBack() {
     var ovs = document.querySelectorAll('.bp-overlay:not(.bp-out)');
     if (ovs.length) {
-      var ov = ovs[ovs.length - 1], btns = ov.querySelectorAll('.bp-modal-actions button'), safe = /^(resume|cancel|close|done|back|no|not now|ok|stages)$/i, pick = null;
+      var ov = ovs[ovs.length - 1], btns = ov.querySelectorAll('.bp-modal-actions button'), safe = /^(resume|cancel|close|done|back|no|not now|ok|stages|menu)$/i, pick = null;
       for (var i = 0; i < btns.length; i++) if (safe.test(String(btns[i].textContent).trim())) { pick = btns[i]; break; }
       if (!pick && btns.length === 1 && !ov.querySelector('input, textarea')) pick = btns[0];
       if (pick) pick.click();

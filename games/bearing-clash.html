@@ -2,6 +2,8 @@
 <!-- Bearing Clash page template. RECREATION (Nov 27 2026): the v2.0.2 template.html was never saved.
      Rebuilt from the Nov 2 template (same ids, rows and guide text), with six CPU rungs (Practice added in 2.0.5), 25 bearings each, Party mode and levels 1 to 10 (2.0.6), a Daily level button (2.0.7),
      and the "← Game Room" claude.ai link left out so an app build can't open a browser.
+     2.2.0 (Dec 22 review): the menu opens on one big "Play vs CPU" button (#front); Players, Level, People, CPU and
+     First to moved to the "More ways to play" screen (#opts); Aim line and Sound moved to the Settings sheet; every button 48 px.
      Layout and styling were not checked in a browser. Build: node build.js -->
 <html lang="en">
 <head>
@@ -11,7 +13,7 @@
 <title>Bearing Clash</title>
 <!--BP:CSS--><style id="bp-ui-css">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.css  v1.2.3
+   Blue Pickles UI kit — bp-ui.css  v1.3.0
    The Workshop look: blueprint backgrounds, pegboard teal, sawdust tan,
    pickle green. Tokens first, components second. No external fonts/assets.
    ========================================================================== */
@@ -202,7 +204,7 @@ html.bp-app, body.bp-app {
 .bp-btn--ghost:active { transform: none; background: var(--bp-line); box-shadow: inset 0 0 0 2px var(--bp-line); }
 
 .bp-btn--lg    { min-height: 60px; padding: 0 30px; font-size: 22px; border-radius: 18px; }
-.bp-btn--sm    { min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
+.bp-btn--sm    { min-height: 48px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
 .bp-btn--block { display: flex; width: 100%; }
 .bp-btn--icon  { width: var(--bp-tap); padding: 0; }
 
@@ -290,8 +292,9 @@ html.bp-app, body.bp-app {
 /* ---------- 11. OVERLAYS: modal, toast, splash ---------- */
 .bp-overlay {
   position: fixed; inset: 0; z-index: 900;
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 24px; padding-top: 64px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;   /* long windows scroll */
   background: rgba(8, 16, 28, .66);
   animation: bp-fade .16s ease both;
 }
@@ -299,7 +302,8 @@ html.bp-app, body.bp-app {
 .bp-modal {
   position: relative;
   width: min(100%, 360px);
-  margin-top: 40px;
+  margin: auto;                       /* centred when it fits, scrolls from the top when it doesn't */
+  flex-shrink: 0;
   padding: 52px 20px 20px;
   background: var(--bp-surface);
   border-radius: 22px;
@@ -360,7 +364,7 @@ html.bp-app, body.bp-app {
 .bp-tile-name { font: 800 13px/1.1 var(--bp-font-display); }
 .bp-tile-tag { font-size: 11px; color: var(--bp-muted); line-height: 1.15; }
 .bp-footer { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 20px; }
-.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 38px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
+.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 48px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
 .bp-pill.on { background: var(--bp-accent); color: var(--bp-accent-ink); border-color: var(--bp-accent-dark); }
 .bp-textarea { width: 100%; border-radius: var(--bp-radius-sm); border: 2px solid var(--bp-line); background: var(--bp-bg); color: var(--bp-text); font: 16px/1.35 var(--bp-font); padding: 10px 12px; resize: none; -webkit-user-select: text; user-select: text; }
 .bp-textarea:focus { outline: 3px solid var(--bp-gold); outline-offset: 1px; }
@@ -379,6 +383,15 @@ html.bp-app, body.bp-app {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+/* v1.3.0: grown-up check, bundle, hidden money UI, focus ring */
+.bp-off, [hidden].bp-btn { display: none !important; }
+.bp-modal:focus { outline: none; }
+.bp-btn:focus-visible, .bp-pill:focus-visible, .bp-lv:focus-visible { outline: 3px solid var(--bp-gold, #f2b632); outline-offset: 2px; }
+.bp-gate-q { font-size: 30px; font-weight: 800; color: var(--bp-text); margin: 6px 0; }
+.bp-input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 8px 14px; font: inherit; font-size: 24px; text-align: center;
+  color: var(--bp-ink, #14202c); background: var(--bp-paper, #fff8e7); border: 3px solid var(--bp-line); border-radius: 14px; }
+.bp-bundle { border: 2px solid var(--bp-gold, #f2b632); }
+
 </style><!--/BP:CSS-->
 <style>
   :root { --bg: #0c1a14; --ink: #eef6f0; --mut: #9fb8a8; --acc: #ffd166; --card: rgba(12, 26, 20, .94); --line: rgba(255, 255, 255, .14); }
@@ -394,16 +407,24 @@ html.bp-app, body.bp-app {
   #ttl { margin: 0; font-size: 28px; line-height: 1.1; text-align: center; }
   #lede { margin: 0; color: var(--mut); text-align: center; }
   #opts { display: flex; flex-direction: column; gap: 8px; }
-  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  /* 2.2.0: setup rows stack (label above its buttons) so 48 px buttons fit a 360 px phone */
+  .row { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
   .row[hidden] { display: none; }
   .row > span { color: var(--mut); font-size: 13px; flex: 0 0 auto; }
-  .seg { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
-  .seg button { min-width: 40px; min-height: 34px; padding: 4px 9px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+  .seg { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+  .seg button { min-width: 48px; min-height: 48px; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 14px; }
   .seg button.on { background: var(--acc); border-color: var(--acc); color: #1b1300; font-weight: 600; }
   .seg button:disabled { opacity: .35; }
   .seg button[hidden] { display: none; }
   .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-  .btns button { min-height: 46px; border-radius: 12px; border: 0; font: inherit; font-weight: 600; font-size: 16px; }
+  .btns button { min-height: 48px; border-radius: 12px; border: 0; font: inherit; font-weight: 600; font-size: 16px; }
+  #front { display: flex; flex-direction: column; gap: 8px; }
+  #front[hidden], #opts[hidden] { display: none; }
+  #playCpu { min-height: 64px; border-radius: 16px; border: 0; background: var(--acc); color: #1b1300; font: inherit; font-weight: 800; font-size: 22px; }
+  #playSub { margin: -2px 0 2px; color: var(--mut); font-size: 13px; text-align: center; }
+  .sec { min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-weight: 600; font-size: 16px; }
+  .sec[hidden] { display: none; }
+  #menuBack { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   #go, #resume { background: var(--acc); color: #1b1300; }
   #back { background: transparent; color: var(--ink); border: 1px solid var(--line); }
   .btns button[hidden] { display: none; }
@@ -416,7 +437,7 @@ html.bp-app, body.bp-app {
   .pw[hidden], .pw li[hidden] { display: none; }
   .pw b { color: var(--ink); }
   .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mut); }
-  .link { background: none; border: 0; color: var(--acc); font: inherit; font-size: 13px; text-decoration: underline; padding: 4px; align-self: center; }
+  .link { background: none; border: 0; color: var(--acc); font: inherit; font-size: 14px; text-decoration: underline; padding: 4px 12px; min-height: 48px; align-self: center; }
   .link[hidden] { display: none; }
 </style>
 </head>
@@ -429,7 +450,16 @@ html.bp-app, body.bp-app {
         <p id="kick">Table soccer with steel balls</p>
         <h1 id="ttl">Bearing Clash</h1>
         <p id="lede">Knock either puck through the other goal.</p>
-        <div id="opts">
+        <!-- 2.2.0: one big Play button first; everything else on its own screen or sheet -->
+        <div id="front">
+          <button id="playCpu">Play vs CPU</button>
+          <p id="playSub">CPU: Practice · first to 3</p>
+          <button id="btnDaily" class="sec">Daily trick shot</button>
+          <button id="btnShare" class="sec" hidden>Share today&#39;s result</button>
+          <button id="btnModes" class="sec">More ways to play</button>
+          <button id="btnSettings" class="sec">Settings</button>
+        </div>
+        <div id="opts" hidden>
           <div class="row"><span>Players</span>
             <div class="seg" data-key="mode"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3" id="btnPuzzle">Puzzle</button><button data-v="4">Party</button></div>
           </div>
@@ -445,12 +475,6 @@ html.bp-app, body.bp-app {
           <div class="row" id="rowTarget"><span>First to</span>
             <div class="seg" data-key="target"><button data-v="3">3</button><button data-v="5">5</button><button data-v="7">7</button></div>
           </div>
-          <div class="row"><span>Aim line</span>
-            <div class="seg" data-key="guide"><button data-v="1">On</button><button data-v="0">Off</button></div>
-          </div>
-          <div class="row"><span>Sound</span>
-            <div class="seg" data-key="sound"><button data-v="1">On</button><button data-v="0">Off</button></div>
-          </div>
         </div>
         <div id="guide">
           <p>Slide on AIM, hold FIRE. Each player has 25 bearings. Ones that land in a goal go to that player and reload no faster than you can shoot.</p>
@@ -465,9 +489,10 @@ html.bp-app, body.bp-app {
           <label class="chk"><input type="checkbox" id="hideGuide"> Don't show this on the menu</label>
         </div>
         <div class="btns">
-          <button id="go">Kick off</button>
+          <button id="go" hidden>Kick off</button>
           <button id="resume" hidden>Resume</button>
           <button id="back" hidden>Settings</button>
+          <button id="menuBack" hidden>Back</button>
         </div>
         <button class="link" id="tipsToggle" hidden>How to play</button>
       </div>
@@ -476,7 +501,7 @@ html.bp-app, body.bp-app {
 </div>
 <!--BP:JS--><script id="bp-ui-js">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.js  v1.2.3   (no dependencies, works offline)
+   Blue Pickles UI kit — bp-ui.js  v1.3.0   (no dependencies, works offline)
    Sections: palette · helpers · storage · flags · progress (wallet/xp/streak/
    badges/daily) · sfx · icons · mascot · ui · ads · skins · theme
    Game code talks to BP.*; BP never touches game rules.
@@ -485,7 +510,17 @@ html.bp-app, body.bp-app {
   'use strict';
 
   var BP = root.BP = root.BP || {};
-  BP.version = '1.2.2';
+  BP.version = '1.3.0';
+  /* Dev mode turns on the stand-in ad and purchase windows ("Ad preview", "Test purchase") for testing.
+     Off by default, so a public web page or an app with no ad/billing service plugged in shows no prices,
+     no ad buttons and no free test rewards. Turn on with ?bpdev=1 in the address, localStorage
+     'bp.devMode' = '1', or BP_DEV = true before the kit loads. */
+  BP.devMode = (function () {
+    try { if (root.BP_DEV === true) return true; } catch (e) { }
+    try { if (/[?&]bpdev=1\b/.test(root.location.search || '')) return true; } catch (e) { }
+    try { return root.localStorage.getItem('bp.devMode') === '1'; } catch (e) { return false; }
+  })();
+  BP.isNative = function () { try { return !!(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()); } catch (e) { return false; } };
   BP.studio = 'Blue Pickles Game Studio';
   BP.mascotName = 'Pip';                       // working name; rename freely
   BP.currency = { name: 'Sawdust' };           // per-game for now (see README)
@@ -614,9 +649,15 @@ html.bp-app, body.bp-app {
 
   BP.XP = function (store) {
     function need(l) { return 100 + (l - 1) * 50; }
+    /* XP before level l = 100(l-1) + 25(l-1)(l-2); solved directly so a huge or broken save can't hang the loop */
+    function before(l) { return 100 * (l - 1) + 25 * (l - 1) * (l - 2); }
     function calc(total) {
-      var l = 1, left = total;
-      while (left >= need(l)) { left -= need(l); l++; }
+      total = Number(total); if (!isFinite(total) || total < 0) total = 0;
+      total = Math.min(Math.floor(total), 1e12);
+      var l = Math.max(1, Math.floor((25 + Math.sqrt(625 + 100 * total)) / 50));   // root of 25l^2 + 25l - 50 - total, rounded down
+      while (l > 1 && before(l) > total) l--;
+      while (before(l + 1) <= total) l++;
+      var left = total - before(l);
       return { level: l, into: left, need: need(l), total: total };
     }
     return {
@@ -658,6 +699,48 @@ html.bp-app, body.bp-app {
         var b = store.get('badges', []);
         if (b.indexOf(id) >= 0) return false;
         b.push(id); store.set('badges', b); return true;
+      }
+    };
+  };
+
+  /* Daily puzzle record: one scored try a day (studio rule), stars per day, a streak of days played.
+     var d = BP.Daily(store); d.played() -> bool; d.record({stars, score}) -> {scored, streak, best}
+     A second call on the same day returns {scored:false} and changes nothing (practice replays never score). */
+  BP.Daily = function (store, key) {
+    key = key || 'daily';
+    function get() {
+      var v = store.get(key, null);
+      if (!v || typeof v !== 'object' || !v.days || typeof v.days !== 'object') v = { days: {}, streak: 0, best: 0, last: null };
+      return v;
+    }
+    function prevDay(k) { var p = k.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() - 1); return BP.dayKey(d); }
+    return {
+      today: function () { return BP.dayKey(); },
+      seed: function (d) { return BP.dailySeed(d); },
+      played: function (day) { return !!get().days[day || BP.dayKey()]; },
+      result: function (day) { return get().days[day || BP.dayKey()] || null; },
+      streak: function () {
+        var v = get(), t = BP.dayKey();
+        var alive = v.last === t || v.last === prevDay(t);
+        return { count: alive ? (v.streak | 0) : 0, best: v.best | 0 };
+      },
+      record: function (r) {
+        var v = get(), t = BP.dayKey();
+        if (v.days[t]) return { scored: false, streak: v.streak | 0, best: v.best | 0, result: v.days[t] };
+        r = r || {};
+        v.days[t] = { stars: Math.max(0, Math.min(3, r.stars | 0)), score: r.score == null ? null : r.score, win: !!r.win };
+        v.streak = (v.last === prevDay(t)) ? (v.streak | 0) + 1 : 1;
+        v.best = Math.max(v.best | 0, v.streak);
+        v.last = t;
+        var ks = Object.keys(v.days).sort(); while (ks.length > 120) delete v.days[ks.shift()];   // keep the save small
+        store.set(key, v);
+        return { scored: true, streak: v.streak, best: v.best, result: v.days[t] };
+      },
+      /* last n days, oldest first: [{day, stars|null}] for a star calendar */
+      recent: function (n) {
+        var v = get(), out = [], d = new Date();
+        for (var i = 0; i < (n || 7); i++) { var k = BP.dayKey(d); out.unshift({ day: k, stars: v.days[k] ? v.days[k].stars : null }); d.setDate(d.getDate() - 1); }
+        return out;
       }
     };
   };
@@ -817,32 +900,53 @@ html.bp-app, body.bp-app {
     setTimeout(function () { t.remove(); }, ms || 2400);
   };
 
-  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick}], dismissable, cls}) */
+  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick,keepOpen}], dismissable, cls}) */
+  var modalSeq = 0;
   ui.modal = function (o) {
     var ov = h('div', { class: 'bp-overlay' });
-    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true' });
+    var tid = 'bp-modal-t' + (++modalSeq);
+    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': o.title ? tid : null, 'aria-label': o.title ? null : (o.aria || 'Message'), tabindex: '-1' });
     if (o.mascot) card.appendChild(h('div', { class: 'bp-modal-mascot', html: BP.mascot(o.mascot, { size: 84 }) }));
-    if (o.title) card.appendChild(h('h2', { class: 'bp-h2' }, [o.title]));
+    if (o.title) card.appendChild(h('h2', { class: 'bp-h2', id: tid }, [o.title]));
     if (o.body) {
       var b = h('div', { class: 'bp-modal-body' });
       if (typeof o.body === 'string') b.textContent = o.body; else b.appendChild(o.body);
       card.appendChild(b);
     }
-    var closed = false;
+    var closed = false, opener = root.document.activeElement;
     var api = {
       el: card,
       closed: function () { return closed; },
-      close: function () { if (closed) return; closed = true; ov.classList.add('bp-out'); setTimeout(function () { ov.remove(); }, 170); }
+      close: function () {
+        if (closed) return; closed = true; ov.classList.add('bp-out');
+        root.document.removeEventListener('keydown', onKey, true);
+        setTimeout(function () { ov.remove(); }, 170);
+        try { if (opener && opener.focus && root.document.body.contains(opener)) opener.focus({ preventScroll: true }); } catch (e) { }
+      }
     };
+    /* Escape closes a dismissable window; Tab stays inside the window (screen readers and keyboards) */
+    function onKey(e) {
+      if (closed) return;
+      if (e.key === 'Escape' && o.dismissable) { e.preventDefault(); api.close(); if (o.onDismiss) o.onDismiss(); return; }
+      if (e.key === 'Tab') {
+        var f = card.querySelectorAll('button,input,textarea,select,a[href],[tabindex]:not([tabindex="-1"])');
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1], a = root.document.activeElement;
+        if (e.shiftKey && (a === first || a === card)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+      }
+    }
     var row = h('div', { class: 'bp-modal-actions' });
     (o.buttons || [{ label: 'OK' }]).forEach(function (bt) {
       /* one press per window: a fast double tap must not run the action twice */
-      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { if (closed) return; api.close(); if (bt.onClick) bt.onClick(); } }));
+      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { if (closed) return; if (!bt.keepOpen) api.close(); if (bt.onClick) bt.onClick(); } }));
     });
     card.appendChild(row);
     ov.appendChild(card);
-    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov) api.close(); });
+    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov && !closed) { api.close(); if (o.onDismiss) o.onDismiss(); } });
     root.document.body.appendChild(ov);
+    root.document.addEventListener('keydown', onKey, true);
+    try { (card.querySelector('input,textarea') || card).focus({ preventScroll: true }); } catch (e) { }
     return api;
   };
 
@@ -932,6 +1036,7 @@ html.bp-app, body.bp-app {
   ui.rewardedButton = function (o) {
     var b = ui.button(o.label || 'Watch ad', { kind: 'gold', block: o.block !== false });
     b.classList.add('bp-btn--reward');
+    if (!BP.ads.available()) { b.hidden = true; b.style.display = 'none'; b.setAttribute('aria-hidden', 'true'); b.classList.add('bp-off'); }
     var pending = false;                                    // one ad at a time, even on a double tap
     b.addEventListener('click', function () {
       if (pending) return; pending = true;
@@ -950,14 +1055,16 @@ html.bp-app, body.bp-app {
      ==================================================================== */
   BP.ads = {
     provider: null,
-    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    devFallback: BP.devMode && !BP.isNative(),                 // stand-in "Ad preview" only in dev mode on the web
     setProvider: function (p) { this.provider = p; },
+    /* true when an ad can actually be shown: a real ad service, or dev mode. Games hide ad offers otherwise. */
+    available: function () { return this.enabled !== false && !!((this.provider && this.provider.showRewarded) || this.devFallback); },
     showRewarded: function (placement, cb) {
       if (this.provider && this.provider.showRewarded) return this.provider.showRewarded(placement, function (ok) { cb(!!ok); });
       if (!this.devFallback) return cb(false);                 // production with no SDK: never hand out free rewards
       ui.modal({
         title: 'Ad preview', mascot: 'think',
-        body: 'Dev stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
+        body: 'Dev mode stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
         buttons: [
           { label: 'Watch (skip)', kind: 'gold', onClick: function () { cb(true); } },
           { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }
@@ -982,8 +1089,14 @@ html.bp-app, body.bp-app {
     function find(id) { return defs.filter(function (s) { return s.id === id; })[0]; }
     var api = {
       list: function () { return defs; },
-      owned: function (id) { var s = find(id); return !!s && (s.price === 0 || store.get('skinsOwned', []).indexOf(id) >= 0); },
-      unlock: function (id) { var o = store.get('skinsOwned', []); if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
+      owned: function (id) {
+        var s = find(id); if (!s) return false;
+        if (s.price === 0) return true;
+        /* the bundle owns every look except Winter Frost, the free seasonal gift (claimed, never sold) */
+        if (s.id !== 'frost' && !s.gift && BP.themesAllOwned && BP.themesAllOwned()) return true;
+        var o = store.get('skinsOwned', []); return Array.isArray(o) && o.indexOf(id) >= 0;
+      },
+      unlock: function (id) { var o = store.get('skinsOwned', []); if (!Array.isArray(o)) o = []; if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
       equipped: function () { return store.get('skin', 'blueprint'); },
       equip: function (id) {
         if (!api.owned(id)) return false;
@@ -1042,7 +1155,7 @@ html.bp-app, body.bp-app {
     freeWithAds:   'Free to play, supported by optional ads.',
     adsExplain:    'Watching an ad is always your choice. Ads never interrupt a level.',
     unlockTitle:   'Unlock {item}',
-    unlockChoose:  'Watch a short ad or buy it to keep it forever.',
+    unlockChoose:  'Watch a short ad or buy it. Either way it stays unlocked.',
     unlockOr:      'or',
     buyUnlock:     'Buy for {price}',
     adUnlock:      'Watch ad to unlock',
@@ -1056,7 +1169,14 @@ html.bp-app, body.bp-app {
     restoreDone:   'Purchases restored.',
     restoreNone:   'No purchases found on this account.',
     buyFail:       'Purchase did not go through. You were not charged.',
-    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.'
+    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.',
+    unlockLater:   'Unlocks open in a later version. Keep playing to earn more!',
+    unlockChooseAd:'Watch a short ad to unlock it. It stays unlocked.',
+    unlockChooseBuy:'Buy it once and it stays unlocked.',
+    oneTime:       'Works once, for this try only.',
+    bundleTitle:   'Remove ads + all themes',
+    bundleBody:    'One purchase turns off the optional ad offers and unlocks every theme, now and later.',
+    shareResult:   'Share result'
   };
   /* Copy skins: a game's own voice, layered over the neutral defaults (like token skins for colours). */
   BP.COPY_SKINS = {
@@ -1100,16 +1220,19 @@ html.bp-app, body.bp-app {
     nom:    '<circle cx="24" cy="25" r="16"/><path d="M14 27 Q24 36 34 27" fill="none" stroke="#14202c"/><circle cx="18" cy="20" r="2.5" fill="#14202c" stroke="none"/><circle cx="30" cy="20" r="2.5" fill="#14202c" stroke="none"/>',
     generic:'<circle cx="24" cy="24" r="12" fill="none"/>'
   };
+  /* Only status:'live' games with a pkg appear on the shelf; until one is live the shelf is hidden. */
   BP.GAMES = [
+    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
+    { id: 'pegboard-duel', name: 'Pegboard Duel',      tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
+    { id: 'nom-grid',      name: 'Nom Grid',           tagline: 'Munch the right numbers',  color: '#2f8f9d', glyph: 'nom',     status: 'soon', pkg: '' },
     { id: 'plank-pop',     name: 'Plank Pop',          tagline: 'Unscrew the fun',          color: '#b9824a', glyph: 'plank',   status: 'soon', pkg: '' },
     { id: 'arrow-escape',  name: 'Arrow Escape',       tagline: 'Slide every arrow free',   color: '#2f8f9d', glyph: 'arrow',   status: 'soon', pkg: '' },
     { id: 'orbit-puck',    name: 'Orbit Puck',         tagline: 'Space air hockey',         color: '#5b4fc4', glyph: 'puck',    status: 'soon', pkg: '' },
-    { id: 'drift-gate',    name: 'Drift Gate',         tagline: 'Zero-g team battles',      color: '#1b3556', glyph: 'gate',    status: 'soon', pkg: '' },
     { id: 'bearing-clash', name: 'Bearing Clash',      tagline: 'Fire. Bounce. Score.',     color: '#8a8f98', glyph: 'bearing', status: 'soon', pkg: '' },
-    { id: 'dot-claim',     name: 'Dot Claim',          tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
-    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
-    { id: 'chess-trainer', name: 'Chess Trainer',      tagline: 'Learn openings by playing', color: '#3e7a22', glyph: 'chess',  status: 'soon', pkg: '' },
-    { id: 'nom-grid',      name: 'Nom Grid',           tagline: 'Munch the right numbers',  color: '#2f8f9d', glyph: 'nom',     status: 'soon', pkg: '' },
+    { id: 'reckon',        name: 'Reckon',             tagline: 'A number puzzle a day',    color: '#1f6a75', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'faith-steps',   name: 'Faith Steps',        tagline: 'Learn it one step at a time', color: '#3e7a22', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'nephis-trail',  name: "Nephi's Trail",      tagline: 'A story you climb through', color: '#8a5a2b', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'rang-rumble',   name: 'Rang Rumble',        tagline: 'Throw it, catch it',       color: '#d9534f', glyph: 'generic', status: 'soon', pkg: '' },
     /* held back from the shelf until renamed / store-checked */
     { id: 'block-dude',    name: 'Block Dude clone',   tagline: '', color: '#2f8f9d', glyph: 'blocks',  status: 'soon', pkg: '', promo: false },
     { id: 'double-sum',    name: 'Double Sum 2048',    tagline: '', color: '#e0a75a', glyph: 'sum',     status: 'soon', pkg: '', promo: false },
@@ -1120,21 +1243,40 @@ html.bp-app, body.bp-app {
      BP.iap.setProvider({ purchase(sku, cb), restore(cb), price(sku) }) with the Capacitor billing plugin.
      owned() is cached in the game's Store so the UI works offline; the provider stays the source of truth.
      Same safety rule as ads: native build + no provider = nothing is granted. */
+  BP.BUNDLE_SKU = 'bundle_noads_themes';            // "Remove ads + all themes" (price placeholder until billing is wired)
   BP.iap = {
     provider: null, store: null,
-    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    devFallback: BP.devMode && !BP.isNative(),                 // stand-in "Test purchase" only in dev mode on the web
+    consumables: [],                                           // use-up items (hint packs etc.): never saved as owned
     setProvider: function (p) { this.provider = p; },
     attach: function (store) { this.store = store; },
-    owned: function (sku) { return !!this.store && this.store.get('iap', []).indexOf(sku) >= 0 || (sku !== 'remove_ads' && this.owned('remove_ads') && sku.indexOf('adgated:') === 0); },
-    grant: function (sku) { if (!this.store) return; var o = this.store.get('iap', []); if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
+    /* true when a real purchase can happen: a billing service, or dev mode. Games hide prices otherwise. */
+    available: function () { return !!((this.provider && this.provider.purchase) || this.devFallback); },
+    isConsumable: function (sku) { return this.consumables.indexOf(sku) >= 0 || /^(pack|consumable)[:_]/.test(sku); },
+    ownedRaw: function (sku) { if (!this.store) return false; var o = this.store.get('iap', []); return Array.isArray(o) && o.indexOf(sku) >= 0; },   // a damaged save reads as nothing owned
+    owned: function (sku) {
+      if (this.ownedRaw(sku)) return true;
+      var bundle = this.ownedRaw(BP.BUNDLE_SKU);
+      if (bundle && (sku === 'remove_ads' || sku === 'themes_all' || sku.indexOf('theme:') === 0 || sku.indexOf('skin:') === 0)) return true;
+      return sku !== 'remove_ads' && sku.indexOf('adgated:') === 0 && this.owned('remove_ads');
+    },
+    grant: function (sku) { if (!this.store || this.isConsumable(sku)) return; var o = this.store.get('iap', []); if (!Array.isArray(o)) o = []; if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
     price: function (sku, fallback) { try { return (this.provider && this.provider.price && this.provider.price(sku)) || fallback || ''; } catch (e) { return fallback || ''; } },
-    purchase: function (sku, cb) {
-      var self = this;
-      function done(ok) { if (ok) self.grant(sku); cb(!!ok); }
-      if (this.provider && this.provider.purchase) return this.provider.purchase(sku, done);
-      if (!this.devFallback) return cb(false);
-      ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
-        buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+    /* purchase(sku, cb, {consumable}) — asks the grown-up check first (BP.gate). A use-up item is
+       reported to the provider as consumable (provider.consume(sku) if it has one) and never saved as owned. */
+    purchase: function (sku, cb, opt) {
+      var self = this, cons = !!(opt && opt.consumable) || this.isConsumable(sku);
+      if (cons && this.consumables.indexOf(sku) < 0) this.consumables.push(sku);
+      function done(ok) {
+        if (ok) { self.grant(sku); if (cons && self.provider && self.provider.consume) { try { self.provider.consume(sku); } catch (e) { } } }
+        cb(!!ok);
+      }
+      if (!this.available()) return cb(false);
+      BP.gate(function () {
+        if (self.provider && self.provider.purchase) return self.provider.purchase(sku, done, { consumable: cons });
+        ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev mode stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
+          buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+      }, { reason: 'buy', onCancel: function () { cb(false); } });
     },
     restore: function (cb) {
       var self = this;
@@ -1142,43 +1284,172 @@ html.bp-app, body.bp-app {
       cb(0);
     }
   };
+  /* Money in one place: BP.money.ads() / BP.money.buy() / BP.money.any() say whether to show ad and price UI at all */
+  BP.money = {
+    ads: function () { return BP.ads.available(); },
+    buy: function () { return BP.iap.available(); },
+    any: function () { return BP.ads.available() || BP.iap.available(); }
+  };
+  BP.themesAllOwned = function () { return BP.iap.owned('themes_all'); };
+
+  /* ====================================================================
+     GROWN-UP CHECK — one shared gate before buy screens and outside links.
+     A two-digit times one-digit sum typed in, new numbers each time; 3 misses lock it for 30 s.
+     A pass is remembered for 60 s so "check, then buy" asks once.
+     BP.gate(fn, {reason, onCancel}); BP.current.gate === false turns it off for a 13+ game.
+     ==================================================================== */
+  var gatePassedAt = 0, gateMisses = 0, gateLockUntil = 0;
+  BP.gateOn = function () { return !(BP.current && BP.current.gate === false); };
+  BP.gate = function (fn, o) {
+    o = o || {};
+    if (!BP.gateOn() || Date.now() - gatePassedAt < 60000) { fn(); return; }
+    if (Date.now() < gateLockUntil) { ui.toast('Grown-up check locked for a moment. Try again soon.'); if (o.onCancel) o.onCancel(); return; }
+    return ui.parentGate({ reason: o.reason, onPass: fn, onCancel: o.onCancel });
+  };
+  ui.parentGate = function (o) {
+    o = o || {};
+    var a = 11 + Math.floor(Math.random() * 9), b = 6 + Math.floor(Math.random() * 4), done = false;
+    var why = o.reason === 'buy' ? 'This leads to a purchase.' : o.reason === 'link' ? 'This opens something outside the game.' : 'This part is for grown-ups.';
+    var input = h('input', { class: 'bp-input bp-gate-input', type: 'text', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', 'aria-label': 'Answer', maxlength: '4' });
+    var msg = h('div', { class: 'bp-small', role: 'alert', style: 'min-height:1.2em;color:var(--bp-danger)' });
+    var body = h('div', { class: 'bp-col' }, [
+      h('div', null, [why + ' Ask a grown-up to answer:']),
+      h('div', { class: 'bp-num bp-gate-q', 'aria-label': a + ' times ' + b }, [a + ' \u00d7 ' + b + ' = ?']),
+      input, msg
+    ]);
+    function check() {
+      if (done) return;
+      if (parseInt(input.value, 10) === a * b) { done = true; gateMisses = 0; gatePassedAt = Date.now(); m.close(); if (o.onPass) o.onPass(); return; }
+      gateMisses++;
+      if (gateMisses >= 3) { gateMisses = 0; gateLockUntil = Date.now() + 30000; done = true; m.close(); ui.toast('Not quite. Try again in 30 seconds.'); if (o.onCancel) o.onCancel(); return; }
+      msg.textContent = 'Not quite. Try again.'; input.value = ''; try { input.focus(); } catch (e) { }
+    }
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+    var m = ui.modal({ title: 'Grown-ups only', body: body, dismissable: true, cls: 'bp-modal--gate',
+      onDismiss: function () { if (!done) { done = true; if (o.onCancel) o.onCancel(); } },
+      /* keepOpen: a wrong answer leaves the window up */
+      buttons: [{ label: 'Continue', kind: 'primary', keepOpen: true, onClick: check }, { label: 'Cancel', kind: 'ghost', onClick: function () { done = true; if (o.onCancel) o.onCancel(); } }] });
+    return m;
+  };
+
+  /* ====================================================================
+     SHARE — spoiler-free result text through the phone's share sheet,
+     else copy to the clipboard, else a window with the text to copy.
+     BP.share({title, text}, cb(how)); BP.shareCard({game, label, stars, grid, lines}) -> text
+     ==================================================================== */
+  BP.shareCard = function (o) {
+    o = o || {};
+    var name = o.game || (BP.current && BP.current.name) || 'Blue Pickles';
+    var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], d = new Date();
+    var head = name + ' ' + (o.label || ('daily ' + M[d.getMonth()] + ' ' + d.getDate()));
+    var out = [head];
+    if (o.stars != null) { var st = ''; for (var i = 0; i < 3; i++) st += i < o.stars ? '\u2b50' : '\u2606'; out.push(st); }
+    if (o.grid) out.push(Array.isArray(o.grid) ? o.grid.join('\n') : String(o.grid));
+    (o.lines || []).forEach(function (l) { if (l) out.push(String(l)); });
+    if (o.streak) out.push('Streak: ' + o.streak + (o.streak === 1 ? ' day' : ' days'));
+    return out.join('\n');
+  };
+  BP.share = function (o, cb) {
+    o = o || {}; cb = cb || function () { };
+    var text = String(o.text || '');
+    function copied() { ui.toast('Copied. Paste it to share.'); cb('copy'); }
+    function fallback() {
+      try { if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) { root.navigator.clipboard.writeText(text).then(copied, show); return; } } catch (e) { }
+      show();
+    }
+    function show() {
+      var ta = h('textarea', { class: 'bp-textarea', rows: String(Math.min(8, text.split('\n').length + 1)), readonly: true, 'aria-label': 'Result to copy' });
+      ta.value = text;
+      ui.modal({ title: 'Share your result', body: h('div', { class: 'bp-col' }, [h('div', null, ['Copy this and paste it in a message.']), ta]), dismissable: true, buttons: [{ label: 'Done', kind: 'primary' }] });
+      setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) { } }, 50);
+      cb('show');
+    }
+    try {
+      var cap = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.Share;
+      if (cap && cap.share) { cap.share({ title: o.title || '', text: text, dialogTitle: o.title || 'Share' }).then(function () { cb('sheet'); }, function () { cb('cancel'); }); return; }
+    } catch (e) { }
+    try {
+      if (root.navigator && root.navigator.share) { root.navigator.share({ title: o.title || '', text: text }).then(function () { cb('sheet'); }, function (e) { if (e && e.name === 'AbortError') cb('cancel'); else fallback(); }); return; }
+    } catch (e) { }
+    fallback();
+  };
+  ui.shareButton = function (getText, o) {
+    o = o || {};
+    return ui.button(o.label || 'Share result', { kind: o.kind || 'teal', size: o.size, block: o.block, onClick: function () {
+      var t = typeof getText === 'function' ? getText() : getText;
+      BP.share({ title: o.title || ((BP.current && BP.current.name) || 'Blue Pickles'), text: t });
+    } });
+  };
 
   /* The unlock prompt: ad path AND buy path side by side. Ad-free owners skip straight through.
      BP.ui.unlockChoice({ sku, item:'Walnut Bench', price:'$1.99', placement, onUnlock }) */
   ui.unlockChoice = function (o) {
     if (BP.iap.owned(o.sku)) { o.onUnlock('owned'); return; }
+    var canAd = BP.ads.available() && !BP.iap.owned('remove_ads'), canBuy = BP.iap.available();
+    if (!canAd && !canBuy) { ui.toast(BP.say('unlockLater')); if (o.onUnavailable) o.onUnavailable(); return null; }
     var buying = false;
     var body = h('div', { class: 'bp-col' }, [
-      h('div', null, [BP.say('unlockChoose')]),
-      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
-      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
-      ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
+      h('div', null, [canAd && canBuy ? BP.say('unlockChoose') : canAd ? BP.say('unlockChooseAd') : BP.say('unlockChooseBuy')]),
+      canAd ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
+      canAd && canBuy ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
+      canBuy ? ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
         if (buying) return; buying = true;                  // one purchase flow at a time
         BP.iap.purchase(o.sku, function (ok) { buying = false; if (ok) { modal.close(); BP.sfx.play('unlock'); ui.toast(BP.say('owned')); o.onUnlock('buy'); } else ui.toast(BP.say('buyFail')); });
-      } }),
-      h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')])
+      } }) : null,
+      canBuy ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')]) : null
     ]);
-    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: 'happy', body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
+    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: o.mascot === undefined ? 'happy' : o.mascot, body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
     return modal;
+  };
+
+  /* "Remove ads + all themes" bundle card. Hidden when no billing service is plugged in (no fake prices),
+     or once it is owned. BP.ui.bundleOffer(container, {price:'$3.99', onChange}) */
+  ui.bundleOffer = function (container, o) {
+    o = o || {};
+    if (!BP.iap.available() || BP.iap.ownedRaw(BP.BUNDLE_SKU)) return null;
+    var busy = false;
+    var card = h('div', { class: 'bp-card bp-bundle' }, [
+      h('div', { class: 'bp-h3' }, [BP.say('bundleTitle')]),
+      h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('bundleBody')]),
+      ui.button(BP.say('buyUnlock', { price: BP.iap.price(BP.BUNDLE_SKU, o.price || '$3.99') }).trim(), { kind: 'gold', block: true, onClick: function () {
+        if (busy) return; busy = true;
+        BP.iap.purchase(BP.BUNDLE_SKU, function (ok) {
+          busy = false;
+          if (ok) { BP.sfx.play('unlock'); ui.toast(BP.say('owned')); if (card.parentNode) card.parentNode.removeChild(card); if (o.onChange) o.onChange(); }
+          else ui.toast(BP.say('buyFail'));
+        });
+      } })
+    ]);
+    if (container) container.appendChild(card);
+    return card;
   };
 
   /* Store/settings rows: "Remove ads" + "Restore purchases" + disclosure line */
   ui.storeRows = function (container, o) {
     o = o || {};
     var wrap = h('div', { class: 'bp-col' });
-    if (!BP.iap.owned('remove_ads')) {
-      wrap.appendChild(h('div', { class: 'bp-card' }, [
-        h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
-        h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
-        ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
-          BP.iap.purchase('remove_ads', function (ok) { ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
-        } })
-      ]));
+    if (!BP.money.any()) {                                    // nothing to sell or show on this build
+      if (container) container.appendChild(wrap);
+      return wrap;
     }
-    wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
-      BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
-    } }));
-    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
+    if (BP.iap.available()) {
+      if (o.bundle !== false) ui.bundleOffer(wrap, { price: o.bundlePrice, onChange: o.onChange });
+      if (!BP.iap.owned('remove_ads') && BP.ads.available()) {
+        var rbusy = false;
+        wrap.appendChild(h('div', { class: 'bp-card' }, [
+          h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
+          h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
+          ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
+            if (rbusy) return; rbusy = true;
+            BP.iap.purchase('remove_ads', function (ok) { rbusy = false; ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
+          } })
+        ]));
+      }
+      wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
+        BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
+      } }));
+    }
+    if (BP.ads.available()) wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
     wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('adsDisclosure')]));
     if (container) container.appendChild(wrap);
     return wrap;
@@ -1193,18 +1464,24 @@ html.bp-app, body.bp-app {
     });
   };
 
-  BP.openUrl = function (url) {
+  /* Every outside link (store page, email, web) goes through the grown-up check first. */
+  BP.openUrl = function (url, opt) {
+    opt = opt || {};
+    if (!opt.noGate) { BP.gate(function () { BP.openUrl(url, { noGate: true, onOpen: opt.onOpen }); }, { reason: 'link', onCancel: opt.onCancel }); return; }
+    if (opt.onOpen) { try { opt.onOpen(); } catch (e) { } }
     try { if (root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()) { root.open(url, '_system'); return; } } catch (e) { }
     root.open(url, '_blank');
   };
 
-  /* "More from the Workshop" shelf. Skips the current game and promo:false entries. */
+  /* "More from Blue Pickles" shelf. Live games only (skips the current game and promo:false entries). */
   ui.moreGames = function (container, o) {
     o = o || {};
     var cur = o.current || (BP.current && BP.current.id);
+    var live = BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false && g.status === 'live' && g.pkg; });
+    if (!live.length && !o.showSoon) return null;            // hidden until another game is on the store
     var wrap = h('div', { class: 'bp-shelf-wrap' }, [h('div', { class: 'bp-h3', style: 'padding:0 16px 8px' }, [BP.say('moreTitle')])]);
     var shelf = h('div', { class: 'bp-shelf' });
-    BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }).forEach(function (g) {
+    (o.showSoon ? BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }) : live).forEach(function (g) {
       var live = g.status === 'live' && g.pkg;
       var tile = h('button', { class: 'bp-tile', type: 'button', 'aria-label': g.name + (live ? '' : ', coming soon') }, [
         ui.gameIcon(g, 64),
@@ -1248,8 +1525,8 @@ html.bp-app, body.bp-app {
     var info = '\n\n---\n' + (c.name || '') + ' v' + (c.version || '?') + ' · kit ' + BP.version + ' · ' + ((root.navigator && root.navigator.userAgent) || '').slice(0, 110);
     var full = text + info, to = BP.studioInfo.feedbackEmail;
     if (to) {
-      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full));
-      ui.toast(BP.say('feedbackThanks'));
+      /* thank the player only once the grown-up check has passed and the email app is opening */
+      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full), { onOpen: function () { ui.toast(BP.say('feedbackThanks')); } });
     } else {
       try { root.navigator.clipboard.writeText(subject + '\n\n' + full); ui.toast('Copied. Set BP.studioInfo.feedbackEmail to send directly.'); }
       catch (e) { ui.toast('Set BP.studioInfo.feedbackEmail to enable sending'); }
@@ -1273,13 +1550,14 @@ html.bp-app, body.bp-app {
     var f = h('div', { class: 'bp-footer' });
     if (o.shelf !== false) ui.moreGames(f);
     f.appendChild(h('div', { class: 'bp-row bp-center' }, [ui.feedbackButton(), ui.rateButton()]));
-    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + ' · ' + BP.say('noForcedAds')]));
+    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + (BP.ads.available() ? ' · ' + BP.say('noForcedAds') : '')]));
     if (container) container.appendChild(f);
     return f;
   };
 
   /* call once at startup: adds .bp-app, applies theme/skin, records which game this is.
-     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'}) */
+     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'})
+     Add gate:false for a 13+ game that needs no grown-up check. */
   BP.init = function (store, info) {
     var d = root.document;
     BP.current = info || BP.current || {};
@@ -1365,7 +1643,9 @@ html.bp-app, body.bp-app {
     }
     function frame(t) {
       raf = 0; if (!on || !cv) return;
-      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+      /* about 24 frames a second is plenty for drifting snow, and spares slow phones */
+      if (last && t - last < 40) { raf = root.requestAnimationFrame(frame); return; }
+      var dt = last ? Math.min(0.08, (t - last) / 1000) : 0.04; last = t;
       var w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.55)';
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i]; f.y += f.s * dt * 3; f.w += dt; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
@@ -2004,14 +2284,21 @@ if (typeof module !== 'undefined') module.exports = Core;
     };
   }
   // Feature switches for the kit parts. Turn things on as they are ready; purchases stay off until release.
-  var FLAG_DEFAULTS = { menuFooter: true, freeLine: true, purchases: false, doubleXp: true, aimHint: true,
+  // 2.2.0 (Dec 22 review): the "watch an ad: aim line for your next match" offer is gone (the aim line is free in
+  // Settings). bundle: "Remove ads + all themes" in Looks; the kit shows it only when billing is really there.
+  var FLAG_DEFAULTS = { menuFooter: true, freeLine: true, purchases: false, doubleXp: true, bundle: true,
     dailyChallenge: false, cosmetics: true, unlockAllVisible: false };
   // Economy: XP per match is multiplied by this. Measured on CPU-vs-CPU games (avg 53 XP per match):
   // level 9 takes about 42 matches at 1 and about 21 at 2. Human play will differ.
   // Saved XP totals are untouched, so existing saves keep their XP (and reach levels sooner). Needs playtesting.
   var XP_SCALE = 2;
-  var kitStore = null, flags = null, kitMenuEls = [], hintNext = false, aimHintMatch = false;
+  var kitStore = null, flags = null, kitMenuEls = [];
   function flagOn(k) { return !!(flags && flags.on(k)); }
+  // 2.2.0: money UI follows the kit (BP.money): no ad buttons or prices unless an ad or billing service is really
+  // there (or dev mode). Ad offers also go away once "Remove ads" (or the bundle) is owned.
+  function adsOn() { return !!(BPK && BPK.money && BPK.money.ads() && !(BPK.iap && BPK.iap.owned && BPK.iap.owned('remove_ads'))); }
+  function buyOn() { return !!(BPK && BPK.money && BPK.money.buy()); }
+  function adFree() { return !!(BPK && BPK.iap && BPK.iap.owned && BPK.iap.owned('remove_ads')); }
   if (BPK) {
     BPK.mascotName = 'Ratchet';                      // working name
     BPK.currency = { name: 'Brass' };                // working name for the in-game currency
@@ -2021,7 +2308,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     };
     kitStore = new BPK.Store('bearing-clash');
     flags = new BPK.Flags(FLAG_DEFAULTS, kitStore);
-    BPK.init(kitStore, { id: 'bearing-clash', name: 'Bearing Clash', version: '2.1.0', pkg: '' });
+    BPK.init(kitStore, { id: 'bearing-clash', name: 'Bearing Clash', version: '2.2.0', pkg: '' });
     if (window.BPT && window.BPT.claimFrost(function () { return looksState().owned.indexOf('frost') >= 0; }, function () { var st = looksState(); st.owned.push('frost'); saveLooks(st); })) setTimeout(function () { BPK.ui.toast('Winter Frost table added. It is yours to keep.'); }, 1500);
   }
 
@@ -2070,8 +2357,9 @@ if (typeof module !== 'undefined') module.exports = Core;
 
   // ---------- geometry of controls (bottom player's frame; the top player is this rotated 180 degrees) ----------
   var PAD = { x: 12, y: 738, w: 206, h: 92 };      // aim bar on the left thumb
-  var POWER = { x: 228, y: 728, w: 120, h: 40 };
-  var FIRE = { x: 228, y: 774, w: 120, h: 56 };
+  // 2.2.0: POWER grew from 40 to 52 tall (about 48 px on a phone), FIRE stays over 48 px
+  var POWER = { x: 228, y: 720, w: 120, h: 52 };
+  var FIRE = { x: 228, y: 776, w: 120, h: 54 };
   var MENU = { x: 38, y: 420, r: 14 };
   // The canvas is 840 tall and as wide as the screen allows (360..520), so wide screens are not left with empty bars.
   function layout() {
@@ -2162,8 +2450,42 @@ if (typeof module !== 'undefined') module.exports = Core;
   function dailyRec() {
     var r = null; try { r = kitStore ? kitStore.get('dailyShot', null) : null; } catch (e) {}
     if (!r || typeof r !== 'object' || typeof r.day !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(r.day)) return null;
-    return { day: r.day, done: r.done === true, stars: [0, 1, 2, 3].indexOf(r.stars) >= 0 ? r.stars : 0 };
+    var out = { day: r.day, done: r.done === true, stars: [0, 1, 2, 3].indexOf(r.stars) >= 0 ? r.stars : 0 };
+    if (typeof r.shots === 'number' && r.shots >= 0 && r.shots < 100) out.shots = Math.floor(r.shots);
+    if (typeof r.pucks === 'number' && r.pucks >= 0 && r.pucks < 10) out.pucks = Math.floor(r.pucks);
+    if (typeof r.of === 'number' && r.of >= 0 && r.of < 10) out.of = Math.floor(r.of);
+    return out;
   }
+  // ---- Daily streak (2.2.0): days in a row with today's scored try played (it counts from the first shot, like
+  // the try itself). Kit store 'dailyStreak' = { count, best, last: 'YYYY-MM-DD' }. Practice never touches it.
+  function dayBefore(key) { var a = key.split('-'), d = new Date(+a[0], +a[1] - 1, +a[2] - 1); return todayKey(d); }
+  function streakRec() {
+    var r = null; try { r = kitStore ? kitStore.get('dailyStreak', null) : null; } catch (e) {}
+    if (!r || typeof r !== 'object' || typeof r.last !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(r.last)) return { count: 0, best: 0, last: '' };
+    var n = function (v) { return typeof v === 'number' && v >= 0 && v < 1e5 ? Math.floor(v) : 0; };
+    return { count: n(r.count), best: Math.max(n(r.best), n(r.count)), last: r.last };
+  }
+  function bumpStreak(key) {
+    var r = streakRec();
+    if (r.last >= key) return r;                       // already counted today (or the clock went back)
+    r.count = r.last === dayBefore(key) ? r.count + 1 : 1; r.best = Math.max(r.best, r.count); r.last = key;
+    try { if (kitStore) kitStore.set('dailyStreak', r); } catch (e) {}
+    return r;
+  }
+  function streakNow() { var r = streakRec(), t = todayKey(); return r.last === t || r.last === dayBefore(t) ? r.count : 0; }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // Share card for today's scored try: stars, shots, streak. Nothing about where the pucks sit.
+  function dailyShareText() {
+    var r = dailyRec(); if (!r || !r.done) return '';
+    var a = r.day.split('-'), label = 'daily ' + MON[(+a[1] || 1) - 1] + ' ' + (+a[2]);
+    var line = r.stars ? r.stars + (r.stars === 1 ? ' star' : ' stars') + (r.shots ? ' in ' + r.shots + (r.shots === 1 ? ' shot' : ' shots') : '')
+      : 'Not cleared' + (r.of ? ' (' + (r.pucks || 0) + ' of ' + r.of + ' pucks in)' : '');
+    var o = { game: 'Bearing Clash', label: label, stars: r.stars, lines: [line], streak: streakNow() };
+    if (BPK && BPK.shareCard) return BPK.shareCard(o);
+    return ['Bearing Clash ' + label, line].concat(o.streak ? ['Streak: ' + o.streak + (o.streak === 1 ? ' day' : ' days')] : []).join('\n');
+  }
+  function shareDaily() { var t = dailyShareText(); if (t && BPK && BPK.share) BPK.share({ title: 'Bearing Clash', text: t }); }
+  function canShareDaily() { var r = dailyRec(); return !!(hasDaily() && r && r.done && r.day === todayKey() && BPK && BPK.share); }
   function saveDaily(r) { try { if (kitStore) kitStore.set('dailyShot', r); } catch (e) {} }
   // Today's try is already used if the record is for today, or for a later date (the phone's clock went back).
   function dailyUsed(key) { var r = dailyRec(); return !!(r && r.day >= key); }
@@ -2268,8 +2590,12 @@ if (typeof module !== 'undefined') module.exports = Core;
   // ---------- overlay ----------
   var el = {
     kick: $('kick'), ttl: $('ttl'), lede: $('lede'), opts: $('opts'), how: $('guide'),
-    go: $('go'), resume: $('resume'), back: $('back'), rowDiff: $('rowDiff'), rowLevel: $('rowLevel'), rowTarget: $('rowTarget'), rowParty: $('rowParty'), tips: $('tipsToggle'), hide: $('hideGuide')
+    go: $('go'), resume: $('resume'), back: $('back'), rowDiff: $('rowDiff'), rowLevel: $('rowLevel'), rowTarget: $('rowTarget'), rowParty: $('rowParty'), tips: $('tipsToggle'), hide: $('hideGuide'),
+    front: $('front'), playCpu: $('playCpu'), playSub: $('playSub'), btnDaily: $('btnDaily'), btnShare: $('btnShare'), btnModes: $('btnModes'), btnSettings: $('btnSettings'), menuBack: $('menuBack')
   };
+  // 2.2.0: the menu has two pages: 'front' (one big Play vs CPU button over the demo) and 'setup' (More ways to play:
+  // Players, Level, People, CPU, First to). Aim line and Sound live in the Settings sheet.
+  var menuPage = 'front', settingsFrom = 'pause';
   var hideGuide = false, guideForced = false;
   try { hideGuide = localStorage.getItem('bearing-clash-hide-guide') === '1'; } catch (e) {}
   el.hide.checked = hideGuide;
@@ -2339,12 +2665,16 @@ if (typeof module !== 'undefined') module.exports = Core;
     if (kind === 'menu' && lockW) resize();   // back to the phone's own width after a puzzle
     if (kind === 'over' && BPK) { ov.hidden = true; if (G.puzzle) showPuzzleResult(); else showResultModal(); return; }
     ov.hidden = false;
-    kitMenuEls.forEach(function (x) { x.style.display = kind === 'menu' ? '' : 'none'; });
+    var front = kind === 'menu' && menuPage === 'front';
+    kitMenuEls.forEach(function (x) { x.style.display = front ? '' : 'none'; });
     var n = names();
+    el.front.hidden = !front;
+    el.go.hidden = front;
+    el.menuBack.hidden = !(kind === 'menu' && !front);
     el.resume.hidden = kind !== 'pause';
     el.back.hidden = kind !== 'over';
-    el.opts.hidden = kind === 'over';
-    var showGuide = (kind === 'menu' && !hideGuide) || (kind !== 'over' && guideForced);
+    el.opts.hidden = kind === 'over' || front;
+    var showGuide = (kind === 'menu' && !front && !hideGuide) || (kind !== 'over' && guideForced);
     el.how.hidden = !showGuide;
     el.tips.hidden = kind === 'over' || showGuide;
     el.lede.hidden = false;
@@ -2371,11 +2701,22 @@ if (typeof module !== 'undefined') module.exports = Core;
       el.go.textContent = 'Rematch';
     }
     syncSegs();
-    setTimeout(function () { (kind === 'pause' ? el.resume : el.go).focus({ preventScroll: true }); }, 0);
+    setTimeout(function () { (kind === 'pause' ? el.resume : front ? el.playCpu : el.go).focus({ preventScroll: true }); }, 0);
   }
   // Menu heading and lede follow the chosen mode, and refresh when a menu button is pressed.
   function menuText() {
     clampLevel();
+    if (menuPage === 'front') {
+      var dk = todayKey(), du = dailyUsed(dk), sn = streakNow();
+      el.kick.textContent = 'Table soccer with steel balls';
+      el.ttl.textContent = 'Bearing Clash';
+      el.lede.textContent = 'Knock either puck through the other goal. Badges: ' + badgeCount() + ' of ' + C.DIFF.length + '.';
+      el.playSub.textContent = 'CPU: ' + (C.DIFF[cfg.diff] ? C.DIFF[cfg.diff].name : '') + ' \u00b7 first to ' + cfg.target;
+      el.btnDaily.hidden = !hasDaily();
+      el.btnDaily.textContent = 'Daily trick shot' + (du ? ' \u2713' : '') + (sn ? ' \u00b7 streak ' + sn : '');
+      el.btnShare.hidden = !canShareDaily();
+      return;
+    }
     if (cfg.mode === 3 && cfg.level === 0 && hasDaily()) {
       var key = todayKey(), B = C.dailyBoard(dayNumber(key)), used = dailyUsed(key);
       el.kick.textContent = 'Puzzle · daily trick shot';
@@ -2383,6 +2724,7 @@ if (typeof module !== 'undefined') module.exports = Core;
       el.lede.textContent = used ? dailyLine(key) + '. You can practise it; a new board comes tomorrow.'
         : 'One scored try a day, and it counts from your first shot. ' + B.par + (B.par === 1 ? ' shot' : ' shots') + ' for 3 stars.';
       el.go.textContent = used ? 'Practise' : 'Start today\u2019s try';
+      el.lede.textContent += streakNow() ? ' Streak: ' + streakNow() + (streakNow() === 1 ? ' day.' : ' days.') : '';
       return;
     }
     var lvl = C.LEVELS[cfg.level - 1];
@@ -2406,7 +2748,9 @@ if (typeof module !== 'undefined') module.exports = Core;
     return { owned: owned, board: board, ball: ball };
   }
   function saveLooks(st) { if (kitStore) kitStore.set('looks', st); }
-  function lookOwned(id, st) { var it = findLook(id); return !!it && ((!it.seasonal && it.lvl <= 1) || st.owned.indexOf(id) >= 0); }
+  // 2.2.0: the "Remove ads + all themes" bundle (or themes_all) owns every look; Winter Frost stays a free winter claim.
+  function themesAll() { return !!(BPK && BPK.themesAllOwned && BPK.themesAllOwned()); }
+  function lookOwned(id, st) { var it = findLook(id); return !!it && ((!it.seasonal && (it.lvl <= 1 || themesAll())) || st.owned.indexOf(id) >= 0); }
   // Level-based unlocks: any look whose XP level has been reached becomes owned. Returns the new names.
   function syncLooks() {
     if (!BPK || !kitStore) return [];
@@ -2444,52 +2788,50 @@ if (typeof module !== 'undefined') module.exports = Core;
         : owned ? BPK.ui.button('Equip', { kind: 'teal', size: 'sm', onClick: once(function () { equipLook(kind, it.id); }) }) : null
     ]);
     if (owned || it.seasonal) return top;
-    var unlock;
-    if (flagOn('purchases')) {
+    var unlock = null;
+    if (flagOn('purchases') && (buyOn() || adsOn())) {
       unlock = BPK.ui.button('Unlock', { size: 'sm', block: true, onClick: once(function () {
         BPK.ui.unlockChoice({ sku: 'look:' + it.id, item: it.name, placement: 'unlock:' + it.id,
           onUnlock: function () { grantLook(it.id); openLooks(); } });
       }) });
-    } else {
+    } else if (adsOn()) {
       unlock = BPK.ui.rewardedButton({ label: 'Watch an ad', placement: 'unlock:' + it.id,
         onReward: function () { grantLook(it.id); openLooks(); } });
     }
+    if (!unlock) return top;
     return BPK.h('div', { class: 'bp-col' }, [top, unlock]);
   }
   function openLooks() {
     if (looksModal) looksModal.close();
     var st = looksState();
-    var kids = [BPK.h('div', { class: 'bp-h3' }, ['Tables'])];
+    var kids = [];
+    if (flagOn('bundle') && BPK.ui.bundleOffer) { var bundle = BPK.ui.bundleOffer(null, { price: '$3.99', onChange: function () { openLooks(); } }); if (bundle) kids.push(bundle); }
+    kids.push(BPK.h('div', { class: 'bp-h3' }, ['Tables']));
     LOOKS.board.forEach(function (it) { kids.push(lookRow(it, 'board', st)); });
     kids.push(BPK.h('div', { class: 'bp-h3' }, ['Bearings']));
     LOOKS.ball.forEach(function (it) { kids.push(lookRow(it, 'ball', st)); });
-    kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, ['Looks unlock as you level up. One ad unlocks one look. Winter Frost is free to claim each winter.']));
+    kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, ['Looks unlock as you level up.' + (adsOn() ? ' One ad unlocks one look.' : '') + ' Winter Frost is free to claim each winter.']));
     if (flagOn('unlockAllVisible')) kids.push(BPK.ui.button('Unlock everything', { kind: 'ghost', block: true, onClick: once(function () {
       BPK.iap.purchase('unlock_all', function (ok) { if (ok) { var s = looksState(); allLooks().forEach(function (it) { if (s.owned.indexOf(it.id) < 0) s.owned.push(it.id); }); saveLooks(s); openLooks(); } });
     }) }));
     looksModal = BPK.ui.modal({ title: 'Looks', body: BPK.h('div', { class: 'bp-col' }, kids), dismissable: true, buttons: [{ label: 'Done', kind: 'ghost' }] });
   }
 
-  // Menu extras from the kit: free-ads line, optional purchases, aim-hint ad, and the shared footer.
+  // Menu extras from the kit: free-ads line (only when ads run), optional purchases, Looks and the shared footer.
   function setupKitMenu() {
     var card = document.querySelector('#ov .card');
     if (!BPK) return;
     syncLooks(); applyLooks();
     if (!card) return;
-    if (flagOn('freeLine')) {
+    if (flagOn('freeLine') && adsOn()) {
       var fl = BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, [BPK.say('freeWithAds') + ' ' + BPK.say('adsExplain')]);
       card.appendChild(fl); kitMenuEls.push(fl);
     }
     if (flagOn('purchases')) {
       kitMenuEls.push(BPK.ui.storeRows(card, { onChange: function () { showOverlay('menu'); } }));
     }
-    if (flagOn('aimHint')) {
-      var hint = BPK.ui.rewardedButton({ label: 'Watch a short ad: aim line on for your next match', placement: 'aim-hint',
-        onReward: function () { hintNext = true; BPK.ui.toast('Aim line is on for your next match.'); } });
-      card.appendChild(hint); kitMenuEls.push(hint);
-    }
     if (flagOn('cosmetics')) {
-      var looksBtn = BPK.ui.button('Looks', { kind: 'ghost', size: 'sm', block: true, onClick: openLooks });
+      var looksBtn = BPK.ui.button('Looks', { kind: 'ghost', block: true, onClick: openLooks });
       card.appendChild(looksBtn); kitMenuEls.push(looksBtn);
     }
     if (flagOn('menuFooter')) kitMenuEls.push(BPK.ui.menuFooter(card, {}));
@@ -2503,7 +2845,7 @@ if (typeof module !== 'undefined') module.exports = Core;
   // CPU and first-to apply from the next match, so the match in play is never changed.
   function settingsRow(label, key, opts) {
     var pills = opts.map(function (o) {
-      var p = BPK.h('button', { class: 'bp-pill' + (String(cfg[key]) === String(o[0]) ? ' on' : ''), type: 'button' }, [o[1]]);
+      var p = BPK.h('button', { class: 'bp-pill' + (String(cfg[key]) === String(o[0]) ? ' on' : ''), type: 'button', style: 'min-height:48px;min-width:48px' }, [o[1]]);
       p.addEventListener('click', function () {
         cfg[key] = Number(o[0]); saveCfg();
         if (key === 'sound') unlockAudio();
@@ -2514,7 +2856,18 @@ if (typeof module !== 'undefined') module.exports = Core;
     });
     return BPK.h('div', { class: 'bp-row bp-wrap', style: 'justify-content:space-between;gap:8px' }, [BPK.h('span', { class: 'bp-h3' }, [label])].concat(pills));
   }
+  // 2.2.0: Settings from the menu (Aim line, Sound). The aim line is free here; nothing about it is sold.
+  function showMenuSettings() {
+    if (!BPK) return;
+    settingsFrom = 'menu';
+    var kids = [settingsRow('Aim line', 'guide', [[1, 'On'], [0, 'Off']]), settingsRow('Sound', 'sound', [[1, 'On'], [0, 'Off']]),
+      BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, ['The aim line shows where your bearings will go.'])];
+    settingsModal = BPK.ui.modal({ title: 'Settings', body: BPK.h('div', { class: 'bp-col' }, kids), dismissable: true,
+      onDismiss: function () { settingsModal = null; },
+      buttons: [{ label: 'Done', kind: 'primary', onClick: function () { settingsModal = null; showOverlay('menu'); } }] });
+  }
   function showSettingsModal() {
+    settingsFrom = 'pause';
     closePauseModal();
     var kids = [settingsRow('Aim line', 'guide', [[1, 'On'], [0, 'Off']]), settingsRow('Sound', 'sound', [[1, 'On'], [0, 'Off']])];
     // Every CPU rung core.js has (Expert and Master included), not just the first three.
@@ -2569,13 +2922,15 @@ if (typeof module !== 'undefined') module.exports = Core;
         [personName(pr.winner) + ' stays on. ' + personName(pr.next) + ', take the ' + (pr.seat === 0 ? 'bottom' : 'top') + ' seat.']));
     }
     // Double XP pays once per match: the button goes away after the first reward.
-    if (earns && flagOn('doubleXp')) {
-      var dblUsed = false, dbl = BPK.ui.rewardedButton({ label: 'Watch an ad for double XP', placement: 'double-xp',
-        onReward: function () {
+    // 2.2.0: shown only when ads really run (BP.money); ad-free owners get the same once-a-match double without an ad.
+    if (earns && flagOn('doubleXp') && (adsOn() || adFree())) {
+      var dblUsed = false, dblReward = function () {
           if (dblUsed) return; dblUsed = true;
           dbl.disabled = true; dbl.hidden = true;
           var a = xp.add(base); syncLooks(); BPK.ui.toast('Double XP! Now level ' + a.level + '.');
-        } });
+        };
+      var dbl = adFree() ? BPK.ui.button('Double XP', { kind: 'gold', block: true, onClick: dblReward })
+        : BPK.ui.rewardedButton({ label: 'Watch an ad for double XP', placement: 'double-xp', onReward: dblReward });
       kids.push(dbl);
     }
     var title = mode === 1 ? (won ? 'You win' : 'CPU wins') : n[G.winner] + ' wins';
@@ -2594,8 +2949,11 @@ if (typeof module !== 'undefined') module.exports = Core;
     kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center' }, [won ? G.used + (G.used === 1 ? ' shot' : ' shots') + ', par ' + G.level.par + '.'
       : G.ownGoal ? 'A puck went into your own goal.' : G.scores[0] + ' of ' + G.target + ' pucks in.']));
     if (G.scored && G.used > 0) {
-      saveDaily({ day: G.dayKey, done: true, stars: stars });
+      saveDaily({ day: G.dayKey, done: true, stars: stars, shots: G.used, pucks: G.scores[0], of: G.target });
       G.scored = false;
+      var sk = bumpStreak(G.dayKey);
+      kids.push(BPK.h('div', { class: 'bp-small', style: 'text-align:center;margin-top:6px' }, ['Streak: ' + sk.count + (sk.count === 1 ? ' day' : ' days') + (sk.best > sk.count ? ' (best ' + sk.best + ')' : '')]));
+      if (BPK.ui.shareButton) kids.push(BPK.ui.shareButton(dailyShareText, { label: 'Share result', block: true, title: 'Bearing Clash' }));
       if (stars) {
         var after = BPK.XP(kitStore).add(stars * DAILY_XP); syncLooks();
         kids.push(BPK.h('div', { class: 'bp-row bp-center', style: 'margin-top:8px' }, [BPK.ui.chip('+' + stars * DAILY_XP + ' XP'), BPK.ui.chip('Level ' + after.level)]));
@@ -2654,7 +3012,6 @@ if (typeof module !== 'undefined') module.exports = Core;
     if (party) { G.partyNames = [personName(party.seats[0]), personName(party.seats[1])]; G.partyMatch = party.played + 1; }
     touchFire = [false, false]; ptrs = {}; toasts = []; tip = null; guideForced = false; fireWas = [false, false]; shotQ = [false, false];
     if (G.puzzle && G.level.tip) tip = { id: 'level', lines: [G.level.name, G.level.tip], t: TIP_T };
-    aimHintMatch = hintNext; hintNext = false;
     ov.hidden = true; view = 'play';
     resize();
   }
@@ -2669,6 +3026,13 @@ if (typeof module !== 'undefined') module.exports = Core;
   });
   // Kick off / Start party from the menu always starts a fresh party; Next match keeps the line going.
   el.go.addEventListener('click', function () { if (view === 'menu') party = null; startGame(); });
+  // 2.2.0 front page
+  el.playCpu.addEventListener('click', function () { cfg.mode = 1; saveCfg(); party = null; startGame(); });
+  el.btnDaily.addEventListener('click', function () { cfg.mode = 3; cfg.level = 0; saveCfg(); menuPage = 'setup'; showOverlay('menu'); });
+  el.btnModes.addEventListener('click', function () { if (cfg.mode === 3 && cfg.level === 0) cfg.level = Math.max(1, Math.min(cfg.unlocked, C.LEVELS.length || 1)); menuPage = 'setup'; showOverlay('menu'); });
+  el.btnSettings.addEventListener('click', showMenuSettings);
+  el.btnShare.addEventListener('click', shareDaily);
+  el.menuBack.addEventListener('click', function () { menuPage = 'front'; guideForced = false; showOverlay('menu'); });
   el.resume.addEventListener('click', resumeGame);
   el.back.addEventListener('click', function () { showOverlay('menu'); });
 
@@ -2683,7 +3047,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     unlockAudio();
     if (view !== 'play') return;
     var pt = loc(e), x = pt[0], y = pt[1];
-    if (Math.hypot(x - MENU.x, y - MENU.y) < 22) { showOverlay('pause'); return; }
+    if (Math.hypot(x - MENU.x, y - MENU.y) < 26) { showOverlay('pause'); return; }   // 2.2.0: 52 wide tap area (was 44)
     for (var i = 0; i < G.players.length; i++) {
       var p = G.players[i];
       if (!p.human) continue;
@@ -2927,7 +3291,7 @@ if (typeof module !== 'undefined') module.exports = Core;
   }
 
   function drawGuide(p, g) {
-    if (!(cfg.guide || aimHintMatch) || !p.human || g.state !== 'play') return;
+    if (!cfg.guide || !p.human || g.state !== 'play') return;
     if (g.puzzle && C.previewShot) { drawPreview(p, g); return; }
     var tx = p.px + Math.cos(p.ang) * (C.BARREL + 4), ty = p.py + Math.sin(p.ang) * (C.BARREL + 4);
     ctx.save();
@@ -3173,7 +3537,7 @@ if (typeof module !== 'undefined') module.exports = Core;
       C.update(G, dt);
       if (G.puzzle && G.used > used0) {
         shotQ = [false, false]; G.players[0].fire = false;
-        if (G.daily && G.scored && used0 === 0) saveDaily({ day: G.dayKey, done: false, stars: 0 });   // the scored try now counts
+        if (G.daily && G.scored && used0 === 0) { saveDaily({ day: G.dayKey, done: false, stars: 0 }); bumpStreak(G.dayKey); }   // the scored try now counts
       }
       checkTips(dt);
       playEvents(G.events);
@@ -3197,12 +3561,13 @@ if (typeof module !== 'undefined') module.exports = Core;
   function isOpen(m) { return !!m && !(typeof m.closed === 'function' ? m.closed() : m.closed); }
   function back() {
     if (isOpen(looksModal)) { looksModal.close(); looksModal = null; return true; }
-    if (isOpen(settingsModal)) { settingsModal.close(); settingsModal = null; showPauseModal(); return true; }
+    if (isOpen(settingsModal)) { settingsModal.close(); settingsModal = null; if (settingsFrom === 'menu') showOverlay('menu'); else showPauseModal(); return true; }
     if (isOpen(pauseModal)) { resumeGame(); return true; }
     if (isOpen(resultModal)) { resultModal.close(); resultModal = null; showOverlay('menu'); return true; }
     if (view === 'play') { showOverlay('pause'); return true; }
     if (view === 'pause' || view === 'over') { if (view === 'pause') resumeGame(); else showOverlay('menu'); return true; }
     if (view === 'menu' && guideForced) { guideForced = false; showOverlay('menu'); return true; }
+    if (view === 'menu' && menuPage === 'setup') { menuPage = 'front'; showOverlay('menu'); return true; }
     return false;
   }
   (function hookBack() {
@@ -3212,7 +3577,8 @@ if (typeof module !== 'undefined') module.exports = Core;
   })();
 
   // test hooks, harmless in the page
-  window.__bc = { showMenu: function () { showOverlay('menu'); }, start: startGame, back: back, state: function () { return { view: view, G: G }; }, cfg: cfg,
+  window.__bc = { showMenu: function () { showOverlay('menu'); }, start: startGame, back: back, state: function () { return { view: view, G: G, menuPage: menuPage }; }, cfg: cfg,
+    el: el, menuSettings: showMenuSettings, shareText: dailyShareText, streak: streakNow, POWER: POWER, FIRE: FIRE, openLooks: openLooks, lookOwned: function (id) { return lookOwned(id, looksState()); },
     tip: function () { return tip; }, party: function () { return party; },
     xp: function () { return kitStore && BPK ? BPK.XP(kitStore).get() : null; },
     looks: { state: looksState, equip: equipLook, open: openLooks, col: COL, tint: ballTint } };

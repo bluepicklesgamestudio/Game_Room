@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--BP:CSS--><style id="bp-ui-css">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.css  v1.1.1
+   Blue Pickles UI kit — bp-ui.css  v1.3.0
    The Workshop look: blueprint backgrounds, pegboard teal, sawdust tan,
    pickle green. Tokens first, components second. No external fonts/assets.
    ========================================================================== */
@@ -193,7 +193,7 @@ html.bp-app, body.bp-app {
 .bp-btn--ghost:active { transform: none; background: var(--bp-line); box-shadow: inset 0 0 0 2px var(--bp-line); }
 
 .bp-btn--lg    { min-height: 60px; padding: 0 30px; font-size: 22px; border-radius: 18px; }
-.bp-btn--sm    { min-height: 38px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
+.bp-btn--sm    { min-height: 48px; padding: 0 14px; font-size: 15px; border-radius: 11px; }
 .bp-btn--block { display: flex; width: 100%; }
 .bp-btn--icon  { width: var(--bp-tap); padding: 0; }
 
@@ -281,16 +281,18 @@ html.bp-app, body.bp-app {
 /* ---------- 11. OVERLAYS: modal, toast, splash ---------- */
 .bp-overlay {
   position: fixed; inset: 0; z-index: 900;
-  display: flex; align-items: center; justify-content: center;
-  padding: 24px;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 24px; padding-top: 64px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;   /* long windows scroll */
   background: rgba(8, 16, 28, .66);
   animation: bp-fade .16s ease both;
 }
-.bp-overlay.bp-out { animation: bp-fade-out .16s ease both; }
+.bp-overlay.bp-out { animation: bp-fade-out .16s ease both; pointer-events: none; }   /* a closing window takes no taps */
 .bp-modal {
   position: relative;
   width: min(100%, 360px);
-  margin-top: 40px;
+  margin: auto;                       /* centred when it fits, scrolls from the top when it doesn't */
+  flex-shrink: 0;
   padding: 52px 20px 20px;
   background: var(--bp-surface);
   border-radius: 22px;
@@ -351,7 +353,7 @@ html.bp-app, body.bp-app {
 .bp-tile-name { font: 800 13px/1.1 var(--bp-font-display); }
 .bp-tile-tag { font-size: 11px; color: var(--bp-muted); line-height: 1.15; }
 .bp-footer { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 20px; }
-.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 38px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
+.bp-pill { appearance: none; border: 2px solid var(--bp-line); background: transparent; color: var(--bp-text); border-radius: 18px; min-height: 48px; padding: 0 16px; font: 800 14px/1 var(--bp-font-display); cursor: pointer; }
 .bp-pill.on { background: var(--bp-accent); color: var(--bp-accent-ink); border-color: var(--bp-accent-dark); }
 .bp-textarea { width: 100%; border-radius: var(--bp-radius-sm); border: 2px solid var(--bp-line); background: var(--bp-bg); color: var(--bp-text); font: 16px/1.35 var(--bp-font); padding: 10px 12px; resize: none; -webkit-user-select: text; user-select: text; }
 .bp-textarea:focus { outline: 3px solid var(--bp-gold); outline-offset: 1px; }
@@ -369,6 +371,15 @@ html.bp-app, body.bp-app {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* v1.3.0: grown-up check, bundle, hidden money UI, focus ring */
+.bp-off, [hidden].bp-btn { display: none !important; }
+.bp-modal:focus { outline: none; }
+.bp-btn:focus-visible, .bp-pill:focus-visible, .bp-lv:focus-visible { outline: 3px solid var(--bp-gold, #f2b632); outline-offset: 2px; }
+.bp-gate-q { font-size: 30px; font-weight: 800; color: var(--bp-text); margin: 6px 0; }
+.bp-input { width: 100%; box-sizing: border-box; min-height: 52px; padding: 8px 14px; font: inherit; font-size: 24px; text-align: center;
+  color: var(--bp-ink, #14202c); background: var(--bp-paper, #fff8e7); border: 3px solid var(--bp-line); border-radius: 14px; }
+.bp-bundle { border: 2px solid var(--bp-gold, #f2b632); }
 
 </style><!--/BP:CSS-->
 <style>
@@ -503,6 +514,13 @@ html.bp-app, body.bp-app {
 .past-st{font-size:11px;color:var(--bp-gold)}
 .pack-grid .bp-levels{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));padding:8px 0;gap:8px}
 .pack-grid .bp-lv{font-size:18px}
+/* 0.13.0 (review Dec 22): the game's own buttons are at least 48 px; one big Play button tops the menu */
+.segbtn{min-height:48px}
+#play-top .bp-btn--icon{width:48px;min-height:48px}
+.skin{min-height:48px}
+.pubar .bp-btn{min-height:48px}
+#btn-play{min-height:68px;font-size:26px}
+#setup-more[hidden]{display:none}
 #rotate-hint{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:24px;background:var(--bp-bg,#123);color:var(--bp-text,#fff);font:600 18px var(--bp-font,sans-serif)}
 @media (orientation:landscape) and (max-height:520px){#rotate-hint{display:flex}}
 </style>
@@ -550,7 +568,7 @@ html.bp-app, body.bp-app {
 
 <!--BP:JS--><script id="bp-ui-js">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.js  v1.1.1   (no dependencies, works offline)
+   Blue Pickles UI kit — bp-ui.js  v1.3.0   (no dependencies, works offline)
    Sections: palette · helpers · storage · flags · progress (wallet/xp/streak/
    badges/daily) · sfx · icons · mascot · ui · ads · skins · theme
    Game code talks to BP.*; BP never touches game rules.
@@ -559,7 +577,17 @@ html.bp-app, body.bp-app {
   'use strict';
 
   var BP = root.BP = root.BP || {};
-  BP.version = '1.1.1';
+  BP.version = '1.3.0';
+  /* Dev mode turns on the stand-in ad and purchase windows ("Ad preview", "Test purchase") for testing.
+     Off by default, so a public web page or an app with no ad/billing service plugged in shows no prices,
+     no ad buttons and no free test rewards. Turn on with ?bpdev=1 in the address, localStorage
+     'bp.devMode' = '1', or BP_DEV = true before the kit loads. */
+  BP.devMode = (function () {
+    try { if (root.BP_DEV === true) return true; } catch (e) { }
+    try { if (/[?&]bpdev=1\b/.test(root.location.search || '')) return true; } catch (e) { }
+    try { return root.localStorage.getItem('bp.devMode') === '1'; } catch (e) { return false; }
+  })();
+  BP.isNative = function () { try { return !!(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()); } catch (e) { return false; } };
   BP.studio = 'Blue Pickles Game Studio';
   BP.mascotName = 'Pip';                       // working name; rename freely
   BP.currency = { name: 'Sawdust' };           // per-game for now (see README)
@@ -605,46 +633,25 @@ html.bp-app, body.bp-app {
   /* ====================================================================
      STORAGE — namespaced, JSON, safe when localStorage is blocked,
      with versioned migrations so old saves keep working.
-     - get() returns the default when the stored value has the wrong type
-       (null, a number where an object was expected, ...), so a bad value
-       can never crash a game.
-     - When a write fails (storage full), the value is kept in memory and
-       get() reads it back first, so the session still works; BP.onStorageFail
-       is called once so a game can warn the player.
      ==================================================================== */
   BP.Store = function (gameId) {
-    var prefix = 'bp.' + gameId + '.', mem = {}, ls = null, warned = false;
+    var prefix = 'bp.' + gameId + '.', mem = {}, ls = null, warned = false;   // BP.onStorageFail(e) is called once if storage fills up
     try { ls = root.localStorage; ls.setItem('__bp', '1'); ls.removeItem('__bp'); } catch (e) { ls = null; }
-    function fits(v, d) {                       // does the stored value have the same shape as the default?
-      if (d == null) return true;
-      if (v == null) return false;
-      if (Array.isArray(d)) return Array.isArray(v);
-      if (typeof d === 'object') return typeof v === 'object' && !Array.isArray(v);
-      return typeof v === typeof d;
-    }
     var api = {
-      persistent: !!ls,
       get: function (k, d) {
         try {
-          var key = prefix + k;
-          var raw = (key in mem) ? mem[key] : (ls ? ls.getItem(key) : null);
-          if (raw == null) return d;
-          var v = JSON.parse(raw);
-          return fits(v, d) ? v : d;
+          /* a value that could not be written to full storage lives in memory: read it first */
+          var raw = (prefix + k) in mem ? mem[prefix + k] : ls ? ls.getItem(prefix + k) : null;
+          return (raw == null) ? d : JSON.parse(raw);
         } catch (e) { return d; }
       },
       set: function (k, v) {
-        var key = prefix + k, s = JSON.stringify(v);
-        if (ls) {
-          try { ls.setItem(key, s); delete mem[key]; }
-          catch (e) {
-            mem[key] = s;
-            if (!warned) { warned = true; try { if (typeof BP.onStorageFail === 'function') BP.onStorageFail(e); } catch (e2) { } }
-          }
-        } else mem[key] = s;
+        var s = JSON.stringify(v);
+        try { if (ls) { ls.setItem(prefix + k, s); delete mem[prefix + k]; } else mem[prefix + k] = s; }
+        catch (e) { mem[prefix + k] = s; if (!warned) { warned = true; try { if (BP.onStorageFail) BP.onStorageFail(e); } catch (x) { } } }
         return v;
       },
-      remove: function (k) { var key = prefix + k; try { if (ls) ls.removeItem(key); } catch (e) { } delete mem[key]; },
+      remove: function (k) { try { if (ls) ls.removeItem(prefix + k); } catch (e) { } delete mem[prefix + k]; },
       update: function (k, fn, d) { return api.set(k, fn(api.get(k, d))); },
       /* steps = { 2: function(store){...}, 3: function(store){...} } — runs each once, in order */
       migrate: function (steps) {
@@ -666,7 +673,6 @@ html.bp-app, body.bp-app {
     var f = {};
     Object.keys(defaults).forEach(function (k) { f[k] = !!defaults[k]; });
     var ov = store ? store.get('flagOverrides', {}) : {};
-    if (!ov || typeof ov !== 'object') ov = {};
     Object.keys(ov).forEach(function (k) { if (k in f) f[k] = !!ov[k]; });
     return {
       on: function (k) { return !!f[k]; },
@@ -710,17 +716,21 @@ html.bp-app, body.bp-app {
 
   BP.XP = function (store) {
     function need(l) { return 100 + (l - 1) * 50; }
-    function clampXp(t) { return (typeof t === 'number' && isFinite(t)) ? Math.min(Math.max(t, 0), 1e7) : 0; }
+    /* XP before level l = 100(l-1) + 25(l-1)(l-2); solved directly so a huge or broken save can't hang the loop */
+    function before(l) { return 100 * (l - 1) + 25 * (l - 1) * (l - 2); }
     function calc(total) {
-      total = clampXp(total);
-      var l = 1, left = total;
-      while (left >= need(l)) { left -= need(l); l++; }
+      total = Number(total); if (!isFinite(total) || total < 0) total = 0;
+      total = Math.min(Math.floor(total), 1e12);
+      var l = Math.max(1, Math.floor((25 + Math.sqrt(625 + 100 * total)) / 50));   // root of 25l^2 + 25l - 50 - total, rounded down
+      while (l > 1 && before(l) > total) l--;
+      while (before(l + 1) <= total) l++;
+      var left = total - before(l);
       return { level: l, into: left, need: need(l), total: total };
     }
     return {
       get: function () { return calc(store.get('xp', 0)); },
       add: function (n) {
-        var cur = clampXp(store.get('xp', 0)), before = calc(cur), t = clampXp(cur + n);
+        var before = calc(store.get('xp', 0)), t = store.get('xp', 0) + n;
         store.set('xp', t);
         var after = calc(t);
         after.leveledUp = after.level > before.level;
@@ -731,17 +741,11 @@ html.bp-app, body.bp-app {
 
   BP.Streak = function (store) {
     var blank = { count: 0, best: 0, last: null };
-    function num(x) { return (typeof x === 'number' && isFinite(x) && x >= 0) ? Math.floor(x) : 0; }
-    function read() {                           // always a fresh, well-formed object
-      var o = store.get('streak', blank);
-      if (!o || typeof o !== 'object') o = blank;
-      return { count: num(o.count), best: num(o.best), last: typeof o.last === 'string' ? o.last : null };
-    }
     return {
-      get: function () { return read(); },
+      get: function () { return store.get('streak', blank); },
       /* call once per app open or per daily-challenge completion */
       touch: function () {
-        var s = read(), today = BP.dayKey();
+        var s = store.get('streak', blank), today = BP.dayKey();
         if (s.last === today) return { count: s.count, best: s.best, isNew: false };
         var y = new Date(); y.setDate(y.getDate() - 1);
         s.count = (s.last === BP.dayKey(y)) ? s.count + 1 : 1;
@@ -762,6 +766,48 @@ html.bp-app, body.bp-app {
         var b = store.get('badges', []);
         if (b.indexOf(id) >= 0) return false;
         b.push(id); store.set('badges', b); return true;
+      }
+    };
+  };
+
+  /* Daily puzzle record: one scored try a day (studio rule), stars per day, a streak of days played.
+     var d = BP.Daily(store); d.played() -> bool; d.record({stars, score}) -> {scored, streak, best}
+     A second call on the same day returns {scored:false} and changes nothing (practice replays never score). */
+  BP.Daily = function (store, key) {
+    key = key || 'daily';
+    function get() {
+      var v = store.get(key, null);
+      if (!v || typeof v !== 'object' || !v.days || typeof v.days !== 'object') v = { days: {}, streak: 0, best: 0, last: null };
+      return v;
+    }
+    function prevDay(k) { var p = k.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() - 1); return BP.dayKey(d); }
+    return {
+      today: function () { return BP.dayKey(); },
+      seed: function (d) { return BP.dailySeed(d); },
+      played: function (day) { return !!get().days[day || BP.dayKey()]; },
+      result: function (day) { return get().days[day || BP.dayKey()] || null; },
+      streak: function () {
+        var v = get(), t = BP.dayKey();
+        var alive = v.last === t || v.last === prevDay(t);
+        return { count: alive ? (v.streak | 0) : 0, best: v.best | 0 };
+      },
+      record: function (r) {
+        var v = get(), t = BP.dayKey();
+        if (v.days[t]) return { scored: false, streak: v.streak | 0, best: v.best | 0, result: v.days[t] };
+        r = r || {};
+        v.days[t] = { stars: Math.max(0, Math.min(3, r.stars | 0)), score: r.score == null ? null : r.score, win: !!r.win };
+        v.streak = (v.last === prevDay(t)) ? (v.streak | 0) + 1 : 1;
+        v.best = Math.max(v.best | 0, v.streak);
+        v.last = t;
+        var ks = Object.keys(v.days).sort(); while (ks.length > 120) delete v.days[ks.shift()];   // keep the save small
+        store.set(key, v);
+        return { scored: true, streak: v.streak, best: v.best, result: v.days[t] };
+      },
+      /* last n days, oldest first: [{day, stars|null}] for a star calendar */
+      recent: function (n) {
+        var v = get(), out = [], d = new Date();
+        for (var i = 0; i < (n || 7); i++) { var k = BP.dayKey(d); out.unshift({ day: k, stars: v.days[k] ? v.days[k].stars : null }); d.setDate(d.getDate() - 1); }
+        return out;
       }
     };
   };
@@ -834,7 +880,6 @@ html.bp-app, body.bp-app {
   /* ====================================================================
      MASCOT — Pip the pickle in safety goggles. Original art.
      BP.mascot('happy'|'cheer'|'think'|'sad', {size, idle}) -> SVG string
-     A game with its own look sets BP.noMascot = true: modals and the splash then skip Pip.
      ==================================================================== */
   BP.mascot = function (mood, o) {
     o = o || {}; mood = mood || 'happy';
@@ -910,7 +955,7 @@ html.bp-app, body.bp-app {
     var c = h('span', { class: 'bp-chip' + (o.gold ? ' bp-chip--gold' : '') });
     if (o.icon) c.innerHTML = BP.icons[o.icon] || '';
     var t = h('span', null, [String(text)]); c.appendChild(t);
-    c.setText = function (v) { t.textContent = String(v); };
+    c.setText = function (v) { v = String(v); if (t.textContent !== v) t.textContent = v; };   // skip no-op writes (cheaper redraws)
     return c;
   };
 
@@ -922,30 +967,53 @@ html.bp-app, body.bp-app {
     setTimeout(function () { t.remove(); }, ms || 2400);
   };
 
-  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick}], dismissable, cls}) */
+  /* modal({title, body:string|Node, mascot:'cheer', buttons:[{label,kind,onClick,keepOpen}], dismissable, cls}) */
+  var modalSeq = 0;
   ui.modal = function (o) {
     var ov = h('div', { class: 'bp-overlay' });
-    var useMascot = !!o.mascot && !BP.noMascot;
-    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : '') + (o.mascot && !useMascot ? ' bp-modal--plain' : ''), role: 'dialog', 'aria-modal': 'true' });
-    if (useMascot) card.appendChild(h('div', { class: 'bp-modal-mascot', html: BP.mascot(o.mascot, { size: 84 }) }));
-    if (o.title) card.appendChild(h('h2', { class: 'bp-h2' }, [o.title]));
+    var tid = 'bp-modal-t' + (++modalSeq);
+    var card = h('div', { class: 'bp-modal' + (o.cls ? ' ' + o.cls : ''), role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': o.title ? tid : null, 'aria-label': o.title ? null : (o.aria || 'Message'), tabindex: '-1' });
+    if (o.mascot) card.appendChild(h('div', { class: 'bp-modal-mascot', html: BP.mascot(o.mascot, { size: 84 }) }));
+    if (o.title) card.appendChild(h('h2', { class: 'bp-h2', id: tid }, [o.title]));
     if (o.body) {
       var b = h('div', { class: 'bp-modal-body' });
       if (typeof o.body === 'string') b.textContent = o.body; else b.appendChild(o.body);
       card.appendChild(b);
     }
+    var closed = false, opener = root.document.activeElement;
     var api = {
       el: card,
-      close: function () { ov.classList.add('bp-out'); setTimeout(function () { ov.remove(); }, 170); }
+      closed: function () { return closed; },
+      close: function () {
+        if (closed) return; closed = true; ov.classList.add('bp-out');
+        root.document.removeEventListener('keydown', onKey, true);
+        setTimeout(function () { ov.remove(); }, 170);
+        try { if (opener && opener.focus && root.document.body.contains(opener)) opener.focus({ preventScroll: true }); } catch (e) { }
+      }
     };
+    /* Escape closes a dismissable window; Tab stays inside the window (screen readers and keyboards) */
+    function onKey(e) {
+      if (closed) return;
+      if (e.key === 'Escape' && o.dismissable) { e.preventDefault(); api.close(); if (o.onDismiss) o.onDismiss(); return; }
+      if (e.key === 'Tab') {
+        var f = card.querySelectorAll('button,input,textarea,select,a[href],[tabindex]:not([tabindex="-1"])');
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1], a = root.document.activeElement;
+        if (e.shiftKey && (a === first || a === card)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+      }
+    }
     var row = h('div', { class: 'bp-modal-actions' });
     (o.buttons || [{ label: 'OK' }]).forEach(function (bt) {
-      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { api.close(); if (bt.onClick) bt.onClick(); } }));
+      /* one press per window: a fast double tap must not run the action twice */
+      row.appendChild(ui.button(bt.label, { kind: bt.kind, size: bt.size, icon: bt.icon, onClick: function () { if (closed) return; if (!bt.keepOpen) api.close(); if (bt.onClick) bt.onClick(); } }));
     });
     card.appendChild(row);
     ov.appendChild(card);
-    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov) api.close(); });
+    if (o.dismissable) ov.addEventListener('click', function (e) { if (e.target === ov && !closed) { api.close(); if (o.onDismiss) o.onDismiss(); } });
     root.document.body.appendChild(ov);
+    root.document.addEventListener('keydown', onKey, true);
+    try { (card.querySelector('input,textarea') || card).focus({ preventScroll: true }); } catch (e) { }
     return api;
   };
 
@@ -966,14 +1034,14 @@ html.bp-app, body.bp-app {
     if (i.win && i.onNext) buttons.push({ label: 'Next', kind: 'primary', size: 'lg', onClick: i.onNext });
     if (i.onRetry) buttons.push({ label: 'Retry', kind: i.win ? 'teal' : 'primary', size: i.win ? null : 'lg', icon: 'retry', onClick: i.onRetry });
     if (i.onHome) buttons.push({ label: 'Menu', kind: 'ghost', onClick: i.onHome });
-    return ui.modal({ title: i.win ? (i.stars === 3 ? 'Perfect cut!' : 'Nice work!') : 'So close!', mascot: i.win ? 'cheer' : 'sad', body: body, buttons: buttons, cls: 'bp-modal--result' });
+    return ui.modal({ title: i.win ? (i.stars === 3 ? BP.say('perfectTitle') : BP.say('winTitle')) : BP.say('loseTitle'), mascot: i.win ? 'cheer' : 'sad', body: body, buttons: buttons, cls: 'bp-modal--result' });
   };
 
   /* splash({title, tagline, ms, onDone}) — studio sting + game name */
   ui.splash = function (o) {
     o = o || {};
     var s = h('div', { class: 'bp-splash' }, [
-      BP.noMascot ? null : h('div', { html: BP.mascot('happy', { size: 110 }) }),
+      h('div', { html: BP.mascot('happy', { size: 110 }) }),
       BP.logo(),
       o.title ? h('div', { class: 'bp-display' }, [o.title]) : null,
       o.tagline ? h('div', { class: 'bp-sub' }, [o.tagline]) : null
@@ -1035,8 +1103,12 @@ html.bp-app, body.bp-app {
   ui.rewardedButton = function (o) {
     var b = ui.button(o.label || 'Watch ad', { kind: 'gold', block: o.block !== false });
     b.classList.add('bp-btn--reward');
+    if (!BP.ads.available()) { b.hidden = true; b.style.display = 'none'; b.setAttribute('aria-hidden', 'true'); b.classList.add('bp-off'); }
+    var pending = false;                                    // one ad at a time, even on a double tap
     b.addEventListener('click', function () {
+      if (pending) return; pending = true;
       BP.ads.showRewarded(o.placement || 'generic', function (ok) {
+        pending = false;
         if (ok) { BP.sfx.play('unlock'); o.onReward(); } else if (o.onFail) o.onFail(); else ui.toast('No ad available right now');
       });
     });
@@ -1050,14 +1122,16 @@ html.bp-app, body.bp-app {
      ==================================================================== */
   BP.ads = {
     provider: null,
-    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    devFallback: BP.devMode && !BP.isNative(),                 // stand-in "Ad preview" only in dev mode on the web
     setProvider: function (p) { this.provider = p; },
+    /* true when an ad can actually be shown: a real ad service, or dev mode. Games hide ad offers otherwise. */
+    available: function () { return this.enabled !== false && !!((this.provider && this.provider.showRewarded) || this.devFallback); },
     showRewarded: function (placement, cb) {
       if (this.provider && this.provider.showRewarded) return this.provider.showRewarded(placement, function (ok) { cb(!!ok); });
       if (!this.devFallback) return cb(false);                 // production with no SDK: never hand out free rewards
       ui.modal({
         title: 'Ad preview', mascot: 'think',
-        body: 'Dev stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
+        body: 'Dev mode stand-in for a rewarded ad (' + placement + '). Real builds use your ad SDK.',
         buttons: [
           { label: 'Watch (skip)', kind: 'gold', onClick: function () { cb(true); } },
           { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }
@@ -1082,8 +1156,14 @@ html.bp-app, body.bp-app {
     function find(id) { return defs.filter(function (s) { return s.id === id; })[0]; }
     var api = {
       list: function () { return defs; },
-      owned: function (id) { var s = find(id); return !!s && (s.price === 0 || store.get('skinsOwned', []).indexOf(id) >= 0); },
-      unlock: function (id) { var o = store.get('skinsOwned', []); if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
+      owned: function (id) {
+        var s = find(id); if (!s) return false;
+        if (s.price === 0) return true;
+        /* the bundle owns every look except Winter Frost, the free seasonal gift (claimed, never sold) */
+        if (s.id !== 'frost' && !s.gift && BP.themesAllOwned && BP.themesAllOwned()) return true;
+        var o = store.get('skinsOwned', []); return Array.isArray(o) && o.indexOf(id) >= 0;
+      },
+      unlock: function (id) { var o = store.get('skinsOwned', []); if (!Array.isArray(o)) o = []; if (o.indexOf(id) < 0) { o.push(id); store.set('skinsOwned', o); } },
       equipped: function () { return store.get('skin', 'blueprint'); },
       equip: function (id) {
         if (!api.owned(id)) return false;
@@ -1093,6 +1173,7 @@ html.bp-app, body.bp-app {
         var s = find(id || api.equipped()) || defs[0], el = root.document.documentElement;
         defs.forEach(function (d) { Object.keys(d.vars).forEach(function (k) { el.style.removeProperty(k); }); });
         Object.keys(s.vars).forEach(function (k) { el.style.setProperty(k, s.vars[k]); });
+        if (root.BPT && root.BPT.snow) root.BPT.snow.set(!!s.snow);   /* shared themes: Winter Frost snowfall */
       }
     };
     return api;
@@ -1114,33 +1195,34 @@ html.bp-app, body.bp-app {
     webStoreUrl: 'https://play.google.com/store/apps/details?id='
   };
 
-  /* Shared language: same voice in every game. Use BP.say('key', {n: 3}). */
+  /* Shared language: same voice in every game. Use BP.say('key', {n: 3}).
+     Defaults are studio-neutral. Plank Pop's workshop voice is a copy skin: BP.useCopySkin('workshop'). */
   BP.copy = {
-    tagline:       'Small games, built with sawdust.',
+    tagline:       'Small games, made with care.',
     madeBy:        'Made by Blue Pickles Game Studio',
-    winTitle:      ['Nice work!', 'Smooth cut!', 'Nailed it!'],
-    perfectTitle:  'Perfect cut!',
+    winTitle:      ['Nice work!', 'Well played!', 'Nailed it!'],
+    perfectTitle:  'Perfect!',
     loseTitle:     'So close!',
-    hintAsk:       'Need a hand? Pip can show the next move.',
+    hintAsk:       'Need a hand? Tap Hint to see the next move.',
     hintAd:        'Watch a short ad for a hint',
     reviveAd:      'Watch a short ad for an extra life',
     unlockAd:      'Watch a short ad to unlock',
     adFail:        'No ad available right now. Try again soon.',
     streak:        '{n} day streak',
-    streakLost:    'Streak reset. Fresh sawdust, fresh start!',
+    streakLost:    'Streak reset. Fresh start!',
     levelUp:       'Level up! You are now level {n}.',
-    comingSoon:    'Coming soon to the workshop!',
-    moreTitle:     'More from the Workshop',
-    feedbackTitle: 'Tell Pip what you think',
+    comingSoon:    'Coming soon!',
+    moreTitle:     'More from Blue Pickles',
+    feedbackTitle: 'Tell us what you think',
     feedbackBody:  'Found a bug? Got an idea? We read every note.',
-    feedbackThanks:'Thanks! Your note is on the workbench.',
+    feedbackThanks:'Thanks! Your note is on its way.',
     rateAsk:       'Enjoying it? A quick rating helps a small studio a lot.',
     noForcedAds:   'Ads are always optional here.',
     /* ads + purchases: free to play, supported by optional ads, buy to skip the wait */
     freeWithAds:   'Free to play, supported by optional ads.',
     adsExplain:    'Watching an ad is always your choice. Ads never interrupt a level.',
     unlockTitle:   'Unlock {item}',
-    unlockChoose:  'Watch a short ad or buy it to keep it forever.',
+    unlockChoose:  'Watch a short ad or buy it. Either way it stays unlocked.',
     unlockOr:      'or',
     buyUnlock:     'Buy for {price}',
     adUnlock:      'Watch ad to unlock',
@@ -1154,7 +1236,33 @@ html.bp-app, body.bp-app {
     restoreDone:   'Purchases restored.',
     restoreNone:   'No purchases found on this account.',
     buyFail:       'Purchase did not go through. You were not charged.',
-    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.'
+    adsDisclosure: 'This game shows optional rewarded ads and offers optional purchases. Prices and ad content come from Google Play.',
+    unlockLater:   'Unlocks open in a later version. Keep playing to earn more!',
+    unlockChooseAd:'Watch a short ad to unlock it. It stays unlocked.',
+    unlockChooseBuy:'Buy it once and it stays unlocked.',
+    oneTime:       'Works once, for this try only.',
+    bundleTitle:   'Remove ads + all themes',
+    bundleBody:    'One purchase turns off the optional ad offers and unlocks every theme, now and later.',
+    shareResult:   'Share result'
+  };
+  /* Copy skins: a game's own voice, layered over the neutral defaults (like token skins for colours). */
+  BP.COPY_SKINS = {
+    workshop: {                                   // Plank Pop only
+      tagline:       'Small games, built with sawdust.',
+      winTitle:      ['Nice work!', 'Smooth cut!', 'Nailed it!'],
+      perfectTitle:  'Perfect cut!',
+      hintAsk:       'Need a hand? Pip can show the next move.',
+      streakLost:    'Streak reset. Fresh sawdust, fresh start!',
+      comingSoon:    'Coming soon to the workshop!',
+      moreTitle:     'More from the Workshop',
+      feedbackTitle: 'Tell Pip what you think',
+      feedbackThanks:'Thanks! Your note is on the workbench.'
+    }
+  };
+  BP.useCopySkin = function (name) {
+    var sk = BP.COPY_SKINS[name]; if (!sk) return false;
+    Object.keys(sk).forEach(function (k) { BP.copy[k] = sk[k]; });
+    return true;
   };
   BP.say = function (key, vars) {
     var v = BP.copy[key];
@@ -1176,17 +1284,22 @@ html.bp-app, body.bp-app {
     four:   '<circle cx="9" cy="24" r="4.5"/><circle cx="20" cy="24" r="4.5"/><circle cx="31" cy="24" r="4.5"/><circle cx="42" cy="24" r="4.5"/>',
     chess:  '<circle cx="24" cy="13" r="5.5"/><path d="M18 22h12l3 14H15z"/><rect x="12" y="37" width="24" height="5" rx="2"/>',
     sum:    '<text x="24" y="33" font-size="26" font-weight="800" text-anchor="middle" font-family="sans-serif" stroke="none">22</text>',
+    nom:    '<circle cx="24" cy="25" r="16"/><path d="M14 27 Q24 36 34 27" fill="none" stroke="#14202c"/><circle cx="18" cy="20" r="2.5" fill="#14202c" stroke="none"/><circle cx="30" cy="20" r="2.5" fill="#14202c" stroke="none"/>',
     generic:'<circle cx="24" cy="24" r="12" fill="none"/>'
   };
+  /* Only status:'live' games with a pkg appear on the shelf; until one is live the shelf is hidden. */
   BP.GAMES = [
+    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
+    { id: 'pegboard-duel', name: 'Pegboard Duel',      tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
+    { id: 'nom-grid',      name: 'Nom Grid',           tagline: 'Munch the right numbers',  color: '#2f8f9d', glyph: 'nom',     status: 'soon', pkg: '' },
     { id: 'plank-pop',     name: 'Plank Pop',          tagline: 'Unscrew the fun',          color: '#b9824a', glyph: 'plank',   status: 'soon', pkg: '' },
     { id: 'arrow-escape',  name: 'Arrow Escape',       tagline: 'Slide every arrow free',   color: '#2f8f9d', glyph: 'arrow',   status: 'soon', pkg: '' },
     { id: 'orbit-puck',    name: 'Orbit Puck',         tagline: 'Space air hockey',         color: '#5b4fc4', glyph: 'puck',    status: 'soon', pkg: '' },
-    { id: 'drift-gate',    name: 'Drift Gate',         tagline: 'Zero-g team battles',      color: '#1b3556', glyph: 'gate',    status: 'soon', pkg: '' },
     { id: 'bearing-clash', name: 'Bearing Clash',      tagline: 'Fire. Bounce. Score.',     color: '#8a8f98', glyph: 'bearing', status: 'soon', pkg: '' },
-    { id: 'dot-claim',     name: 'Pegboard Duel',          tagline: 'Close the box, claim it',  color: '#d9534f', glyph: 'dots',    status: 'soon', pkg: '' },
-    { id: 'triple-4',      name: 'Triple 4-in-a-Row',  tagline: 'Four in a row, with power-ups', color: '#f2b632', glyph: 'four', status: 'soon', pkg: '' },
-    { id: 'chess-trainer', name: 'Chess Trainer',      tagline: 'Learn openings by playing', color: '#3e7a22', glyph: 'chess',  status: 'soon', pkg: '' },
+    { id: 'reckon',        name: 'Reckon',             tagline: 'A number puzzle a day',    color: '#1f6a75', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'faith-steps',   name: 'Faith Steps',        tagline: 'Learn it one step at a time', color: '#3e7a22', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'nephis-trail',  name: "Nephi's Trail",      tagline: 'A story you climb through', color: '#8a5a2b', glyph: 'generic', status: 'soon', pkg: '' },
+    { id: 'rang-rumble',   name: 'Rang Rumble',        tagline: 'Throw it, catch it',       color: '#d9534f', glyph: 'generic', status: 'soon', pkg: '' },
     /* held back from the shelf until renamed / store-checked */
     { id: 'block-dude',    name: 'Block Dude clone',   tagline: '', color: '#2f8f9d', glyph: 'blocks',  status: 'soon', pkg: '', promo: false },
     { id: 'double-sum',    name: 'Double Sum 2048',    tagline: '', color: '#e0a75a', glyph: 'sum',     status: 'soon', pkg: '', promo: false },
@@ -1197,21 +1310,40 @@ html.bp-app, body.bp-app {
      BP.iap.setProvider({ purchase(sku, cb), restore(cb), price(sku) }) with the Capacitor billing plugin.
      owned() is cached in the game's Store so the UI works offline; the provider stays the source of truth.
      Same safety rule as ads: native build + no provider = nothing is granted. */
+  BP.BUNDLE_SKU = 'bundle_noads_themes';            // "Remove ads + all themes" (price placeholder until billing is wired)
   BP.iap = {
     provider: null, store: null,
-    devFallback: !(root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()),
+    devFallback: BP.devMode && !BP.isNative(),                 // stand-in "Test purchase" only in dev mode on the web
+    consumables: [],                                           // use-up items (hint packs etc.): never saved as owned
     setProvider: function (p) { this.provider = p; },
     attach: function (store) { this.store = store; },
-    owned: function (sku) { return !!this.store && this.store.get('iap', []).indexOf(sku) >= 0 || (sku !== 'remove_ads' && this.owned('remove_ads') && sku.indexOf('adgated:') === 0); },
-    grant: function (sku) { if (!this.store) return; var o = this.store.get('iap', []); if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
+    /* true when a real purchase can happen: a billing service, or dev mode. Games hide prices otherwise. */
+    available: function () { return !!((this.provider && this.provider.purchase) || this.devFallback); },
+    isConsumable: function (sku) { return this.consumables.indexOf(sku) >= 0 || /^(pack|consumable)[:_]/.test(sku); },
+    ownedRaw: function (sku) { if (!this.store) return false; var o = this.store.get('iap', []); return Array.isArray(o) && o.indexOf(sku) >= 0; },   // a damaged save reads as nothing owned
+    owned: function (sku) {
+      if (this.ownedRaw(sku)) return true;
+      var bundle = this.ownedRaw(BP.BUNDLE_SKU);
+      if (bundle && (sku === 'remove_ads' || sku === 'themes_all' || sku.indexOf('theme:') === 0 || sku.indexOf('skin:') === 0)) return true;
+      return sku !== 'remove_ads' && sku.indexOf('adgated:') === 0 && this.owned('remove_ads');
+    },
+    grant: function (sku) { if (!this.store || this.isConsumable(sku)) return; var o = this.store.get('iap', []); if (!Array.isArray(o)) o = []; if (o.indexOf(sku) < 0) { o.push(sku); this.store.set('iap', o); } },
     price: function (sku, fallback) { try { return (this.provider && this.provider.price && this.provider.price(sku)) || fallback || ''; } catch (e) { return fallback || ''; } },
-    purchase: function (sku, cb) {
-      var self = this;
-      function done(ok) { if (ok) self.grant(sku); cb(!!ok); }
-      if (this.provider && this.provider.purchase) return this.provider.purchase(sku, done);
-      if (!this.devFallback) return cb(false);
-      ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
-        buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+    /* purchase(sku, cb, {consumable}) — asks the grown-up check first (BP.gate). A use-up item is
+       reported to the provider as consumable (provider.consume(sku) if it has one) and never saved as owned. */
+    purchase: function (sku, cb, opt) {
+      var self = this, cons = !!(opt && opt.consumable) || this.isConsumable(sku);
+      if (cons && this.consumables.indexOf(sku) < 0) this.consumables.push(sku);
+      function done(ok) {
+        if (ok) { self.grant(sku); if (cons && self.provider && self.provider.consume) { try { self.provider.consume(sku); } catch (e) { } } }
+        cb(!!ok);
+      }
+      if (!this.available()) return cb(false);
+      BP.gate(function () {
+        if (self.provider && self.provider.purchase) return self.provider.purchase(sku, done, { consumable: cons });
+        ui.modal({ title: 'Test purchase', mascot: 'think', body: 'Dev mode stand-in for buying "' + sku + '". Real builds use Google Play Billing.',
+          buttons: [{ label: 'Buy (test)', kind: 'gold', onClick: function () { done(true); } }, { label: 'Cancel', kind: 'ghost', onClick: function () { cb(false); } }] });
+      }, { reason: 'buy', onCancel: function () { cb(false); } });
     },
     restore: function (cb) {
       var self = this;
@@ -1219,41 +1351,172 @@ html.bp-app, body.bp-app {
       cb(0);
     }
   };
+  /* Money in one place: BP.money.ads() / BP.money.buy() / BP.money.any() say whether to show ad and price UI at all */
+  BP.money = {
+    ads: function () { return BP.ads.available(); },
+    buy: function () { return BP.iap.available(); },
+    any: function () { return BP.ads.available() || BP.iap.available(); }
+  };
+  BP.themesAllOwned = function () { return BP.iap.owned('themes_all'); };
+
+  /* ====================================================================
+     GROWN-UP CHECK — one shared gate before buy screens and outside links.
+     A two-digit times one-digit sum typed in, new numbers each time; 3 misses lock it for 30 s.
+     A pass is remembered for 60 s so "check, then buy" asks once.
+     BP.gate(fn, {reason, onCancel}); BP.current.gate === false turns it off for a 13+ game.
+     ==================================================================== */
+  var gatePassedAt = 0, gateMisses = 0, gateLockUntil = 0;
+  BP.gateOn = function () { return !(BP.current && BP.current.gate === false); };
+  BP.gate = function (fn, o) {
+    o = o || {};
+    if (!BP.gateOn() || Date.now() - gatePassedAt < 60000) { fn(); return; }
+    if (Date.now() < gateLockUntil) { ui.toast('Grown-up check locked for a moment. Try again soon.'); if (o.onCancel) o.onCancel(); return; }
+    return ui.parentGate({ reason: o.reason, onPass: fn, onCancel: o.onCancel });
+  };
+  ui.parentGate = function (o) {
+    o = o || {};
+    var a = 11 + Math.floor(Math.random() * 9), b = 6 + Math.floor(Math.random() * 4), done = false;
+    var why = o.reason === 'buy' ? 'This leads to a purchase.' : o.reason === 'link' ? 'This opens something outside the game.' : 'This part is for grown-ups.';
+    var input = h('input', { class: 'bp-input bp-gate-input', type: 'text', inputmode: 'numeric', pattern: '[0-9]*', autocomplete: 'off', 'aria-label': 'Answer', maxlength: '4' });
+    var msg = h('div', { class: 'bp-small', role: 'alert', style: 'min-height:1.2em;color:var(--bp-danger)' });
+    var body = h('div', { class: 'bp-col' }, [
+      h('div', null, [why + ' Ask a grown-up to answer:']),
+      h('div', { class: 'bp-num bp-gate-q', 'aria-label': a + ' times ' + b }, [a + ' \u00d7 ' + b + ' = ?']),
+      input, msg
+    ]);
+    function check() {
+      if (done) return;
+      if (parseInt(input.value, 10) === a * b) { done = true; gateMisses = 0; gatePassedAt = Date.now(); m.close(); if (o.onPass) o.onPass(); return; }
+      gateMisses++;
+      if (gateMisses >= 3) { gateMisses = 0; gateLockUntil = Date.now() + 30000; done = true; m.close(); ui.toast('Not quite. Try again in 30 seconds.'); if (o.onCancel) o.onCancel(); return; }
+      msg.textContent = 'Not quite. Try again.'; input.value = ''; try { input.focus(); } catch (e) { }
+    }
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+    var m = ui.modal({ title: 'Grown-ups only', body: body, dismissable: true, cls: 'bp-modal--gate',
+      onDismiss: function () { if (!done) { done = true; if (o.onCancel) o.onCancel(); } },
+      /* keepOpen: a wrong answer leaves the window up */
+      buttons: [{ label: 'Continue', kind: 'primary', keepOpen: true, onClick: check }, { label: 'Cancel', kind: 'ghost', onClick: function () { done = true; if (o.onCancel) o.onCancel(); } }] });
+    return m;
+  };
+
+  /* ====================================================================
+     SHARE — spoiler-free result text through the phone's share sheet,
+     else copy to the clipboard, else a window with the text to copy.
+     BP.share({title, text}, cb(how)); BP.shareCard({game, label, stars, grid, lines}) -> text
+     ==================================================================== */
+  BP.shareCard = function (o) {
+    o = o || {};
+    var name = o.game || (BP.current && BP.current.name) || 'Blue Pickles';
+    var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], d = new Date();
+    var head = name + ' ' + (o.label || ('daily ' + M[d.getMonth()] + ' ' + d.getDate()));
+    var out = [head];
+    if (o.stars != null) { var st = ''; for (var i = 0; i < 3; i++) st += i < o.stars ? '\u2b50' : '\u2606'; out.push(st); }
+    if (o.grid) out.push(Array.isArray(o.grid) ? o.grid.join('\n') : String(o.grid));
+    (o.lines || []).forEach(function (l) { if (l) out.push(String(l)); });
+    if (o.streak) out.push('Streak: ' + o.streak + (o.streak === 1 ? ' day' : ' days'));
+    return out.join('\n');
+  };
+  BP.share = function (o, cb) {
+    o = o || {}; cb = cb || function () { };
+    var text = String(o.text || '');
+    function copied() { ui.toast('Copied. Paste it to share.'); cb('copy'); }
+    function fallback() {
+      try { if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) { root.navigator.clipboard.writeText(text).then(copied, show); return; } } catch (e) { }
+      show();
+    }
+    function show() {
+      var ta = h('textarea', { class: 'bp-textarea', rows: String(Math.min(8, text.split('\n').length + 1)), readonly: true, 'aria-label': 'Result to copy' });
+      ta.value = text;
+      ui.modal({ title: 'Share your result', body: h('div', { class: 'bp-col' }, [h('div', null, ['Copy this and paste it in a message.']), ta]), dismissable: true, buttons: [{ label: 'Done', kind: 'primary' }] });
+      setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) { } }, 50);
+      cb('show');
+    }
+    try {
+      var cap = root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.Share;
+      if (cap && cap.share) { cap.share({ title: o.title || '', text: text, dialogTitle: o.title || 'Share' }).then(function () { cb('sheet'); }, function () { cb('cancel'); }); return; }
+    } catch (e) { }
+    try {
+      if (root.navigator && root.navigator.share) { root.navigator.share({ title: o.title || '', text: text }).then(function () { cb('sheet'); }, function (e) { if (e && e.name === 'AbortError') cb('cancel'); else fallback(); }); return; }
+    } catch (e) { }
+    fallback();
+  };
+  ui.shareButton = function (getText, o) {
+    o = o || {};
+    return ui.button(o.label || 'Share result', { kind: o.kind || 'teal', size: o.size, block: o.block, onClick: function () {
+      var t = typeof getText === 'function' ? getText() : getText;
+      BP.share({ title: o.title || ((BP.current && BP.current.name) || 'Blue Pickles'), text: t });
+    } });
+  };
 
   /* The unlock prompt: ad path AND buy path side by side. Ad-free owners skip straight through.
      BP.ui.unlockChoice({ sku, item:'Walnut Bench', price:'$1.99', placement, onUnlock }) */
   ui.unlockChoice = function (o) {
     if (BP.iap.owned(o.sku)) { o.onUnlock('owned'); return; }
+    var canAd = BP.ads.available() && !BP.iap.owned('remove_ads'), canBuy = BP.iap.available();
+    if (!canAd && !canBuy) { ui.toast(BP.say('unlockLater')); if (o.onUnavailable) o.onUnavailable(); return null; }
+    var buying = false;
     var body = h('div', { class: 'bp-col' }, [
-      h('div', null, [BP.say('unlockChoose')]),
-      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
-      BP.ads.enabled !== false && !BP.iap.owned('remove_ads') ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
-      ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
-        BP.iap.purchase(o.sku, function (ok) { if (ok) { modal.close(); BP.sfx.play('unlock'); ui.toast(BP.say('owned')); o.onUnlock('buy'); } else ui.toast(BP.say('buyFail')); });
-      } }),
-      h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')])
+      h('div', null, [canAd && canBuy ? BP.say('unlockChoose') : canAd ? BP.say('unlockChooseAd') : BP.say('unlockChooseBuy')]),
+      canAd ? ui.rewardedButton({ label: BP.say('adUnlock'), placement: o.placement || ('unlock:' + o.sku), onReward: function () { modal.close(); o.onUnlock('ad'); } }) : null,
+      canAd && canBuy ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('unlockOr')]) : null,
+      canBuy ? ui.button(BP.say('buyUnlock', { price: BP.iap.price(o.sku, o.price || '') }).replace(/\s+$/, ''), { kind: 'primary', block: true, onClick: function () {
+        if (buying) return; buying = true;                  // one purchase flow at a time
+        BP.iap.purchase(o.sku, function (ok) { buying = false; if (ok) { modal.close(); BP.sfx.play('unlock'); ui.toast(BP.say('owned')); o.onUnlock('buy'); } else ui.toast(BP.say('buyFail')); });
+      } }) : null,
+      canBuy ? h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('supportAsk')]) : null
     ]);
-    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: 'happy', body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
+    var modal = ui.modal({ title: BP.say('unlockTitle', { item: o.item || 'this' }), mascot: o.mascot === undefined ? 'happy' : o.mascot, body: body, dismissable: true, buttons: [{ label: 'Not now', kind: 'ghost' }] });
     return modal;
+  };
+
+  /* "Remove ads + all themes" bundle card. Hidden when no billing service is plugged in (no fake prices),
+     or once it is owned. BP.ui.bundleOffer(container, {price:'$3.99', onChange}) */
+  ui.bundleOffer = function (container, o) {
+    o = o || {};
+    if (!BP.iap.available() || BP.iap.ownedRaw(BP.BUNDLE_SKU)) return null;
+    var busy = false;
+    var card = h('div', { class: 'bp-card bp-bundle' }, [
+      h('div', { class: 'bp-h3' }, [BP.say('bundleTitle')]),
+      h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('bundleBody')]),
+      ui.button(BP.say('buyUnlock', { price: BP.iap.price(BP.BUNDLE_SKU, o.price || '$3.99') }).trim(), { kind: 'gold', block: true, onClick: function () {
+        if (busy) return; busy = true;
+        BP.iap.purchase(BP.BUNDLE_SKU, function (ok) {
+          busy = false;
+          if (ok) { BP.sfx.play('unlock'); ui.toast(BP.say('owned')); if (card.parentNode) card.parentNode.removeChild(card); if (o.onChange) o.onChange(); }
+          else ui.toast(BP.say('buyFail'));
+        });
+      } })
+    ]);
+    if (container) container.appendChild(card);
+    return card;
   };
 
   /* Store/settings rows: "Remove ads" + "Restore purchases" + disclosure line */
   ui.storeRows = function (container, o) {
     o = o || {};
     var wrap = h('div', { class: 'bp-col' });
-    if (!BP.iap.owned('remove_ads')) {
-      wrap.appendChild(h('div', { class: 'bp-card' }, [
-        h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
-        h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
-        ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
-          BP.iap.purchase('remove_ads', function (ok) { ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
-        } })
-      ]));
+    if (!BP.money.any()) {                                    // nothing to sell or show on this build
+      if (container) container.appendChild(wrap);
+      return wrap;
     }
-    wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
-      BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
-    } }));
-    wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
+    if (BP.iap.available()) {
+      if (o.bundle !== false) ui.bundleOffer(wrap, { price: o.bundlePrice, onChange: o.onChange });
+      if (!BP.iap.owned('remove_ads') && BP.ads.available()) {
+        var rbusy = false;
+        wrap.appendChild(h('div', { class: 'bp-card' }, [
+          h('div', { class: 'bp-h3' }, [BP.say('removeAds')]),
+          h('div', { class: 'bp-sub', style: 'margin:4px 0 10px' }, [BP.say('removeAdsBody')]),
+          ui.button(BP.say('buyUnlock', { price: BP.iap.price('remove_ads', o.price || '') }).trim(), { block: true, onClick: function () {
+            if (rbusy) return; rbusy = true;
+            BP.iap.purchase('remove_ads', function (ok) { rbusy = false; ui.toast(ok ? BP.say('owned') : BP.say('buyFail')); if (ok && o.onChange) o.onChange(); });
+          } })
+        ]));
+      }
+      wrap.appendChild(ui.button(BP.say('restore'), { kind: 'ghost', size: 'sm', onClick: function () {
+        BP.iap.restore(function (n) { ui.toast(n ? BP.say('restoreDone') : BP.say('restoreNone')); if (n && o.onChange) o.onChange(); });
+      } }));
+    }
+    if (BP.ads.available()) wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('freeWithAds') + ' ' + BP.say('adsExplain')]));
     wrap.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('adsDisclosure')]));
     if (container) container.appendChild(wrap);
     return wrap;
@@ -1268,18 +1531,24 @@ html.bp-app, body.bp-app {
     });
   };
 
-  BP.openUrl = function (url) {
+  /* Every outside link (store page, email, web) goes through the grown-up check first. */
+  BP.openUrl = function (url, opt) {
+    opt = opt || {};
+    if (!opt.noGate) { BP.gate(function () { BP.openUrl(url, { noGate: true, onOpen: opt.onOpen }); }, { reason: 'link', onCancel: opt.onCancel }); return; }
+    if (opt.onOpen) { try { opt.onOpen(); } catch (e) { } }
     try { if (root.Capacitor && root.Capacitor.isNativePlatform && root.Capacitor.isNativePlatform()) { root.open(url, '_system'); return; } } catch (e) { }
     root.open(url, '_blank');
   };
 
-  /* "More from the Workshop" shelf. Skips the current game and promo:false entries. */
+  /* "More from Blue Pickles" shelf. Live games only (skips the current game and promo:false entries). */
   ui.moreGames = function (container, o) {
     o = o || {};
     var cur = o.current || (BP.current && BP.current.id);
+    var live = BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false && g.status === 'live' && g.pkg; });
+    if (!live.length && !o.showSoon) return null;            // hidden until another game is on the store
     var wrap = h('div', { class: 'bp-shelf-wrap' }, [h('div', { class: 'bp-h3', style: 'padding:0 16px 8px' }, [BP.say('moreTitle')])]);
     var shelf = h('div', { class: 'bp-shelf' });
-    BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }).forEach(function (g) {
+    (o.showSoon ? BP.GAMES.filter(function (g) { return g.id !== cur && g.promo !== false; }) : live).forEach(function (g) {
       var live = g.status === 'live' && g.pkg;
       var tile = h('button', { class: 'bp-tile', type: 'button', 'aria-label': g.name + (live ? '' : ', coming soon') }, [
         ui.gameIcon(g, 64),
@@ -1323,8 +1592,8 @@ html.bp-app, body.bp-app {
     var info = '\n\n---\n' + (c.name || '') + ' v' + (c.version || '?') + ' · kit ' + BP.version + ' · ' + ((root.navigator && root.navigator.userAgent) || '').slice(0, 110);
     var full = text + info, to = BP.studioInfo.feedbackEmail;
     if (to) {
-      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full));
-      ui.toast(BP.say('feedbackThanks'));
+      /* thank the player only once the grown-up check has passed and the email app is opening */
+      BP.openUrl('mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full), { onOpen: function () { ui.toast(BP.say('feedbackThanks')); } });
     } else {
       try { root.navigator.clipboard.writeText(subject + '\n\n' + full); ui.toast('Copied. Set BP.studioInfo.feedbackEmail to send directly.'); }
       catch (e) { ui.toast('Set BP.studioInfo.feedbackEmail to enable sending'); }
@@ -1348,13 +1617,14 @@ html.bp-app, body.bp-app {
     var f = h('div', { class: 'bp-footer' });
     if (o.shelf !== false) ui.moreGames(f);
     f.appendChild(h('div', { class: 'bp-row bp-center' }, [ui.feedbackButton(), ui.rateButton()]));
-    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + ' · ' + BP.say('noForcedAds')]));
+    f.appendChild(h('div', { class: 'bp-small', style: 'text-align:center' }, [BP.say('madeBy') + (BP.ads.available() ? ' · ' + BP.say('noForcedAds') : '')]));
     if (container) container.appendChild(f);
     return f;
   };
 
   /* call once at startup: adds .bp-app, applies theme/skin, records which game this is.
-     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'}) */
+     BP.init(store, {id:'plank-pop', name:'Plank Pop', version:'0.3.0', pkg:'com.bluepickles.plankpop'})
+     Add gate:false for a 13+ game that needs no grown-up check. */
   BP.init = function (store, info) {
     var d = root.document;
     BP.current = info || BP.current || {};
@@ -1440,7 +1710,9 @@ html.bp-app, body.bp-app {
     }
     function frame(t) {
       raf = 0; if (!on || !cv) return;
-      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+      /* about 24 frames a second is plenty for drifting snow, and spares slow phones */
+      if (last && t - last < 40) { raf = root.requestAnimationFrame(frame); return; }
+      var dt = last ? Math.min(0.08, (t - last) / 1000) : 0.04; last = t;
       var w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.55)';
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i]; f.y += f.s * dt * 3; f.w += dt; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
@@ -1480,7 +1752,7 @@ var SHAPES=[{l:'Square',n:'Classic'},{l:'L shape',n:'Corner cut out'},{l:'Holes'
 var LEVEL_NAME={0:'Easy',3:'Learner',1:'Normal',2:'Hard'};
 var CPU_NAMES=['CPU','BOT','AI','HAL'];
 /* 1) CONFIG: every feature sits behind a flag. Flip it here, or call flags.set(name, bool). */
-var GAME_ID='dot-claim',VERSION='0.12.0';
+var GAME_ID='dot-claim',VERSION='0.13.0';
 var CONFIG={
   flags:{
     gold:true,stars:true,eraser:true,slash:true,ghost:true,      /* game features */
@@ -1503,8 +1775,8 @@ var CONFIG={
   beta:true,
   cpuBudgetMs:250,
   learner:{take:0.9,safe:0.95,smart:0.5},   /* Learner CPU: chance to take a free box, to play a safe line, to give away the smallest group at the end */   /* Hard CPU thinking limit per move (ms). Past it the CPU plays its fast heuristic move instead of the exact search. 0 = no limit (tests). */
-  prices:{pack:'$0.99',removeAds:'$2.99',skin:'$0.99',hints:'$1.49',xp:'$1.99',streak:'$0.99',all:'$4.99'},
-  streakSku:'adgated:streak-guard',   /* Streak guard: ad = save one streak, buy = saves it automatically (once a week); Remove ads includes it */
+  prices:{pack:'$0.99',removeAds:'$2.99',skin:'$0.99',hints:'$1.49',xp:'$1.99',all:'$4.99',bundle:'$3.99'},   /* placeholders until Play Billing gives real prices */
+  /* 0.13.0 (review Dec 22): the streak guard is no longer sold. The weekly streak save is free for everyone (studio rule: never sell streak protection). */
   allSku:'unlock_all',   /* Unlock everything: removes ads and opens every ad-gated item */
   xpSku:'adgated:xp2',   /* Double XP after a game: rewarded ad or one-time buy; Remove ads includes it */
   hintSku:'adgated:hints',   /* Remove ads also unlocks it */
@@ -1555,17 +1827,8 @@ function mergeCfg(s){
   return d;
 }
 /* Pegboard Duel has its own look: the Pip mascot and the workshop wording belong to Plank Pop only.
-   This game opts out of the mascot and words the shared kit copy neutrally. */
+   This game opts out of the mascot. (0.13.0: its old BP.copy override matched the kit's neutral defaults, so it is gone.) */
 BP.noMascot=true;
-Object.assign(BP.copy,{
-  tagline:'Small games, made with care.',
-  hintAsk:'Need a hand? Tap Hint to see the next move.',
-  streakLost:'Streak reset. Fresh start!',
-  comingSoon:'Coming soon!',
-  moreTitle:'More from Blue Pickles',
-  feedbackTitle:'Tell us what you think',
-  feedbackThanks:'Thanks! Your note is on its way.'
-});
 /* storage full: the kit keeps working from memory this session, but tell the player once */
 BP.onStorageFail=function(){try{BP.ui.toast('Storage is full. Progress may not be saved.',4500);}catch(_){}};
 /* 2) STORAGE: the old settings key stays as it was. New data (wallet, XP, unlocks) lives in the kit store. */
@@ -1576,6 +1839,12 @@ if(store.get('theme',null)===null){
   try{BP.theme.set(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');}catch(_){}
 }
 var flags=BP.Flags(CONFIG.flags,store);
+/* 0.13.0: an old save that bought the streak guard keeps an automatic save (the same free once-a-week save everyone has,
+   applied without a tap). The purchase record is dropped, so nothing sold is left in the save. */
+(function(){try{var a=store.get('iap',[]);if(Array.isArray(a)&&a.indexOf('adgated:streak-guard')>=0){store.set('iap',a.filter(function(x){return x!=='adgated:streak-guard';}));store.set('streakAuto',true);}}catch(_){}})();
+/* kit 1.3.0: money follows the kit. With no ad or billing service (the public web page, an app with nothing plugged in) and
+   in the closed beta, the extras that would cost an ad or a purchase are simply free, and no price or ad button shows. */
+function freeExtras(){return CONFIG.beta||!BP.money.any();}
 /* 'Unlock everything' counts as Remove ads and as every ad-gated item, while the unlockAll flag is on. It reads the saved list directly so it can't loop. */
 function allOwned(){try{return !!BP.iap.store&&BP.iap.store.get('iap',[]).indexOf(CONFIG.allSku)>=0;}catch(_){return false;}}
 (function(){
@@ -2710,7 +2979,15 @@ function quickSetup(){
   return {n:2,size:1,shape:0,power:true,level:cfg.level,players:[{ini:ini,cpu:false},{ini:'CPU',cpu:true}]};
 }
 function quickNote(){return '4 × 4 against the '+(LEVEL_NAME[cfg.level]||'Normal')+' computer, power-ups on.';}
+/* 0.13.0: what the Play button starts when your last game used your own setup */
+function setupNote(){
+  var ps=cfg.players.slice(0,cfg.n),cpu=ps.filter(function(p){return p.cpu;}).length;
+  var who=cfg.n+' players'+(cpu?' with '+cpu+' '+(LEVEL_NAME[cfg.level]||'Normal')+' computer'+(cpu>1?'s':''):', pass and play');
+  return who+' · '+SIZES[cfg.size].l+(flags.on('boardShapes')&&cfg.shape?' · '+SHAPES[cfg.shape].l:'')+' · power-ups '+(cfg.power?'on':'off')+'.';
+}
+var setupOpen=false;   /* "Change setup" open or closed; closed when the game opens */
 function quickPlay(){
+  try{store.set('lastPlay','quick');}catch(_){}
   unlockAudio();
   startIdx=Math.floor(Math.random()*2);newGame(quickSetup());G.quick=true;showScreen('play');
 }
@@ -3178,7 +3455,7 @@ function startDailyNow(){
   launchPuzzle(pz,'daily');
   if(flags.on('dailyOneTry')&&rec.best>0){G.daily.practice=true;updateUI();BP.ui.toast('Today’s score is in. This try is practice.',2200);}
 }
-function hintIsAd(){return !CONFIG.beta&&!BP.iap.owned(CONFIG.hintSku)&&!BP.iap.owned('remove_ads');}
+function hintIsAd(){return !freeExtras()&&!BP.iap.owned(CONFIG.hintSku)&&!BP.iap.owned('remove_ads');}
 function revealHint(){
   if(!G||!G.daily||G.over||aiBusy||G.players[G.cur].cpu)return;   /* not canInput(): the ad pop-up is still fading out when this runs */
   var sv=solveLine(false);if(!sv)return;
@@ -3201,7 +3478,7 @@ function nn(x){return typeof x==='number'&&isFinite(x)&&x>0?Math.floor(x):0;}
 function dayKeyBack(n){var d=new Date();d.setDate(d.getDate()-n);return BP.dayKey(d);}
 function keyDays(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);}
 
-/* ---------- streak save: one missed day can be bridged once a week (ad or buy; free in the beta) ---------- */
+/* ---------- streak save: one missed day can be bridged once a week, free (0.13.0: never sold; it is earned by a streak of 2+ days) ---------- */
 function streakSaveInfo(){
   if(!flags.on('streakSave')||!flags.on('dailyChallenge'))return null;
   var s=dStreak.get();
@@ -3224,26 +3501,23 @@ function applyStreakSave(count,auto){
   dStore.set('streak',{count:s.count,best:Math.max(s.best,s.count),last:dayKeyBack(1)});
   store.set('streakSavedOn',BP.dayKey());
   BP.sfx.play('unlock');
-  BP.ui.toast(auto?'Streak guard saved your '+count+'-day streak.':'Streak saved! '+count+' days and counting.',3200);
+  BP.ui.toast(auto?'Your weekly streak save kept your '+count+'-day streak.':'Streak saved! '+count+' days and counting.',3200);
   if(!auto)buildMenu();
 }
-/* returns the offer to show as a button, or null (owners of the streak guard are saved automatically) */
+/* returns the offer to show as a button, or null (an old streak-guard buyer is saved automatically, see streakAuto) */
 function streakSaveOffer(){
   var info=streakSaveInfo();if(!info)return null;
-  if(!CONFIG.beta&&BP.iap.owned(CONFIG.streakSku)){applyStreakSave(info.count,true);return null;}
+  if(store.get('streakAuto',false)===true){applyStreakSave(info.count,true);return null;}
   return info;
 }
 function streakSaveBlock(info){
   if(!info)return null;
   var b=BP.ui.button('Save my '+info.count+'-day streak',{kind:'gold',block:true,onClick:function(){
-    if(CONFIG.beta){applyStreakSave(info.count,false);return;}
-    BP.ui.unlockChoice({sku:CONFIG.streakSku,item:'the streak guard',price:CONFIG.prices.streak,placement:'streak:save',onUnlock:function(){
-      var again=streakSaveInfo();if(again)applyStreakSave(again.count,false);else buildMenu();}});
+    var again=streakSaveInfo();if(again)applyStreakSave(again.count,false);else buildMenu();
   }});
   b.id='btn-streak-save';
-  if(!CONFIG.beta)b.classList.add('bp-btn--reward');
   return h('div',{class:'card-col',style:'margin-bottom:8px'},
-    h('p',{class:'note',text:'You missed a day. Save your streak once a week and keep going.'}),b);
+    h('p',{class:'note',text:'You missed a day. Your free streak save (once a week) keeps it going.'}),b);
 }
 
 /* ---------- stats and achievements ---------- */
@@ -3556,34 +3830,20 @@ function buildYouCard(host){
   host.append(h('div',{class:'bp-card card-col',id:'card-you'},h('h2',{class:'lbl',text:'You'}),row));
 }
 function buildUnlockAll(host){
-  if(allOwned())return;
+  if(allOwned()||!BP.money.buy())return;   /* kit 1.3.0: no price without a billing service */
   var b=BP.ui.button(BP.say('buyUnlock',{price:BP.iap.price(CONFIG.allSku,CONFIG.prices.all)}).trim(),{kind:'gold',block:true,onClick:function(){
     BP.iap.purchase(CONFIG.allSku,function(ok){BP.ui.toast(ok?BP.say('owned'):BP.say('buyFail'));if(ok)buildMenu();});
   }});
   b.id='btn-all';
   host.append(h('div',{class:'bp-card card-col',id:'card-all'},h('h2',{class:'lbl',text:BP.say('unlockAll')}),
-    h('p',{class:'note',text:'One purchase removes ads and opens every board, hint, Double XP, the power-up pack and the streak guard.'}),b));
+    h('p',{class:'note',text:'One purchase removes ads and opens every board, hint, Double XP and the power-up pack.'}),b));
 }
-function copyText(text){
-  function fallback(){
-    try{var ta=h('textarea',{style:'position:fixed;opacity:0;top:0;left:0'});ta.value=text;document.body.append(ta);ta.select();
-      var ok=document.execCommand('copy');ta.remove();BP.ui.toast(ok?'Result copied. Paste it anywhere.':'Could not copy. Take a screenshot instead.');}
-    catch(e){BP.ui.toast('Could not copy. Take a screenshot instead.');}
-  }
-  try{
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){BP.ui.toast('Result copied. Paste it anywhere.');},fallback);
-    else fallback();
-  }catch(e){fallback();}
-}
-function shareText(text){
-  try{
-    if(navigator.share){navigator.share({text:text}).catch(function(e){if(!e||e.name!=='AbortError')copyText(text);});return;}
-  }catch(e){}
-  copyText(text);
-}
+/* 0.13.0: sharing goes through the kit (BP.share: the phone's share sheet, including the Capacitor Share plugin in the app,
+   else the clipboard, else a window with the text to copy), so no extra share code is needed here */
+function shareText(text){BP.share({title:'Pegboard Duel',text:text});}
 /* spoiler-free result: stars, score against par, and who got each box */
 function dailyShareText(stars,S){
-  var d=G.daily,when=new Date(d.key+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  var d=G.daily,p=d.key.split('-'),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],when=M[+p[1]-1]+' '+(+p[2]);
   var rows=[],r,c;
   for(r=0;r<G.R;r++){
     var line='';
@@ -3593,12 +3853,13 @@ function dailyShareText(stars,S){
     }
     rows.push(line);
   }
-  return ['Pegboard Duel · Daily '+when+(d.name?' · '+d.name:''),
-    '★'.repeat(stars)+'☆'.repeat(3-stars)+'  '+S+' of '+d.total+' (par '+d.par+')'+(d.hinted?' · hint used':''),
-    rows.join('\n')].concat(flags.on('perfectStreak')&&stars===3&&perfectCount()>=2?['🎯 '+perfectCount()+' perfect days in a row']:[]).join('\n');
+  /* 0.13.0: the kit's share card (stars, a box map that shows who got each box but no lines, score against par, streak) */
+  return BP.shareCard({game:'Pegboard Duel',label:'daily '+when+(d.name?' · '+d.name:''),stars:stars,grid:rows,
+    lines:[S+' of '+d.total+' (par '+d.par+')'+(d.hinted?' · hint used':'')].concat(flags.on('perfectStreak')&&stars===3&&perfectCount()>=2?['🎯 '+perfectCount()+' perfect days in a row']:[]),
+    streak:dailyStreakCount()});
 }
 /* Double XP: a rewarded ad or a one-time buy (Remove ads includes it). Free in the beta, like the hint. */
-function xpAuto(){return flags.on('doubleXp')&&!CONFIG.beta&&(BP.iap.owned(CONFIG.xpSku)||BP.iap.owned('remove_ads'));}
+function xpAuto(){return flags.on('doubleXp')&&!freeExtras()&&(BP.iap.owned(CONFIG.xpSku)||BP.iap.owned('remove_ads'));}
 function xpBoostBtn(xpN,chipRow){
   if(!flags.on('doubleXp')||!xpN||xpAuto())return null;
   var btn=BP.ui.button('Double XP',{kind:'gold',block:true,onClick:function(){
@@ -3606,11 +3867,11 @@ function xpBoostBtn(xpN,chipRow){
       grantRewards(xpN);btn.disabled=true;btn.textContent='XP doubled';
       var chip=chipRow&&chipRow.firstChild;if(chip)chip.textContent='+'+(xpN*2)+' XP';
     }
-    if(CONFIG.beta)apply();
+    if(freeExtras())apply();
     else BP.ui.unlockChoice({sku:CONFIG.xpSku,item:'double XP',price:CONFIG.prices.xp,placement:'xp:double',onUnlock:apply});
   }});
   btn.id='btn-xp2';btn.style.marginTop='10px';
-  if(!CONFIG.beta)btn.classList.add('bp-btn--reward');
+  if(!freeExtras())btn.classList.add('bp-btn--reward');
   return btn;
 }
 function dailyResult(){
@@ -3651,6 +3912,7 @@ function dailyResult(){
   checkAch();
   var dayBest=practice?(late?Math.max(pastBest()[d.key]|0,(function(){var x=store.get('daily',null);return x&&x.key===d.key?x.best|0:0;})()):dailyRec().best):stars;
   var again=late?function(){var k=d.key;G=null;startPast(k);}:function(){startDaily();},shareMsg=dailyShareText(stars,S);
+  if(!practice&&!late&&d.scored&&flags.on('shareResult'))store.set('dailyShare',{key:d.key,text:shareMsg});   /* 0.13.0: the menu's daily card can share today's scored result */
   BP.sfx.play(stars>1?'win':'lose');
   gm({title:stars===3?'Par! Perfect.':(stars===2?'You win!':'Not quite.'),cls:'bp-modal--result',
     body:h('div',null,
@@ -3684,13 +3946,17 @@ function buildDailyCard(host){
     perfRow.append(BP.ui.chip('Perfect days: '+perfectCount()));
     PERF_BADGES.forEach(function(b){if(perfBadgesOwned().indexOf(b.n)>=0)perfRow.append(BP.ui.chip(b.name));});
   }
+  var shr=null,sv=store.get('dailyShare',null);
+  if(flags.on('shareResult')&&rec.best&&sv&&sv.key===BP.dayKey()&&typeof sv.text==='string'&&sv.text){
+    shr=BP.ui.button('Share today’s result',{kind:'ghost',block:true,onClick:function(){shareText(sv.text);}});shr.id='btn-daily-share';
+  }
   host.append(h('div',{class:'bp-card card-col',id:'card-daily'},
     h('h2',{class:'lbl',text:'Daily puzzle'+(dcfg(dowOf(BP.dayKey())).name?' · '+dcfg(dowOf(BP.dayKey())).name:'')}),
     h('div',{class:'daily-row'},h('span',{class:'bp-h3',text:when}),rec.best?BP.ui.stars(rec.best,{size:'sm'}):h('span',{class:'bp-small',text:'Not played yet'})),
     h('p',{class:'note',text:'The same board for everyone, a new one every day. You move first against a perfect opponent. Match par for three stars.'+(flags.on('dailyOneTry')?' Your first finished try each day is the one that counts.':'')}),
     perfRow,
     saveBlock,
-    btn));
+    btn,shr));
 }
 function buildSkinsCard(host){
   if(!flags.on('boardSkins'))return;
@@ -3703,7 +3969,7 @@ function buildSkinsCard(host){
         BP.sfx.play('tap');
         if(open){store.set('boardSkin',sk.id);applySkin();buildMenu();return;}
         if(sk.seasonal){BP.ui.toast('Winter Frost is free to claim each winter, Dec to Feb');return;}
-        if(flags.on('skinsShop')){
+        if(flags.on('skinsShop')&&BP.money.any()){   /* kit 1.3.0: the ad/buy shortcut only when an ad or purchase can happen */
           BP.ui.unlockChoice({sku:'adgated:skin-'+sk.id,item:'the '+sk.name+' board',price:CONFIG.prices.skin,placement:'unlock:skin-'+sk.id,onUnlock:function(){
             var o=ownedSkins();if(o.indexOf(sk.id)<0)o.push(sk.id);store.set('boardOwned',o);
             store.set('boardSkin',sk.id);applySkin();buildMenu();}});
@@ -3731,7 +3997,7 @@ window.PD_REFRESH=function(){
 };
 /* ---------- menu (kit parts) ---------- */
 function ownedSkins(){var o=store.get('boardOwned',[]);return Array.isArray(o)?o:[];}
-function skinUnlocked(sk){if(sk.seasonal)return ownedSkins().indexOf(sk.id)>=0;return sk.lvl<=xp.get().level||ownedSkins().indexOf(sk.id)>=0||BP.iap.owned('adgated:skin-'+sk.id);}   /* iap.owned also covers Restore purchases after a reinstall */
+function skinUnlocked(sk){if(sk.seasonal)return ownedSkins().indexOf(sk.id)>=0;return sk.lvl<=xp.get().level||ownedSkins().indexOf(sk.id)>=0||BP.themesAllOwned()||BP.iap.owned('adgated:skin-'+sk.id);}   /* 0.13.0: the "Remove ads + all themes" bundle opens every board (Winter Frost stays free to claim, never sold) */   /* iap.owned also covers Restore purchases after a reinstall */
 function curSkin(){
   var id=store.get('boardSkin','pegboard'),found=SKINS[0];
   if(flags.on('boardSkins'))SKINS.forEach(function(x){if(x.id===id&&skinUnlocked(x))found=x;});
@@ -3744,7 +4010,7 @@ function applySkin(){
   if(window.BPT){BPT.applyVars(sk.easy?BPT.EASY.vars:sk.seasonal?BPT.FROST.vars:{});BPT.snow.set(!!sk.seasonal);}   /* shared themes restyle the whole page too */
   refreshPal();render();
 }
-function packOwned(){return CONFIG.beta||!!store.get('unlock.pack',false)||BP.iap.owned(CONFIG.packSku);}
+function packOwned(){return freeExtras()||!!store.get('unlock.pack',false)||BP.iap.owned(CONFIG.packSku);}
 function pill(id,label,sub,onClick){
   var kids=[h('span',{class:'a',text:label})];
   if(sub)kids.push(h('span',{class:'b',text:sub}));
@@ -3759,6 +4025,7 @@ function syncSetup(){
   [0,1,2,3].forEach(function(k){var b=$('lv-'+k);if(b)b.setAttribute('aria-pressed',String(cfg.level===k));});
   SHAPES.forEach(function(x,k){var b=$('sh-'+k);if(b)b.setAttribute('aria-pressed',String((cfg.shape|0)===k));});
   var qn=$('quick-note');if(qn)qn.textContent=quickNote();
+  var pn=$('play-note');if(pn)pn.textContent=setupNote();
   /* the level card shows when a computer is playing, and always when the quick game (which uses it) is on */
   $('card-level').hidden=!(qn||cfg.players.slice(0,cfg.n).some(function(p){return p.cpu;}));
   for(var i=0;i<4;i++){
@@ -3788,13 +4055,40 @@ function buildMenu(){
   host.append(h('div',{class:'bp-hud',style:'justify-content:center'},
     BP.ui.chip('Lv '+xp.get().level),
     (flags.on('dailyChallenge')?dailyStreakCount():streak.get().count)>0?BP.ui.chip(BP.say('streak',{n:flags.on('dailyChallenge')?dailyStreakCount():streak.get().count})):null));
-  if(flags.on('quickPlay')&&flags.on('cpuOpponent')){
-    var qb=BP.ui.button('Play vs computer',{size:'lg',block:true,onClick:quickPlay});
+  /* 0.13.0 (review Dec 22): one big Play button at the top. It starts the last setup you used: the one-tap game against the
+     computer (the default), or your own players and board from "Change setup". The setup cards sit behind "Change setup". */
+  var hasQuick=flags.on('quickPlay')&&flags.on('cpuOpponent'),playQuick=hasQuick&&store.get('lastPlay','quick')!=='custom';
+  var pb=BP.ui.button('Play',{size:'lg',block:true,onClick:function(){if(playQuick)quickPlay();else startGame();}});
+  pb.id='btn-play';
+  var playCard=h('div',{id:'card-quick',class:'bp-card card-col'},pb,h('p',{class:'note',id:playQuick?'quick-note':'play-note',text:playQuick?quickNote():setupNote()}));
+  if(hasQuick&&!playQuick){
+    var qb=BP.ui.button('Play vs computer',{kind:'ghost',block:true,onClick:quickPlay});
     qb.id='btn-quick';
-    host.append(h('div',{id:'card-quick',class:'bp-card card-col'},qb,h('p',{class:'note',id:'quick-note',text:quickNote()})));
+    playCard.append(qb,h('p',{class:'note',id:'quick-note',text:quickNote()}));
   }
+  host.append(playCard);
   buildDailyCard(host);
   buildPuzzlesCard(host);
+  if(flags.on('familyNight')&&flags.on('twoPlayer')){   /* family night is a main mode, so it stays on the first screen */
+    var tt=tourGet(),fcard=h('div',{class:'bp-card card-col',id:'card-family'},h('h2',{class:'lbl',text:'Family night'}));
+    var fb=BP.ui.button(tt?'Continue family night (game '+(tt.played+1)+' of '+tt.games+')':'Family night',{kind:'ghost',block:true,onClick:function(){if(tourGet())tourPlay();else startFamilyNight();}});
+    fb.id='btn-family';
+    fcard.append(fb);
+    if(tt){
+      var fe=BP.ui.button('End family night',{kind:'ghost',block:true,onClick:function(){tourEnd();BP.ui.toast('Family night ended.');buildMenu();}});
+      fe.id='btn-family-end';
+      fcard.append(fe);
+    }else fcard.append(h('p',{class:'note',id:'family-note',text:'One game per player, each taking a turn to go first. Most wins takes the trophy. Players, board and level come from Change setup.'}));
+    host.append(fcard);
+  }
+  var setupBtn=BP.ui.button(setupOpen?'Hide setup':'Change setup',{kind:'ghost',block:true,onClick:function(){
+    setupOpen=!setupOpen;more.hidden=!setupOpen;setupBtn.textContent=setupOpen?'Hide setup':'Change setup';setupBtn.setAttribute('aria-expanded',String(setupOpen));
+    if(setupOpen)try{more.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});}catch(_){}
+  }});
+  setupBtn.id='btn-setup';setupBtn.setAttribute('aria-expanded',String(setupOpen));setupBtn.setAttribute('aria-controls','setup-more');
+  host.append(setupBtn);
+  var more=h('div',{id:'setup-more',class:'bp-col'});more.hidden=!setupOpen;
+  host.append(more);
 
   var segN=h('div',{id:'seg-n',class:'seg',role:'group','aria-label':'Number of players'});
   [2,3,4].forEach(function(n){segN.append(pill('n-'+n,String(n),'',function(){cfg.n=n;syncSetup();}));});
@@ -3820,18 +4114,7 @@ function buildMenu(){
     rows.append(row);
   });
   var pcard=h('div',{class:'bp-card card-col'},h('h2',{class:'lbl',text:'Players'}),segN,rows);
-  if(flags.on('familyNight')&&flags.on('twoPlayer')){
-    var tt=tourGet();
-    var fb=BP.ui.button(tt?'Continue family night (game '+(tt.played+1)+' of '+tt.games+')':'Family night',{kind:'ghost',block:true,onClick:function(){if(tourGet())tourPlay();else startFamilyNight();}});
-    fb.id='btn-family';
-    pcard.append(fb);
-    if(tt){
-      var fe=BP.ui.button('End family night',{kind:'ghost',block:true,onClick:function(){tourEnd();BP.ui.toast('Family night ended.');buildMenu();}});
-      fe.id='btn-family-end';
-      pcard.append(fe);
-    }else pcard.append(h('p',{class:'note',id:'family-note',text:'Family night: one game per player, each taking a turn to go first. Most wins takes the trophy.'}));
-  }
-  host.append(pcard);
+  more.append(pcard);
 
   var segL=h('div',{id:'seg-level',class:'seg',role:'group','aria-label':'Computer level'});
   /* shown in order of strength; the ids keep the saved numbers (Learner is 3 so older saves keep their level) */
@@ -3839,15 +4122,15 @@ function buildMenu(){
     var k=L[0];if(k===3&&!flags.on('learnerLevel'))return;
     segL.append(pill('lv-'+k,L[1],L[2],function(){cfg.level=k;syncSetup();}));
   });
-  host.append(h('div',{id:'card-level',class:'bp-card card-col'},h('h2',{class:'lbl',text:'Computer level'}),segL));
+  more.append(h('div',{id:'card-level',class:'bp-card card-col'},h('h2',{class:'lbl',text:'Computer level'}),segL));
 
   var segS=h('div',{id:'seg-size',class:'seg',role:'group','aria-label':'Board size'});
   SIZES.forEach(function(s,k){segS.append(pill('sz-'+k,s.l,s.n,function(){cfg.size=k;syncSetup();}));});
-  host.append(h('div',{class:'bp-card card-col'},h('h2',{class:'lbl',text:'Board size (boxes)'}),segS));
+  more.append(h('div',{class:'bp-card card-col'},h('h2',{class:'lbl',text:'Board size (boxes)'}),segS));
   if(flags.on('boardShapes')){
     var segSh=h('div',{id:'seg-shape',class:'seg',role:'group','aria-label':'Board shape'});
     SHAPES.forEach(function(x,k){segSh.append(pill('sh-'+k,x.l,x.n,function(){cfg.shape=k;syncSetup();}));});
-    host.append(h('div',{class:'bp-card card-col'},h('h2',{class:'lbl',text:'Board shape'}),segSh));
+    more.append(h('div',{class:'bp-card card-col'},h('h2',{class:'lbl',text:'Board shape'}),segSh));
   }
 
   var segP=h('div',{id:'seg-power',class:'seg',role:'group','aria-label':'Power-ups'});
@@ -3860,7 +4143,7 @@ function buildMenu(){
       h('li',null,h('b',{text:'Slash'}),' knocks out an open box so nobody scores it. Your turn ends.'),
       h('li',null,h('b',{text:'Ghost Line'}),' draws a free line and you keep your turn. It can’t close a box or leave one with three sides.')):
     h('p',{class:'note',text:'Gold boxes are worth 2 or 3 points. Close a star box to earn a random power-up (not while you lead by 3 or more). Eraser removes a line. Slash knocks out an open box. Ghost Line draws a free line that can’t close a box or leave one with three sides, and you keep your turn. You can hold two. Eraser and Slash end your turn.'}));
-  if(flags.on('powerupPack')&&(flags.on('purchases')||CONFIG.beta)){
+  if(flags.on('powerupPack')&&(flags.on('purchases')||freeExtras())){
     if(packOwned()){
       pu.append(BP.ui.switchRow({label:'Start with a power-up',checked:store.get('packOn',true),onChange:function(v){store.set('packOn',v);}}));
     }else{
@@ -3874,13 +4157,13 @@ function buildMenu(){
       pu.append(packBtn,h('p',{class:'note',text:'Everyone starts each game holding a random power-up. Watch a short ad or buy it once to keep it.'}));
     }
   }
-  host.append(pu);
-
-  buildSkinsCard(host);
+  more.append(pu);
 
   var start=BP.ui.button('Start game',{size:'lg',block:true,onClick:startGame});
   start.id='btn-start';
-  host.append(start);
+  more.append(start);
+
+  buildSkinsCard(host);
   if(flags.on('tutorial')){
     var how=BP.ui.button('How to play',{kind:'ghost',block:true,onClick:function(){startTutorial(0);}});
     how.id='btn-how';
@@ -3895,7 +4178,7 @@ function buildMenu(){
       var t=v?'light':'dark';BP.theme.set(t);store.set('theme',t);onTheme();
     }})));
 
-  if(flags.on('purchases'))BP.ui.storeRows(host,{price:CONFIG.prices.removeAds,onChange:buildMenu});
+  if(flags.on('purchases'))BP.ui.storeRows(host,{price:CONFIG.prices.removeAds,bundlePrice:CONFIG.prices.bundle,onChange:buildMenu});   /* kit 1.3.0: empty without ads or billing; shows the bundle first */
   if(flags.on('purchases')&&flags.on('unlockAll'))buildUnlockAll(host);
   var anyLive=BP.GAMES.some(function(g){return g.id!==GAME_ID&&g.promo!==false&&g.status==='live'&&g.pkg;});   /* an all "Coming soon" shelf makes the studio look unfinished */
   if(flags.on('crossPromo')||flags.on('feedbackButton'))BP.ui.menuFooter(host,{shelf:flags.on('crossPromo')&&anyLive});
@@ -3939,6 +4222,7 @@ function prepPlayers(){
   else if(!flags.on('twoPlayer'))cfg.players.forEach(function(p,i){p.cpu=i>0;});
 }
 function startGame(){
+  try{store.set('lastPlay','custom');}catch(_){}
   unlockAudio();
   prepPlayers();
   saveCfg();startIdx=Math.floor(Math.random()*cfg.n);newGame();showScreen('play');   /* random starter; a rematch hands the first move to the next player */
