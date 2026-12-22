@@ -1454,7 +1454,7 @@ function totalStars(){return (save.stars||[]).reduce((a,b)=>a+(b||0),0);}
 function shopShips(){return SHIPS.filter(d=>shipState(d.id)!=='off'||save.owned.includes(d.id));}
 
 /* ---------- save data ---------- */
-let save={coins:0,owned:['dart'],sel:'dart',stars:[],best:{survival:0,time:0,target:0},daily:{last:'',done:'',streak:0}};
+let save={coins:0,owned:['dart'],sel:'dart',stars:[],best:{survival:0,time:0,target:0},daily:{last:'',done:'',streak:0,tried:''}};
 let hadSave=false;
 try{const s=JSON.parse(localStorage.getItem('orbitpuck'));if(s&&Array.isArray(s.owned)){save=Object.assign(save,s);hadSave=true;}}catch(e){}
 // v1.5.0: new players start on Easy controls (ship follows your finger); players with a save keep the controls they learned
@@ -1463,7 +1463,7 @@ if(save.controls!=='easy'&&save.controls!=='pilot')save.controls=hadSave?'pilot'
 if(save.cpu!=='easy'&&save.cpu!=='normal'&&save.cpu!=='hard')save.cpu=hadSave?'normal':'easy';
 if(!Array.isArray(save.stars))save.stars=[];
 save.best=Object.assign({survival:0,time:0,target:0},save.best||{});
-save.daily=Object.assign({last:'',done:'',streak:0},save.daily||{});
+save.daily=Object.assign({last:'',done:'',streak:0,tried:''},save.daily||{});
 save.weekly=save.weekly||{};
 sanitizeSave();
 // v1.4.1: a damaged or hand-edited save could hold strings or NaN (string stars made totalStars() concatenate and unlock everything).
@@ -1476,7 +1476,8 @@ function sanitizeSave(){
   if(!save.owned.includes(save.sel))save.sel='dart';
   save.stars=(Array.isArray(save.stars)?save.stars:[]).map(v=>n(v,0,3));
   for(const k of ['survival','time','target'])save.best[k]=n(save.best[k],0);
-  save.daily={last:str(save.daily.last),done:str(save.daily.done),streak:n(save.daily.streak,0)};
+  // v1.8.1: tried = the last day whose one scored daily try was used (won or not)
+  save.daily={last:str(save.daily.last),done:str(save.daily.done),streak:n(save.daily.streak,0),tried:str(save.daily.tried)};
   const wk=(save.weekly&&typeof save.weekly==='object'&&!Array.isArray(save.weekly))?save.weekly:{};
   save.weekly={};
   for(const k in wk){const w=wk[k];if(w&&typeof w==='object')save.weekly[k]={stars:n(w.stars,1,3),touches:n(w.touches,0)};}
@@ -1529,7 +1530,7 @@ let mode='vs',variant='match';
 let score={p:0,c:0},state='menu',stateT=0,msg='',trail=[],matchCoins=0,wave=0,aiSkill=.92;
 let powerup=null,puTimer=300,wall={p:0,c:0},texts=[];
 let barricades=[],bumpers=[],holes=[],targets=[];
-let strandT=0,lastTRound=null,lastTRound0=[],stallT=0,tStage=0,isWeekly=false,level=0,curLevel=null,isDaily=false,touchesUsed=0,touchCD=0,tLim=0,tRound=1,skillWait=0;
+let dailyScored=false,strandT=0,lastTRound=null,lastTRound0=[],stallT=0,tStage=0,isWeekly=false,level=0,curLevel=null,isDaily=false,touchesUsed=0,touchCD=0,tLim=0,tRound=1,skillWait=0;
 let timeLeft=0,timeGoals=0,runDay='',runWeek='';
 function dayBefore(ds){const [y,m,d]=ds.split('-').map(Number);return dateStr(new Date(y,m-1,d-1));}
 let shopI=0,toast='',toastT=0,endInfo=null,buttons=[];
@@ -1681,6 +1682,8 @@ function startSkillLevel(i,daily,weekly){
   // v1.4.4: remember which day/week this puzzle belongs to, so finishing after midnight credits the right one
   runDay=dateStr(new Date());runWeek=weekKey();
   mode='skill';variant='match';isDaily=!!daily;isWeekly=!!weekly;level=i;
+  // v1.8.1 (studio rule, Ryan Nov 27): only the first daily try of the day is scored; later tries that day are practice
+  dailyScored=isDaily&&dailyOpen(runDay);
   curLevel=weekly?genWeekly():daily?genDaily():LEVELS[i];
   const def=daily?SHIPS[dailySeed()%SHIPS.length]:shipDef(save.sel);
   player=mkShip(def,W/2,H-90,-Math.PI/2,def.color);
@@ -1689,6 +1692,9 @@ function startSkillLevel(i,daily,weekly){
   state='play';
 }
 function restartSkill(){startSkillLevel(level,isDaily,isWeekly);}
+function dailyOpen(day){return save.daily.done!==day&&save.daily.tried!==day;}
+function dailyLine(){const d=runDay||dateStr(new Date());return save.daily.done===d?'Today\u2019s daily is solved.':'Today\u2019s scored try is used.';}
+function useDailyTry(){if(isDaily&&dailyScored&&save.daily.tried!==runDay){save.daily.tried=runDay;persist();}}
 function startTarget(){
   mode='target';variant='match';tRound=1;matchCoins=0;
   barricades=[];bumpers=[];holes=[];
@@ -2163,9 +2169,12 @@ function survivalGoal(who){
   }
 }
 // v1.4.3 (Ryan): no extra touch on the weekly puzzle, by ad or purchase, so its fewest-touches score stays fair
+// v1.8.1: no extra touch on the daily either; its one scored try can't be stretched by an ad or a purchase
 function skillFail(text){
   state='end';beep(180,.4,'sawtooth',.1);
-  endInfo={title:text,color:'bad',lines:[],revive:text==='Out of touches'&&!isWeekly?reviveSkill:null,retry:restartSkill,back:()=>{state=isDaily||isWeekly?'menu':'levels';},backLabel:isDaily||isWeekly?'MENU':'LEVELS'};
+  const lines=[];
+  if(isDaily){if(dailyScored){useDailyTry();lines.push('That was today\u2019s scored try.','Replay it for practice. A new puzzle comes tomorrow.');}else lines.push('Practice try. '+dailyLine());}
+  endInfo={title:text,color:'bad',lines,revive:text==='Out of touches'&&!isWeekly&&!isDaily?reviveSkill:null,retryLabel:isDaily?'PRACTICE':null,retry:restartSkill,back:()=>{state=isDaily||isWeekly?'menu':'levels';},backLabel:isDaily||isWeekly?'MENU':'LEVELS'};
 }
 function skillGoal(who){
   if(state!=='play')return;
@@ -2176,7 +2185,8 @@ function skillGoal(who){
   const menuBack=isDaily||isWeekly;
   if(isDaily){
     const today=runDay||dateStr(new Date());
-    if(save.daily.done!==today){
+    if(dailyScored&&save.daily.done!==today){
+      useDailyTry();
       const yest=dayBefore(today); // calendar day, safe across DST changes
       save.daily.streak=save.daily.last===yest?save.daily.streak+1:1;
       save.daily.last=today;save.daily.done=today;
@@ -2188,7 +2198,7 @@ function skillGoal(who){
         else{reward+=sr.coins;lines.push('Streak bonus: +'+sr.coins+' Stardust');}
       }
       save.coins+=reward;xpGain=25;
-    }else lines.push('Already claimed today');
+    }else lines.push('Practice try, no reward. '+dailyLine());
   }else if(isWeekly){
     const key=runWeek||weekKey(),prev=save.weekly[key];
     if(!prev){reward=40;save.coins+=40;xpGain=20;}
@@ -2209,7 +2219,7 @@ function skillGoal(who){
   badge('first-star');if(st===3)badge('perfect');if(isWeekly)badge('weekly');
   if(isDaily&&save.daily.streak>=7)badge('streak7');if(isDaily&&save.daily.streak>=30)badge('streak30');
   persist();beep(660,.4,'sawtooth',.1);buzz(60);state='end';
-  endInfo={title:'GOAL!',color:'ink',stars:st,lines,retry:restartSkill,next,
+  endInfo={title:'GOAL!',color:'ink',stars:st,lines,retry:restartSkill,next,retryLabel:isDaily?'PRACTICE':null,
     back:()=>{state=menuBack?'menu':'levels';},backLabel:menuBack?'MENU':'LEVELS'};
 }
 function limitNow(){return mode==='skill'?curLevel.t+touchBonus:tLim;}
@@ -2321,7 +2331,7 @@ function updateSolo(){
   if(!limited||touchesUsed<limitNow()){
     if(collide(player,puck,player.boost)){
       hitSound(520);
-      if(limited&&touchCD===0){touchesUsed++;touchCD=25;buzz(12);}
+      if(limited&&touchCD===0){touchesUsed++;touchCD=25;buzz(12);if(touchesUsed===1)useDailyTry();}
     }
   }
   stepPuck();
@@ -2448,7 +2458,7 @@ function showScreen(name){
 }
 function drawMenu(){
   buttons=[];
-  const def=shipDef(save.sel),doneToday=save.daily.done===dateStr(new Date());
+  const def=shipDef(save.sel),dToday=dateStr(new Date()),doneToday=save.daily.done===dToday,triedToday=!doneToday&&save.daily.tried===dToday;
   const col=page('Orbit Puck',null,DOM?[BP.ui.chip(String(save.coins),{icon:'star',gold:true}),kxp?BP.ui.chip('Lv '+kxp.get().level):null]:[]);
   if(col)col.appendChild(BP.h('div',{class:'bp-col',style:'align-items:center;text-align:center;gap:2px'},[
     shipCanvas(def,150,96,2.2),
@@ -2458,7 +2468,7 @@ function drawMenu(){
     {f:null,label:'VS CPU',act:()=>startVs('match'),sub:'First to '+WIN+' goals'},
     {f:null,label:'COMPUTER: '+CPU_LEVELS[save.cpu].name.toUpperCase(),act:cycleCpu,sub:'Tap to change: Easy, Normal or Hard',ghost:true},
     {f:'skillShot',label:'SKILL SHOT',act:()=>{state='levels';},sub:'Limited touches, barricades'},
-    {f:'daily',label:'DAILY CHALLENGE',act:()=>startSkillLevel(0,true),sub:doneToday?'Completed today ✓':'New puzzle every day'},
+    {f:'daily',label:'DAILY CHALLENGE',act:()=>startSkillLevel(0,true),sub:doneToday?'Completed today ✓ · replay for practice':triedToday?'Today\u2019s try used · replay for practice':'One scored try a day'},
     {f:'weekly',label:'WEEKLY PUZZLE',act:startWeekly,sub:(()=>{const w=save.weekly[weekKey()];return w?'★'.repeat(w.stars)+' in '+w.touches+' touch'+(w.touches===1?'':'es'):'Hardest puzzle, new each week';})()},
     {f:'modesAny',label:'MORE MODES',act:()=>{state='modes';},sub:'Target, Time Attack, Survival, Obstacles, 2 Players'},
     {f:'hangarAny',label:'HANGAR',act:()=>{shopI=Math.max(0,shopShips().findIndex(d=>d.id===save.sel));state='shop';},sub:'Ships for Stardust'}
@@ -2704,7 +2714,7 @@ function drawGame(){
   if(mode==='skill'||mode==='target'){
     const lim=limitNow();
     ctx.textAlign='left';ctx.fillStyle=CL.muted;ctx.font=fnt(14);
-    ctx.fillText(mode==='target'?'ROUND '+tRound:(isDaily?'DAILY':'LEVEL '+(level+1)),12,46);
+    ctx.fillText(mode==='target'?'ROUND '+tRound:(isDaily?(dailyScored?'DAILY \u00b7 SCORED TRY':'DAILY \u00b7 PRACTICE'):'LEVEL '+(level+1)),12,46);
     ctx.textAlign='right';ctx.font=fnt(20);
     ctx.fillStyle=touchesUsed>=lim-1?CL.danger:CL.text;
     ctx.fillText('TOUCHES '+touchesUsed+'/'+lim,W-12,50);
@@ -2911,7 +2921,7 @@ function syncIap(){
 refreshColors();
 if(DOM){
   kstore=BP.Store('orbit-puck');
-  BP.init(kstore,{id:'orbit-puck',name:'Orbit Puck',version:'1.8.0',pkg:''});
+  BP.init(kstore,{id:'orbit-puck',name:'Orbit Puck',version:'1.8.1',pkg:''});
   kxp=BP.XP(kstore);kbadges=BP.Badges(kstore,BADGES);kskins=BP.Skins(kstore,opSkins());
   if(window.BPT&&BPT.claimFrost(()=>kstore.get('skinsOwned',[]).indexOf('frost')>=0,()=>kskins.unlock('frost')))setTimeout(()=>toastMsg('Winter Frost theme added. It is yours to keep.'),1600);
   kskins.apply();syncSnow();
@@ -2942,7 +2952,7 @@ if(typeof window!=='undefined')window.ORBIT={back:handleBack,pause:pauseGame,res
       get endInfo(){return endInfo;},get msg(){return msg;},get lives(){return lives;},get aiSkill(){return aiSkill;},get aiLvl(){return aiLvl;},cycleCpu,musicTick,get musicOn(){return musicOn;},sfx,get tRound(){return tRound;},reviveSkill,set wave(v){wave=v;},get wave(){return wave;},
       startVs,startTime,startTarget,startSkillLevel,restartCurrent,skillFail,checkTargets,survivalGoal,skillGoal,
       setPuck:(x,y,vx,vy)=>{puck.x=x;puck.y=y;puck.vx=vx||0;puck.vy=vy||0;},
-      setTouches:n=>{touchesUsed=n;},puckPos:()=>({x:puck.x,y:puck.y,vx:puck.vx,vy:puck.vy}),playerPos:()=>player&&{x:player.x,y:player.y},update,draw,sanitizeSave,persist,opSkins,equipSkin,skinOwned}};
+      setTouches:n=>{touchesUsed=n;},get dailyScored(){return dailyScored;},useDailyTry,puckPos:()=>({x:puck.x,y:puck.y,vx:puck.vx,vy:puck.vy}),playerPos:()=>player&&{x:player.x,y:player.y},update,draw,sanitizeSave,persist,opSkins,equipSkin,skinOwned}};
 })();
 </script>
 </body>
