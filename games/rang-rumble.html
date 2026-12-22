@@ -126,7 +126,7 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
   <div class="panel">
     <div>
       <h1>Rang Rumble</h1>
-      <p class="byline">Blue Pickles · garden boomerang brawl · v10</p>
+      <p class="byline">Blue Pickles · garden boomerang brawl · v11</p>
       <p class="earned" id="menuNote" hidden></p>
     </div>
     <p class="hint">Turn your phone sideways for the best view.</p>
@@ -169,11 +169,12 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
 <div class="overlay" id="wardrobe" hidden>
   <div class="panel">
     <div class="whead"><p class="big">Wardrobe</p><p class="tix" id="wTix"></p></div>
-    <p class="help">Earn tickets by playing: wins, knockouts and carnival prizes. Buy a hat or color once, then any critter can wear it.</p>
+    <p class="help">Earn tickets by playing: wins, knockouts and carnival prizes. Buy a hat or color once, then any critter can wear it. Arena looks change the garden for every match.</p>
     <div class="seg" id="wCrit"></div>
     <div class="wprev"><canvas id="wPrev" width="200" height="200"></canvas></div>
     <p class="label">Hats</p><div class="grid" id="wHats"></div>
     <p class="label">Colors</p><div class="grid" id="wColors"></div>
+    <p class="label">Arena looks</p><div class="grid" id="wLooks"></div>
     <div class="actions"><button class="btn" id="wDone">Done</button></div>
   </div>
 </div>
@@ -215,6 +216,108 @@ details.help summary{cursor:pointer;color:var(--cream);font-weight:900;}
   </div>
 </div>
 
+<!--BP:THEMES--><script id="bp-themes-js">
+/* ==========================================================================
+   Blue Pickles shared themes — bp-themes.js  v1.0.0   (no dependencies)
+   Two looks every Blue Pickles game offers, kept in ONE place:
+     - Easy to see: colour-blind friendly (Okabe-Ito colours), strong contrast. Always free.
+     - Winter Frost: icy blues with a light snowfall. Free to claim from Dec 1 to the end
+       of February; whoever claims it keeps it for good.
+   It only sets CSS tokens on <html> (like kit skins), so it works with every kit version.
+   Games add BPT.EASY / BPT.FROST to their own theme list and call BPT.snow.set(on).
+   Filled into a game by bp-kit/build.js between the BP:THEMES comment markers (see build-themes.js).
+   ========================================================================== */
+(function (root) {
+  'use strict';
+  var BPT = root.BPT = root.BPT || {};
+  BPT.version = '1.0.0';
+
+  /* Okabe-Ito: 8 colours most people with colour blindness can tell apart. */
+  BPT.OKABE = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#ffffff'];
+
+  BPT.EASY = {
+    id: 'easy', name: 'Easy to see', note: 'Colour-blind friendly, strong contrast',
+    vars: {
+      '--bp-bg': '#0b0f14', '--bp-bg2': '#141a22', '--bp-surface': '#1d2530', '--bp-surface2': '#283240',
+      '--bp-text': '#ffffff', '--bp-muted': '#d3dae3', '--bp-line': 'rgba(255,255,255,.30)', '--bp-grid': 'rgba(255,255,255,.07)',
+      '--bp-accent': '#56B4E9', '--bp-accent-dark': '#0072B2', '--bp-accent-ink': '#00131f',
+      '--bp-pickle': '#009E73', '--bp-pickle-dark': '#006b4e', '--bp-pickle-light': '#5fd6b0',
+      '--bp-teal': '#56B4E9', '--bp-teal-dark': '#0072B2',
+      '--bp-gold': '#F0E442', '--bp-gold-dark': '#a89d12',
+      '--bp-danger': '#D55E00', '--bp-danger-dark': '#8c3d00',
+      '--bp-pip': '#56B4E9', '--bp-pip-dark': '#0072B2', '--bp-pip-light': '#bfe3f7',
+      '--bp-sawdust': '#E69F00', '--bp-wood': '#CC79A7', '--bp-wood-dark': '#8a4a70',
+      '--bp-blueprint': '#141a22', '--bp-blueprint-deep': '#0b0f14', '--bp-paper': '#ffffff', '--bp-ink': '#0b0f14'
+    }
+  };
+
+  BPT.FROST = {
+    id: 'frost', name: 'Winter Frost', note: 'Free to claim Dec to Feb, yours to keep', snow: true,
+    vars: {
+      '--bp-bg': '#0e2a3f', '--bp-bg2': '#15405e', '--bp-surface': '#1d5277', '--bp-surface2': '#26658f',
+      '--bp-text': '#f2fbff', '--bp-muted': '#bcd9ea', '--bp-line': 'rgba(220,240,255,.20)', '--bp-grid': 'rgba(220,240,255,.07)',
+      '--bp-accent': '#9fe3ff', '--bp-accent-dark': '#4fb3dd', '--bp-accent-ink': '#062233',
+      '--bp-blueprint': '#15405e', '--bp-blueprint-deep': '#0e2a3f'
+    }
+  };
+
+  /* Dec, Jan, Feb (local time). */
+  BPT.frostSeason = function (d) { var m = (d || new Date()).getMonth(); return m === 11 || m === 0 || m === 1; };
+  /* Call once at startup: in season, hands Winter Frost to the player for good.
+     isOwned()/unlock() are the game's own theme functions. Returns true when it was just given. */
+  BPT.claimFrost = function (isOwned, unlock, d) {
+    try { if (BPT.frostSeason(d) && !isOwned()) { unlock(); return true; } } catch (e) {}
+    return false;
+  };
+  BPT.frostLockedText = 'Free each winter, Dec to Feb';
+
+  /* Apply a token set to <html>; remove every token any listed set uses first. */
+  BPT.applyVars = function (vars, allSets) {
+    var el = root.document && root.document.documentElement; if (!el) return;
+    (allSets || [BPT.EASY, BPT.FROST]).forEach(function (s) { Object.keys((s && (s.vars || s)) || {}).forEach(function (k) { el.style.removeProperty(k); }); });
+    Object.keys(vars || {}).forEach(function (k) { el.style.setProperty(k, vars[k]); });
+  };
+
+  /* ---------- light snowfall: a see-through layer that never takes taps ---------- */
+  BPT.snow = (function () {
+    var cv = null, ctx = null, flakes = [], raf = 0, on = false, last = 0;
+    function reduced() { try { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+    function size() { if (!cv) return; cv.width = root.innerWidth || 360; cv.height = root.innerHeight || 640; }
+    function make() {
+      flakes = [];
+      for (var i = 0; i < 34; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8, s: 0.012 + Math.random() * 0.03, w: Math.random() * 6.28 });
+    }
+    function frame(t) {
+      raf = 0; if (!on || !cv) return;
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+      var w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.55)';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i]; f.y += f.s * dt * 3; f.w += dt; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        ctx.beginPath(); ctx.arc((f.x + Math.sin(f.w) * 0.01) * w, f.y * h, f.r, 0, 6.2832); ctx.fill();
+      }
+      raf = root.requestAnimationFrame(frame);
+    }
+    function vis() { if (root.document.hidden) { if (raf) { root.cancelAnimationFrame(raf); raf = 0; } } else if (on && !raf) { last = 0; raf = root.requestAnimationFrame(frame); } }
+    function start() {
+      if (!root.document || !root.document.body || !root.requestAnimationFrame || reduced()) return;
+      if (!cv) {
+        cv = root.document.createElement('canvas'); cv.className = 'bpt-snow'; cv.setAttribute('aria-hidden', 'true');
+        cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147480000';
+        ctx = cv.getContext ? cv.getContext('2d') : null; if (!ctx) { cv = null; return; }
+        root.addEventListener('resize', size); root.document.addEventListener('visibilitychange', vis);
+      }
+      if (!cv.parentNode) root.document.body.appendChild(cv);
+      size(); make(); last = 0; if (!raf) raf = root.requestAnimationFrame(frame);
+    }
+    function stop() { if (raf) { root.cancelAnimationFrame(raf); raf = 0; } if (cv && cv.parentNode) cv.parentNode.removeChild(cv); }
+    return {
+      set: function (v) { on = !!v; try { if (on) start(); else stop(); } catch (e) {} },
+      isOn: function () { return on; }
+    };
+  })();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><!--/BP:THEMES-->
 <script>
 (() => {
 'use strict';
@@ -323,10 +426,24 @@ const DAILY_TICKETS = 15;
 // Cosmetics bought with tickets earned in play. Nothing here costs real money.
 const HATS = [ {id:'none',name:'No hat',price:0}, {id:'party',name:'Party hat',price:15}, {id:'flower',name:'Flower',price:15},
   {id:'bow',name:'Bow',price:20}, {id:'cap',name:'Cap',price:20}, {id:'leaf',name:'Leaf',price:25}, {id:'tophat',name:'Top hat',price:30},
-  {id:'crown',name:'Crown',price:40}, {id:'halo',name:'Halo',price:50} ];
+  {id:'crown',name:'Crown',price:40}, {id:'halo',name:'Halo',price:50}, {id:'santa',name:'Santa hat',price:30} ];
 const COLORS = [ {id:'base',name:'Usual',price:0}, {id:'mint',name:'Mint',price:20,color:'#7fe0c3',dark:'#2f9c7c'},
   {id:'snow',name:'Snow',price:25,color:'#eef2f5',dark:'#98a6b3'}, {id:'berry',name:'Berry',price:25,color:'#c45a9e',dark:'#7d2a60'},
   {id:'gold',name:'Gold',price:30,color:'#f2c94c',dark:'#a8801a'}, {id:'midnight',name:'Midnight',price:30,color:'#7378e0',dark:'#3b3e8f'} ];
+// v11 (Ryan, Dec 22): arena looks, bought with tickets like hats. Easy to see and Winter Frost are the Blue Pickles
+// shared themes (bp-kit/bp-themes.js): Easy to see is free and gives the critters and teams colour-blind safe colours;
+// Winter Frost is free to claim Dec to Feb and kept after (never sold), with a light snowfall.
+const ARENA_LOOKS = [
+  { id:'dusk', name:'Garden at dusk', price:0 },
+  { id:'easy', name:'Easy to see', price:0, hedge:['#0b0f14','#1b222b','#05080c'], grass:['#2a313b','#303845'], fleck:'rgba(255,255,255,.07)', water:['#0072B2','#3d8fc4'],
+    page:{'--night':'#0b0f14','--moss':'#2a313b','--panel':'#141a22','--panel-edge':'#5a6675','--muted':'#d3dae3','--cream':'#ffffff'},
+    crit:[['#009E73','#006b4e'],['#E69F00','#9a6a00'],['#CC79A7','#8a4a70'],['#56B4E9','#0072B2']], teams:['#F0E442','#56B4E9'] },
+  { id:'day', name:'Sunny garden', price:40, hedge:['#3f7a3a','#4f8f45','#2f6a2c'], grass:['#6fae4f','#77b656'], fleck:'rgba(255,255,200,.16)', page:{'--night':'#2c5a2a'} },
+  { id:'snowpark', name:'Snowy park', price:50, hedge:['#c9d6e2','#e6eef5','#a9bccd'], grass:['#e2ebf2','#ebf2f7'], fleck:'rgba(120,150,180,.18)', water:['#8ccde6','#b8e3f2'], page:{'--night':'#23384a'} },
+  { id:'frost', name:'Winter Frost', price:0, seasonal:true, snow:true, hedge:['#15405e','#1d5277','#0e2a3f'], grass:['#2f78a8','#3483b5'], fleck:'rgba(240,250,255,.18)', water:['#9fe3ff','#c9f1ff'],
+    page:{'--night':'#0e2a3f','--panel':'#15405e','--panel-edge':'#3f7ea6'} }
+];
+const TEAM_BASE = TEAMS.map(t => t.color);
 const TROPHIES = [
   {id:'graduate', name:'Graduate', how:'Finish the practice'},
   {id:'firstwin', name:'First win', how:'Win a match'},
@@ -444,7 +561,7 @@ function saveSettings(){ if (game.savedSettings) return; try { localStorage.setI
 
 // Tickets, cosmetics, lifetime stats and trophies live under their own key, so v7 saves load untouched.
 const PROFILE_KEY = 'rangRumbleProfile';
-const profile = { tickets:0, hats:['none'], colors:['base'], outfit:[0,1,2,3].map(() => ({ hat:'none', color:'base' })),
+const profile = { tickets:0, hats:['none'], colors:['base'], looks:['dusk','easy'], look:'dusk', outfit:[0,1,2,3].map(() => ({ hat:'none', color:'base' })),
   tutorialDone:false, wins:[0,0,0,0], matches:0, kos:0, catches:0, trophies:[],
   daily:{ day:'', result:'' }, dailyLast:'', dailyStreak:0, dailyClears:0 };
 let firstLaunch = false;
@@ -457,6 +574,8 @@ let firstLaunch = false;
   profile.tickets = num(raw.tickets);
   profile.hats = [...new Set(['none', ...ids(raw.hats, HATS)])];
   profile.colors = [...new Set(['base', ...ids(raw.colors, COLORS)])];
+  profile.looks = [...new Set(['dusk', 'easy', ...ids(raw.looks, ARENA_LOOKS)])];
+  profile.look = profile.looks.includes(raw.look) ? raw.look : 'dusk';
   profile.outfit = [0,1,2,3].map(i => { const o = (Array.isArray(raw.outfit) && raw.outfit[i] && typeof raw.outfit[i] === 'object') ? raw.outfit[i] : {};
     return { hat: profile.hats.includes(o.hat) ? o.hat : 'none', color: profile.colors.includes(o.color) ? o.color : 'base' }; });
   profile.tutorialDone = raw.tutorialDone !== false;
@@ -471,10 +590,22 @@ let firstLaunch = false;
   profile.dailyStreak = num(raw.dailyStreak); profile.dailyClears = num(raw.dailyClears);
 })();
 function saveProfile(){ try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch(e){} }
+function curLook(){ return ARENA_LOOKS.find(l => l.id === profile.look) || ARENA_LOOKS[0]; }
+// page colours, team colours and snowfall follow the arena look; the floor is redrawn on the next frame
+function applyLook(){
+  const L = curLook(), st = document.documentElement.style;
+  ARENA_LOOKS.forEach(l => Object.keys(l.page || {}).forEach(k => st.removeProperty(k)));
+  Object.keys(L.page || {}).forEach(k => st.setProperty(k, L.page[k]));
+  TEAMS.forEach((t, i) => { t.color = L.teams ? L.teams[i] : TEAM_BASE[i]; });
+  if (window.BPT) BPT.snow.set(!!L.snow);
+  floorCache = null;
+}
+if (window.BPT && BPT.claimFrost(() => profile.looks.includes('frost'), () => { profile.looks.push('frost'); saveProfile(); })) window.__rrFrostNew = true;
 // a critter wearing its saved hat and color
 function dressed(i){
-  const c = CRITTERS[i], o = profile.outfit[i] || {}, col = COLORS.find(k => k.id === o.color);
-  return { ...c, color: (col && col.color) || c.color, dark: (col && col.dark) || c.dark, hat: o.hat && o.hat !== 'none' ? o.hat : null };
+  const c = CRITTERS[i], o = profile.outfit[i] || {}, col = COLORS.find(k => k.id === o.color), L = curLook();
+  const base = L.crit && L.crit[i] ? { color: L.crit[i][0], dark: L.crit[i][1] } : c;   // Easy to see: colour-blind safe usual colours
+  return { ...c, color: (col && col.color) || base.color, dark: (col && col.dark) || base.dark, hat: o.hat && o.hat !== 'none' ? o.hat : null };
 }
 function todayStr(){
   if (typeof window.__RR === 'object' && window.__RR.today) return window.__RR.today;   // test hook
@@ -1489,6 +1620,10 @@ function drawHat(g, hat){
     for (let i=0;i<10;i++){ const a = i*TAU/10, r = i%2 ? 6 : 10.5; i ? g.lineTo(Math.cos(a)*r, Math.sin(a)*r) : g.moveTo(Math.cos(a)*r, Math.sin(a)*r); }
     g.closePath(); g.fill(); g.stroke();
     g.fillStyle = '#e8503a'; g.beginPath(); g.arc(0, 0, 3, 0, TAU); g.fill(); g.stroke();
+  } else if (hat === 'santa'){
+    g.fillStyle = '#d63a3a'; g.beginPath(); g.arc(0, 0, 9.5, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = '#f6f6f2'; g.lineWidth = 3.5; g.beginPath(); g.arc(0, 0, 8, 0, TAU); g.stroke();
+    g.strokeStyle = '#1a1f1b'; g.lineWidth = 2; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(-7, 5, 3.6, 0, TAU); g.fill(); g.stroke();
   } else if (hat === 'halo'){
     g.strokeStyle = '#1a1f1b'; g.lineWidth = 5.5; g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.stroke();
     g.strokeStyle = '#fff3a6'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.stroke();
@@ -1599,14 +1734,16 @@ function buildFloor(){
   g.setTransform(fs, 0, 0, fs, 0, 0);
   const A = game.arena, st = A.style, oy = A.oy, T = A.top, B = A.bottom;
   // border hedge
-  g.fillStyle = '#1e3226'; g.fillRect(0,0,W,H);
+  const LK = curLook(), HG = LK.hedge || ['#1e3226','#2a4433','#173023'];
+  g.fillStyle = HG[0]; g.fillRect(0,0,W,H);
   for (let i=0;i<140;i++){ const x = Math.random()*W, y = Math.random()<.5 ? rand(oy,oy+WALL) : rand(H-WALL,H);
-    g.fillStyle = Math.random()<.5 ? '#2a4433' : '#173023'; g.beginPath(); g.arc(x, y, rand(6,14), 0, TAU); g.fill(); }
+    g.fillStyle = Math.random()<.5 ? HG[1] : HG[2]; g.beginPath(); g.arc(x, y, rand(6,14), 0, TAU); g.fill(); }
   for (let i=0;i<90;i++){ const y = rand(oy, H), x = Math.random()<.5 ? rand(0,WALL) : rand(W-WALL,W);
-    g.fillStyle = Math.random()<.5 ? '#2a4433' : '#173023'; g.beginPath(); g.arc(x, y, rand(6,14), 0, TAU); g.fill(); }
+    g.fillStyle = Math.random()<.5 ? HG[1] : HG[2]; g.beginPath(); g.arc(x, y, rand(6,14), 0, TAU); g.fill(); }
   // floor
   const tiles = { court:['#2e4a39','#325040'], crate:['#2e4a39','#325040'], stump:['#2e4a39','#325040'],
     pond:['#2c4c47','#2f524c'], thorn:['#3d3a2b','#423f2f'], barn:['#7a5c3c','#825f3e'], log:['#33502f','#375634'] }[st] || ['#2e4a39','#325040'];
+  if (LK.grass && st !== 'barn' && st !== 'thorn') { tiles[0] = LK.grass[0]; tiles[1] = LK.grass[1]; }
   if (st === 'barn'){
     for (let y=T, k=0; y<B; y+=28, k++){ g.fillStyle = k%2 ? tiles[0] : tiles[1]; g.fillRect(WALL, y, W-WALL*2, Math.min(28, B-y));
       g.strokeStyle = 'rgba(30,18,8,.45)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(WALL, y); g.lineTo(W-WALL, y); g.stroke();
@@ -1617,7 +1754,7 @@ function buildFloor(){
       g.fillStyle = ((x+y-oy)/tile|0) % 2 ? tiles[0] : tiles[1];
       g.fillRect(x, y, Math.min(tile, W-WALL-x), Math.min(tile, B-y));
     }
-    for (let i=0;i<220;i++){ g.fillStyle = Math.random()<.5 ? (st==='thorn' ? 'rgba(200,170,110,.12)' : 'rgba(160,210,120,.12)') : 'rgba(10,20,14,.14)';
+    for (let i=0;i<220;i++){ g.fillStyle = Math.random()<.5 ? (st==='thorn' ? 'rgba(200,170,110,.12)' : (LK.fleck || 'rgba(160,210,120,.12)')) : 'rgba(10,20,14,.14)';
       g.beginPath(); g.arc(rand(WALL,W-WALL), rand(T,B), rand(1,3), 0, TAU); g.fill(); }
   }
   // log tracks
@@ -1627,8 +1764,8 @@ function buildFloor(){
   g.strokeStyle = '#1a1f1b'; g.lineWidth = 4; g.strokeRect(WALL, T, W-WALL*2, B-T);
   // water
   for (const w of A.water){
-    g.fillStyle = '#2f6f8f'; g.strokeStyle = '#1a1f1b'; g.lineWidth = 3; g.beginPath(); g.arc(w.x, w.y, w.r, 0, TAU); g.fill(); g.stroke();
-    g.fillStyle = '#3b86a8'; g.beginPath(); g.arc(w.x, w.y, w.r*.82, 0, TAU); g.fill();
+    g.fillStyle = LK.water ? LK.water[0] : '#2f6f8f'; g.strokeStyle = '#1a1f1b'; g.lineWidth = 3; g.beginPath(); g.arc(w.x, w.y, w.r, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = LK.water ? LK.water[1] : '#3b86a8'; g.beginPath(); g.arc(w.x, w.y, w.r*.82, 0, TAU); g.fill();
     g.strokeStyle = 'rgba(220,245,255,.35)'; g.lineWidth = 2;
     for (let i=0;i<4;i++){ const a = rand(0,TAU), d = rand(.2,.7)*w.r; g.beginPath(); g.ellipse(w.x+Math.cos(a)*d, w.y+Math.sin(a)*d, rand(8,16), rand(3,5), 0, 0, TAU); g.stroke(); }
     for (let i=0;i<Math.round(w.r/22);i++){ const a = rand(0,TAU), d = rand(.45,.8)*w.r, x = w.x+Math.cos(a)*d, y = w.y+Math.sin(a)*d, pr = rand(7,11), c = rand(0,TAU);
@@ -2113,7 +2250,36 @@ function buildWardrobe(){
   const o = profile.outfit[wardCrit], base = CRITTERS[wardCrit];
   fillItems('wHats', HATS, profile.hats, o.hat, id => ({ ...dressed(wardCrit), hat: id === 'none' ? null : id }), id => { o.hat = id; });
   fillItems('wColors', COLORS, profile.colors, o.color, id => { const k = COLORS.find(c => c.id === id);
-    return { ...dressed(wardCrit), color: k.color || base.color, dark: k.dark || base.dark }; }, id => { o.color = id; });
+    const d = dressed(wardCrit); return { ...d, color: k.color || (k.id === 'base' ? (curLook().crit ? curLook().crit[wardCrit][0] : base.color) : base.color), dark: k.dark || (k.id === 'base' ? (curLook().crit ? curLook().crit[wardCrit][1] : base.dark) : base.dark) }; }, id => { o.color = id; });
+  fillLooks();
+}
+// arena looks: a small floor swatch each; Winter Frost can't be bought, it is handed out each winter
+function fillLooks(){
+  const box = $('wLooks'); if (!box) return; box.innerHTML = '';
+  ARENA_LOOKS.forEach(L => {
+    const b = document.createElement('button'), have = profile.looks.includes(L.id), on = profile.look === L.id;
+    b.className = 'item' + (on ? ' wearing' : '') + (!have && (L.seasonal || profile.tickets < L.price) ? ' cant' : '');
+    b.setAttribute('data-look', L.id);
+    const pc = document.createElement('canvas'); pc.width = 96; pc.height = 96;
+    const nm = document.createElement('span'); nm.textContent = L.name;
+    const pr = document.createElement('span'); pr.className = 'pr';
+    pr.textContent = on ? 'In use' : have ? 'Use' : L.seasonal ? 'Dec to Feb' : `${L.price} tickets`;
+    b.append(pc, nm, pr); box.appendChild(b);
+    const g = pc.getContext && pc.getContext('2d');
+    if (g){ const hg = L.hedge || ['#1e3226'], gr = L.grass || ['#2e4a39','#325040'];
+      g.fillStyle = hg[0]; g.fillRect(0,0,96,96);
+      for (let y=12, k=0; y<84; y+=24) for (let x=12; x<84; x+=24, k++){ g.fillStyle = gr[k%2]; g.fillRect(x, y, 24, 24); }
+      if (L.water){ g.fillStyle = L.water[0]; g.beginPath(); g.arc(62, 62, 14, 0, TAU); g.fill(); } }
+    b.addEventListener('click', () => {
+      audioInit();
+      if (!have){
+        if (L.seasonal){ pr.textContent = 'Free each winter, Dec to Feb'; return; }
+        if (profile.tickets < L.price){ pr.textContent = `Need ${L.price - profile.tickets} more`; return; }
+        profile.tickets -= L.price; profile.looks.push(L.id); SFX.ding(true);
+      }
+      profile.look = L.id; applyLook(); saveProfile(); buildWardrobe(); buildMenu();
+    });
+  });
 }
 function fillItems(el, list, owned, cur, look, wear){
   const box = $(el); box.innerHTML = '';
@@ -2211,8 +2377,11 @@ function frame(ts){
 window.__RR.step = step; window.__RR.fastForward = fastForward; window.__RR.render = render; window.__RR.touchOn = () => { touchUsed = true; };
 window.__RR.start = (cfg) => { Object.assign(settings, cfg || {}); startFromMenu(); };
 window.__RR.profile = profile; window.__RR.startTutorial = startTutorial; window.__RR.side = side; window.__RR.dressed = dressed;
+window.__RR.applyLook = applyLook; window.__RR.ARENA_LOOKS = ARENA_LOOKS; window.__RR.TEAMS = TEAMS; window.__RR.drawHat = drawHat;
 window.__RR.toMenu = toMenu; window.__RR.buildWardrobe = buildWardrobe; window.__RR.buildShelf = buildShelf;
 window.__RR.knockOut = knockOut; window.__RR.pickWinner = pickWinner; window.__RR.throwRang = throwRang; window.__RR.dailyFor = dailyFor; window.__RR.startDaily = startDaily; window.__RR.layoutTouch = layoutTouch; window.__RR.touchPads = touchPads; window.__RR.ARENAS = ARENAS;
+applyLook();
+if (window.__rrFrostNew){ const n = $('menuNote'); if (n){ n.textContent = 'Winter Frost arena look added in the Wardrobe. It is yours to keep.'; n.hidden = false; } }
 resize(); buildMenu();
 if (firstLaunch){ show('menu', false); show('tutOffer', true); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { buildMenu(); }).catch(()=>{});

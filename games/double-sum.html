@@ -2,7 +2,7 @@
 <title>Double Sum 2048</title>
 <!--BP:CSS--><style id="bp-ui-css">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.css  v1.2.2
+   Blue Pickles UI kit — bp-ui.css  v1.2.3
    The Workshop look: blueprint backgrounds, pegboard teal, sawdust tan,
    pickle green. Tokens first, components second. No external fonts/assets.
    ========================================================================== */
@@ -682,7 +682,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 
 <!--BP:JS--><script id="bp-ui-js">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.js  v1.2.2   (no dependencies, works offline)
+   Blue Pickles UI kit — bp-ui.js  v1.2.3   (no dependencies, works offline)
    Sections: palette · helpers · storage · flags · progress (wallet/xp/streak/
    badges/daily) · sfx · icons · mascot · ui · ads · skins · theme
    Game code talks to BP.*; BP never touches game rules.
@@ -1199,6 +1199,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
         var s = find(id || api.equipped()) || defs[0], el = root.document.documentElement;
         defs.forEach(function (d) { Object.keys(d.vars).forEach(function (k) { el.style.removeProperty(k); }); });
         Object.keys(s.vars).forEach(function (k) { el.style.setProperty(k, s.vars[k]); });
+        if (root.BPT && root.BPT.snow) root.BPT.snow.set(!!s.snow);   /* shared themes: Winter Frost snowfall */
       }
     };
     return api;
@@ -1497,6 +1498,108 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script><!--/BP:JS-->
+<!--BP:THEMES--><script id="bp-themes-js">
+/* ==========================================================================
+   Blue Pickles shared themes — bp-themes.js  v1.0.0   (no dependencies)
+   Two looks every Blue Pickles game offers, kept in ONE place:
+     - Easy to see: colour-blind friendly (Okabe-Ito colours), strong contrast. Always free.
+     - Winter Frost: icy blues with a light snowfall. Free to claim from Dec 1 to the end
+       of February; whoever claims it keeps it for good.
+   It only sets CSS tokens on <html> (like kit skins), so it works with every kit version.
+   Games add BPT.EASY / BPT.FROST to their own theme list and call BPT.snow.set(on).
+   Filled into a game by bp-kit/build.js between the BP:THEMES comment markers (see build-themes.js).
+   ========================================================================== */
+(function (root) {
+  'use strict';
+  var BPT = root.BPT = root.BPT || {};
+  BPT.version = '1.0.0';
+
+  /* Okabe-Ito: 8 colours most people with colour blindness can tell apart. */
+  BPT.OKABE = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#ffffff'];
+
+  BPT.EASY = {
+    id: 'easy', name: 'Easy to see', note: 'Colour-blind friendly, strong contrast',
+    vars: {
+      '--bp-bg': '#0b0f14', '--bp-bg2': '#141a22', '--bp-surface': '#1d2530', '--bp-surface2': '#283240',
+      '--bp-text': '#ffffff', '--bp-muted': '#d3dae3', '--bp-line': 'rgba(255,255,255,.30)', '--bp-grid': 'rgba(255,255,255,.07)',
+      '--bp-accent': '#56B4E9', '--bp-accent-dark': '#0072B2', '--bp-accent-ink': '#00131f',
+      '--bp-pickle': '#009E73', '--bp-pickle-dark': '#006b4e', '--bp-pickle-light': '#5fd6b0',
+      '--bp-teal': '#56B4E9', '--bp-teal-dark': '#0072B2',
+      '--bp-gold': '#F0E442', '--bp-gold-dark': '#a89d12',
+      '--bp-danger': '#D55E00', '--bp-danger-dark': '#8c3d00',
+      '--bp-pip': '#56B4E9', '--bp-pip-dark': '#0072B2', '--bp-pip-light': '#bfe3f7',
+      '--bp-sawdust': '#E69F00', '--bp-wood': '#CC79A7', '--bp-wood-dark': '#8a4a70',
+      '--bp-blueprint': '#141a22', '--bp-blueprint-deep': '#0b0f14', '--bp-paper': '#ffffff', '--bp-ink': '#0b0f14'
+    }
+  };
+
+  BPT.FROST = {
+    id: 'frost', name: 'Winter Frost', note: 'Free to claim Dec to Feb, yours to keep', snow: true,
+    vars: {
+      '--bp-bg': '#0e2a3f', '--bp-bg2': '#15405e', '--bp-surface': '#1d5277', '--bp-surface2': '#26658f',
+      '--bp-text': '#f2fbff', '--bp-muted': '#bcd9ea', '--bp-line': 'rgba(220,240,255,.20)', '--bp-grid': 'rgba(220,240,255,.07)',
+      '--bp-accent': '#9fe3ff', '--bp-accent-dark': '#4fb3dd', '--bp-accent-ink': '#062233',
+      '--bp-blueprint': '#15405e', '--bp-blueprint-deep': '#0e2a3f'
+    }
+  };
+
+  /* Dec, Jan, Feb (local time). */
+  BPT.frostSeason = function (d) { var m = (d || new Date()).getMonth(); return m === 11 || m === 0 || m === 1; };
+  /* Call once at startup: in season, hands Winter Frost to the player for good.
+     isOwned()/unlock() are the game's own theme functions. Returns true when it was just given. */
+  BPT.claimFrost = function (isOwned, unlock, d) {
+    try { if (BPT.frostSeason(d) && !isOwned()) { unlock(); return true; } } catch (e) {}
+    return false;
+  };
+  BPT.frostLockedText = 'Free each winter, Dec to Feb';
+
+  /* Apply a token set to <html>; remove every token any listed set uses first. */
+  BPT.applyVars = function (vars, allSets) {
+    var el = root.document && root.document.documentElement; if (!el) return;
+    (allSets || [BPT.EASY, BPT.FROST]).forEach(function (s) { Object.keys((s && (s.vars || s)) || {}).forEach(function (k) { el.style.removeProperty(k); }); });
+    Object.keys(vars || {}).forEach(function (k) { el.style.setProperty(k, vars[k]); });
+  };
+
+  /* ---------- light snowfall: a see-through layer that never takes taps ---------- */
+  BPT.snow = (function () {
+    var cv = null, ctx = null, flakes = [], raf = 0, on = false, last = 0;
+    function reduced() { try { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+    function size() { if (!cv) return; cv.width = root.innerWidth || 360; cv.height = root.innerHeight || 640; }
+    function make() {
+      flakes = [];
+      for (var i = 0; i < 34; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8, s: 0.012 + Math.random() * 0.03, w: Math.random() * 6.28 });
+    }
+    function frame(t) {
+      raf = 0; if (!on || !cv) return;
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+      var w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.55)';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i]; f.y += f.s * dt * 3; f.w += dt; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        ctx.beginPath(); ctx.arc((f.x + Math.sin(f.w) * 0.01) * w, f.y * h, f.r, 0, 6.2832); ctx.fill();
+      }
+      raf = root.requestAnimationFrame(frame);
+    }
+    function vis() { if (root.document.hidden) { if (raf) { root.cancelAnimationFrame(raf); raf = 0; } } else if (on && !raf) { last = 0; raf = root.requestAnimationFrame(frame); } }
+    function start() {
+      if (!root.document || !root.document.body || !root.requestAnimationFrame || reduced()) return;
+      if (!cv) {
+        cv = root.document.createElement('canvas'); cv.className = 'bpt-snow'; cv.setAttribute('aria-hidden', 'true');
+        cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147480000';
+        ctx = cv.getContext ? cv.getContext('2d') : null; if (!ctx) { cv = null; return; }
+        root.addEventListener('resize', size); root.document.addEventListener('visibilitychange', vis);
+      }
+      if (!cv.parentNode) root.document.body.appendChild(cv);
+      size(); make(); last = 0; if (!raf) raf = root.requestAnimationFrame(frame);
+    }
+    function stop() { if (raf) { root.cancelAnimationFrame(raf); raf = 0; } if (cv && cv.parentNode) cv.parentNode.removeChild(cv); }
+    return {
+      set: function (v) { on = !!v; try { if (on) start(); else stop(); } catch (e) {} },
+      isOn: function () { return on; }
+    };
+  })();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><!--/BP:THEMES-->
 <script>
 (() => {
   const $t = id => document.getElementById(id);
@@ -1537,7 +1640,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   // Game saves keep using `ls` ('ds2048-*' keys, unchanged). `store` holds the kit's own data:
   // wallet, XP, streak, purchases, skins and daily results (keys start with 'bp.double-sum.').
   const CONFIG = {
-    version: '1.4.0',
+    version: '1.5.0',
     flags: {
       tileSkins: true,       // Shop: tile skins (watch ads or buy)
       purchases: true,       // Remove ads, Restore purchases, ads line
@@ -1583,6 +1686,9 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   // Tile skins are token overrides: applyTileSkin writes the --ds-* variables the CSS reads. 'dash' (Dashboard) is the free car-screen look.
   const TILE_VALUES = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048], HI_VALUES = [4096, 8192, 16384, 32768, 65536];
   const TILE_SKINS = [
+    { id: 'easy', name: 'Easy to see', price: 0, sawdust: 0, ink: '#000000', page: 'EASY',
+      tiles: ['#f2f2f2', '#F0E442', '#E69F00', '#D55E00', '#CC79A7', '#56B4E9', '#009E73', '#bfe3f7', '#9fdcc8', '#e8bcd5', '#ffd94a'],
+      hi: ['#f5cf80', '#d9d9d9', '#a7d8f5', '#c9e8a0', '#f2b8b8'], big: ['#000000', '#F0E442'] },
     { id: 'dash', name: 'Dashboard', price: 0, sawdust: 0, ink: '#ffffff',
       tiles: ['#2fbd2a', '#1ea39a', '#20b6c8', '#2fb0f4', '#46c4f8', '#1d4ef2', '#1e44e2', '#5a3cf0', '#d63ced', '#fb6326', '#f6234a'],
       hi: ['#b8245e', '#7a3cd6', '#1f4fb8', '#0f8a7e', '#3d8f1a'], big: ['#15171a', '#f2c94c'] },
@@ -1607,14 +1713,30 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
       hi: ['#7a3a14', '#6a3012', '#5a2810', '#4a200e', '#3a180c'], big: ['#24180a', '#f2c94c'] },
     { id: 'midnight', name: 'Midnight Tiles', level: 8, ink: '#ffffff',
       tiles: ['#3a3a5a', '#423a66', '#4a3a72', '#523a7e', '#5e3a8a', '#6a3a94', '#783a9c', '#863aa2', '#943aa4', '#a23aa0', '#b03a96'],
-      hi: ['#c03a86', '#cc3a72', '#d4465c', '#d65a46', '#d6743a'], big: ['#0a0a18', '#e0c0ff'] }
+      hi: ['#c03a86', '#cc3a72', '#d4465c', '#d65a46', '#d6743a'], big: ['#0a0a18', '#e0c0ff'] },
+    { id: 'retro', name: 'Retro Screen Tiles', level: 10, ink: '#1b2414',
+      tiles: ['#d4e2b6', '#cbdaab', '#c2d1a0', '#b9c995', '#b0c18a', '#a7b97f', '#9eb174', '#95a96c', '#8ca066', '#86a062', '#80995c'],
+      hi: ['#a3b886', '#b0c394', '#bdcea2', '#cad9b0', '#d7e4be'], big: ['#1b2414', '#d4e2b6'] },
+    // v1.5.0 (Ryan, Dec 22). Easy to see and Winter Frost are the studio's shared themes (bp-kit/bp-themes.js): they restyle the page too.
+    { id: 'gem', name: 'Gemstone Tiles', price: 1, sawdust: 250, ink: '#ffffff',
+      tiles: ['#0f6e55', '#0f6f78', '#0e5f86', '#1f4fa8', '#3a2fa8', '#5a2a9a', '#7a1f8a', '#931f66', '#a81f45', '#a8301d', '#8a5208'],
+      hi: ['#6a4a0a', '#3a5a0a', '#0a5a4a', '#0a3a6a', '#2a0a6a'], big: ['#0a0a12', '#e0f7ff'] },
+    { id: 'pastel', name: 'Pastel Tiles', price: 1, sawdust: 200, ink: '#2a2a3a',
+      tiles: ['#fde2e4', '#fad2e1', '#e2ece9', '#bee1e6', '#cddafd', '#dfe7fd', '#f0efeb', '#ffd6a5', '#fdffb6', '#caffbf', '#9bf6ff'],
+      hi: ['#a0c4ff', '#bdb2ff', '#ffc6ff', '#ffadad', '#ffe5b4'], big: ['#2a2a3a', '#ffd6a5'] },
+    { id: 'frost', name: 'Winter Frost Tiles', seasonal: true, ink: '#0e2a3f', page: 'FROST', snow: true,
+      tiles: ['#f4fbff', '#e6f5fd', '#d7eefb', '#c8e7f9', '#b9e0f6', '#aad9f4', '#9bd2f1', '#8ccbee', '#7dc4eb', '#6ebde8', '#5fb6e5'],
+      hi: ['#e8f0ff', '#d6e2ff', '#c4d4ff', '#b2c6ff', '#a0b8ff'], big: ['#0e2a3f', '#ffffff'] }
   ];
   function applyTileSkin(id) {
-    const sk = TILE_SKINS.find(s => s.id === id) || TILE_SKINS[0], el = document.documentElement.style;
+    const sk = TILE_SKINS.find(s => s.id === id) || TILE_SKINS.find(s => s.id === 'dash'), el = document.documentElement.style;
     TILE_VALUES.forEach((v, i) => el.setProperty('--ds-t' + v, sk.tiles[i]));
     HI_VALUES.forEach((v, i) => el.setProperty('--ds-t' + v, sk.hi[i]));
     el.setProperty('--ds-tbig-bg', sk.big[0]); el.setProperty('--ds-tbig-fg', sk.big[1]); el.setProperty('--ds-ink', sk.ink);
+    if (window.BPT) { BPT.applyVars(sk.page ? BPT[sk.page].vars : {}); BPT.snow.set(!!sk.snow); }   // shared themes restyle the page too
   }
+  // Winter Frost tiles: free to claim Dec to Feb, kept after (shared studio theme)
+  if (window.BPT && BPT.claimFrost(() => ownedSkins().includes('frost'), () => { const o = ownedSkins(); o.push('frost'); store.set('tileSkinsOwned', o); })) setTimeout(() => BP.ui.toast('Winter Frost tiles added to the Shop. They are yours to keep.'), 1500);
   applyTileSkin(store.get('tileSkin', 'dash'));
 
   // ---------- pop-up helpers: every pop-up is a kit modal ----------
@@ -2130,7 +2252,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 
   // ---------- tile skins + shop ----------
   const levelSkin = s => !!(s && s.level), skinShown = s => !levelSkin(s) || flags.on('levelSkins');
-  const skinOwned = id => { const s = TILE_SKINS.find(x => x.id === id); if (levelSkin(s)) return flags.on('levelSkins') && xp.get().level >= s.level; return !!s && (s.price === 0 || ownedSkins().includes(id) || BP.iap.owned('adgated:skin_' + id)); };
+  const skinOwned = id => { const s = TILE_SKINS.find(x => x.id === id); if (s && s.seasonal) return ownedSkins().includes(id); if (levelSkin(s)) return flags.on('levelSkins') && xp.get().level >= s.level; return !!s && (s.price === 0 || ownedSkins().includes(id) || BP.iap.owned('adgated:skin_' + id)); };
   function grantSkin(id) { const o = ownedSkins(); if (!o.includes(id)) { o.push(id); store.set('tileSkinsOwned', o); } }
   function equipSkin(id) { if (!skinOwned(id)) return false; store.set('tileSkin', id); applyTileSkin(id); return true; }
   const shopOpen = () => !!(overlay && overlay.cls === 'shop');
@@ -2164,6 +2286,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
         if (own) {
           const b = BP.ui.button(eq === sk.id ? 'In use' : 'Use this skin', { size: 'sm', kind: eq === sk.id ? 'ghost' : 'primary', onClick: () => { equipSkin(sk.id); toast(sk.name + ' equipped'); openShop(); } });
           if (eq === sk.id) b.disabled = true; acts.appendChild(b);
+        } else if (sk.seasonal) {
+          acts.appendChild(BP.h('div', { class: 'hint' }, [window.BPT ? BPT.frostLockedText : 'Free each winter, Dec to Feb']));
         } else if (levelSkin(sk)) {
           const lv = xp.get();
           acts.appendChild(BP.h('div', { class: 'hint' }, ['Free at level ' + sk.level + '. You are level ' + lv.level + ': ' + num(xpToLevel(sk.level)) + ' XP to go.']));

@@ -405,6 +405,11 @@ html.bp-app, body.bp-app {
 .boardwrap[data-skin="ember"],.skin-sw[data-skin="ember"]{background-color:var(--bp-ink);background-image:radial-gradient(color-mix(in srgb,var(--bp-danger) 34%,transparent) 2.5px,transparent 3px);background-size:26px 26px;border-color:var(--bp-danger);box-shadow:0 5px 0 var(--bp-danger-dark)}
 .boardwrap[data-skin="royal"],.skin-sw[data-skin="royal"]{background-color:color-mix(in srgb,var(--bp-blueprint-deep) 62%,var(--bp-ink));background-image:linear-gradient(color-mix(in srgb,var(--bp-gold) 13%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--bp-gold) 13%,transparent) 1px,transparent 1px),radial-gradient(color-mix(in srgb,var(--bp-gold) 22%,transparent) 2px,transparent 2.5px);background-size:26px 26px,26px 26px,26px 26px;border-color:var(--bp-gold);box-shadow:0 5px 0 var(--bp-gold-dark),0 0 0 3px var(--bp-gold-dark)}
 .boardwrap[data-skin="midnight"],.skin-sw[data-skin="midnight"]{background-color:var(--bp-blueprint-deep);background-image:radial-gradient(color-mix(in srgb,var(--bp-gold) 20%,transparent) 2.5px,transparent 3px);background-size:26px 26px;border-color:var(--bp-gold);box-shadow:0 5px 0 var(--bp-gold-dark)}
+.boardwrap[data-skin="easy"],.skin-sw[data-skin="easy"]{background-color:#0b0f14;background-image:radial-gradient(rgba(255,255,255,.22) 2.5px,transparent 3px);background-size:26px 26px;border-color:#F0E442;box-shadow:0 5px 0 #a89d12}
+.boardwrap[data-skin="graph"],.skin-sw[data-skin="graph"]{background-color:#f7fbff;background-image:linear-gradient(rgba(47,111,209,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(47,111,209,.28) 1px,transparent 1px);background-size:13px 13px;border-color:#2f6fd1;box-shadow:0 5px 0 #1d4e9e}
+.boardwrap[data-skin="neon"],.skin-sw[data-skin="neon"]{background-color:#0c0a1e;background-image:linear-gradient(rgba(255,62,165,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(24,230,255,.22) 1px,transparent 1px);background-size:26px 26px;border-color:#ff3ea5;box-shadow:0 5px 0 #8a1a5a,0 0 14px rgba(255,62,165,.55)}
+.boardwrap[data-skin="cork"],.skin-sw[data-skin="cork"]{background-color:#c49a6c;background-image:radial-gradient(rgba(90,55,25,.35) 1px,transparent 1.6px),radial-gradient(rgba(255,235,200,.35) 1px,transparent 1.6px);background-size:9px 9px,13px 13px;background-position:0 0,4px 6px;border-color:#7a4a28;box-shadow:0 5px 0 #4f2e16}
+.boardwrap[data-skin="winter"],.skin-sw[data-skin="winter"]{background-color:#15405e;background-image:radial-gradient(rgba(240,250,255,.35) 2px,transparent 2.6px),linear-gradient(180deg,rgba(220,240,255,.12),transparent);background-size:26px 26px,auto;border-color:#9fe3ff;box-shadow:0 5px 0 #4fb3dd}
 .daily-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #board:focus-visible{outline-offset:-5px}
@@ -1362,6 +1367,108 @@ html.bp-app, body.bp-app {
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script><!--/BP:JS-->
+<!--BP:THEMES--><script id="bp-themes-js">
+/* ==========================================================================
+   Blue Pickles shared themes — bp-themes.js  v1.0.0   (no dependencies)
+   Two looks every Blue Pickles game offers, kept in ONE place:
+     - Easy to see: colour-blind friendly (Okabe-Ito colours), strong contrast. Always free.
+     - Winter Frost: icy blues with a light snowfall. Free to claim from Dec 1 to the end
+       of February; whoever claims it keeps it for good.
+   It only sets CSS tokens on <html> (like kit skins), so it works with every kit version.
+   Games add BPT.EASY / BPT.FROST to their own theme list and call BPT.snow.set(on).
+   Filled into a game by bp-kit/build.js between the BP:THEMES comment markers (see build-themes.js).
+   ========================================================================== */
+(function (root) {
+  'use strict';
+  var BPT = root.BPT = root.BPT || {};
+  BPT.version = '1.0.0';
+
+  /* Okabe-Ito: 8 colours most people with colour blindness can tell apart. */
+  BPT.OKABE = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#ffffff'];
+
+  BPT.EASY = {
+    id: 'easy', name: 'Easy to see', note: 'Colour-blind friendly, strong contrast',
+    vars: {
+      '--bp-bg': '#0b0f14', '--bp-bg2': '#141a22', '--bp-surface': '#1d2530', '--bp-surface2': '#283240',
+      '--bp-text': '#ffffff', '--bp-muted': '#d3dae3', '--bp-line': 'rgba(255,255,255,.30)', '--bp-grid': 'rgba(255,255,255,.07)',
+      '--bp-accent': '#56B4E9', '--bp-accent-dark': '#0072B2', '--bp-accent-ink': '#00131f',
+      '--bp-pickle': '#009E73', '--bp-pickle-dark': '#006b4e', '--bp-pickle-light': '#5fd6b0',
+      '--bp-teal': '#56B4E9', '--bp-teal-dark': '#0072B2',
+      '--bp-gold': '#F0E442', '--bp-gold-dark': '#a89d12',
+      '--bp-danger': '#D55E00', '--bp-danger-dark': '#8c3d00',
+      '--bp-pip': '#56B4E9', '--bp-pip-dark': '#0072B2', '--bp-pip-light': '#bfe3f7',
+      '--bp-sawdust': '#E69F00', '--bp-wood': '#CC79A7', '--bp-wood-dark': '#8a4a70',
+      '--bp-blueprint': '#141a22', '--bp-blueprint-deep': '#0b0f14', '--bp-paper': '#ffffff', '--bp-ink': '#0b0f14'
+    }
+  };
+
+  BPT.FROST = {
+    id: 'frost', name: 'Winter Frost', note: 'Free to claim Dec to Feb, yours to keep', snow: true,
+    vars: {
+      '--bp-bg': '#0e2a3f', '--bp-bg2': '#15405e', '--bp-surface': '#1d5277', '--bp-surface2': '#26658f',
+      '--bp-text': '#f2fbff', '--bp-muted': '#bcd9ea', '--bp-line': 'rgba(220,240,255,.20)', '--bp-grid': 'rgba(220,240,255,.07)',
+      '--bp-accent': '#9fe3ff', '--bp-accent-dark': '#4fb3dd', '--bp-accent-ink': '#062233',
+      '--bp-blueprint': '#15405e', '--bp-blueprint-deep': '#0e2a3f'
+    }
+  };
+
+  /* Dec, Jan, Feb (local time). */
+  BPT.frostSeason = function (d) { var m = (d || new Date()).getMonth(); return m === 11 || m === 0 || m === 1; };
+  /* Call once at startup: in season, hands Winter Frost to the player for good.
+     isOwned()/unlock() are the game's own theme functions. Returns true when it was just given. */
+  BPT.claimFrost = function (isOwned, unlock, d) {
+    try { if (BPT.frostSeason(d) && !isOwned()) { unlock(); return true; } } catch (e) {}
+    return false;
+  };
+  BPT.frostLockedText = 'Free each winter, Dec to Feb';
+
+  /* Apply a token set to <html>; remove every token any listed set uses first. */
+  BPT.applyVars = function (vars, allSets) {
+    var el = root.document && root.document.documentElement; if (!el) return;
+    (allSets || [BPT.EASY, BPT.FROST]).forEach(function (s) { Object.keys((s && (s.vars || s)) || {}).forEach(function (k) { el.style.removeProperty(k); }); });
+    Object.keys(vars || {}).forEach(function (k) { el.style.setProperty(k, vars[k]); });
+  };
+
+  /* ---------- light snowfall: a see-through layer that never takes taps ---------- */
+  BPT.snow = (function () {
+    var cv = null, ctx = null, flakes = [], raf = 0, on = false, last = 0;
+    function reduced() { try { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+    function size() { if (!cv) return; cv.width = root.innerWidth || 360; cv.height = root.innerHeight || 640; }
+    function make() {
+      flakes = [];
+      for (var i = 0; i < 34; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8, s: 0.012 + Math.random() * 0.03, w: Math.random() * 6.28 });
+    }
+    function frame(t) {
+      raf = 0; if (!on || !cv) return;
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+      var w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.55)';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i]; f.y += f.s * dt * 3; f.w += dt; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        ctx.beginPath(); ctx.arc((f.x + Math.sin(f.w) * 0.01) * w, f.y * h, f.r, 0, 6.2832); ctx.fill();
+      }
+      raf = root.requestAnimationFrame(frame);
+    }
+    function vis() { if (root.document.hidden) { if (raf) { root.cancelAnimationFrame(raf); raf = 0; } } else if (on && !raf) { last = 0; raf = root.requestAnimationFrame(frame); } }
+    function start() {
+      if (!root.document || !root.document.body || !root.requestAnimationFrame || reduced()) return;
+      if (!cv) {
+        cv = root.document.createElement('canvas'); cv.className = 'bpt-snow'; cv.setAttribute('aria-hidden', 'true');
+        cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147480000';
+        ctx = cv.getContext ? cv.getContext('2d') : null; if (!ctx) { cv = null; return; }
+        root.addEventListener('resize', size); root.document.addEventListener('visibilitychange', vis);
+      }
+      if (!cv.parentNode) root.document.body.appendChild(cv);
+      size(); make(); last = 0; if (!raf) raf = root.requestAnimationFrame(frame);
+    }
+    function stop() { if (raf) { root.cancelAnimationFrame(raf); raf = 0; } if (cv && cv.parentNode) cv.parentNode.removeChild(cv); }
+    return {
+      set: function (v) { on = !!v; try { if (on) start(); else stop(); } catch (e) {} },
+      isOn: function () { return on; }
+    };
+  })();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><!--/BP:THEMES-->
 
 <script>
 (function(){
@@ -1373,7 +1480,7 @@ var SHAPES=[{l:'Square',n:'Classic'},{l:'L shape',n:'Corner cut out'},{l:'Holes'
 var LEVEL_NAME={0:'Easy',3:'Learner',1:'Normal',2:'Hard'};
 var CPU_NAMES=['CPU','BOT','AI','HAL'];
 /* 1) CONFIG: every feature sits behind a flag. Flip it here, or call flags.set(name, bool). */
-var GAME_ID='dot-claim',VERSION='0.11.1';
+var GAME_ID='dot-claim',VERSION='0.12.0';
 var CONFIG={
   flags:{
     gold:true,stars:true,eraser:true,slash:true,ghost:true,      /* game features */
@@ -1406,6 +1513,7 @@ var CONFIG={
 var PU_KINDS=['eraser','slash','ghost'];
 var SKINS=[
   {id:'pegboard',name:'Pegboard',lvl:1,dot:'sawdust',ring:'woodDark'},
+  {id:'easy',name:'Easy to see',lvl:1,dot:'paper',ring:'gold',easy:true},
   {id:'navy',name:'Navy',lvl:2,dot:'paper',ring:'teal'},
   {id:'chalk',name:'Chalk',lvl:3,dot:'paper',ring:'sawdust'},
   {id:'meadow',name:'Meadow',lvl:4,dot:'paper',ring:'pickleDark'},
@@ -1413,8 +1521,14 @@ var SKINS=[
   {id:'sunset',name:'Sunset',lvl:6,dot:'gold',ring:'dangerDark'},
   {id:'frost',name:'Frost',lvl:7,dot:'paper',ring:'blueprint'},
   {id:'ember',name:'Ember',lvl:8,dot:'gold',ring:'danger'},
-  {id:'royal',name:'Royal',lvl:10,dot:'pickleLight',ring:'goldDark'}
+  {id:'royal',name:'Royal',lvl:10,dot:'pickleLight',ring:'goldDark'},
+  {id:'graph',name:'Graph Paper',lvl:11,dot:'ink',ring:'blueprint',light:true},
+  {id:'neon',name:'Neon Sign',lvl:12,dot:'paper',ring:'teal'},
+  {id:'cork',name:'Cork Board',lvl:13,dot:'danger',ring:'woodDark',light:true},
+  {id:'winter',name:'Winter Frost',lvl:999,dot:'paper',ring:'teal',seasonal:true}
 ];
+/* v0.12.0 (Ryan, Dec 22): Easy to see and Winter Frost are the studio's shared themes (bp-kit/bp-themes.js).
+   Easy to see is free from level 1; Winter Frost is free to claim Dec to Feb and kept after (never from levels). */
 var SHAPE_CH=['●','■','▲','◆'];   /* player shapes: circle, square, triangle, diamond */
 var CATCHUP_LEAD=3;               /* star boxes give no power-up to a player leading by this many points or more */
 var PU_NAME={eraser:'Eraser',slash:'Slash',ghost:'Ghost Line'};
@@ -1977,6 +2091,8 @@ function refreshPal(){
   var K=BP.color;
   var p=[K('pickleLight'),mix(K('pickle'),K('danger'),0.75),K('paper'),mix(K('sawdust'),K('blueprint'),0.25)];   /* light green, terracotta, cream, grey-tan: picked so every pair stays apart for the common kinds of color blindness */
   var sk=curSkin();
+  if(sk.easy)p=['#E69F00','#56B4E9','#009E73','#CC79A7'];          /* Easy to see: Okabe-Ito colours */
+  else if(sk.light)p=['#0072B2','#D55E00','#009E73','#CC79A7'];     /* light boards: darker colours that stay apart for colour blindness */
   pal={p:p,dot:K(sk.dot),ring:K(sk.ring),edge:hexA(K('paper'),0.16),gold:K('gold'),warn:K('gold'),woodDark:K('woodDark'),ink:K('ink'),paper:K('paper')};
   FONT=K('fontDisplay')||'sans-serif';
   p.forEach(function(c,i){document.documentElement.style.setProperty('--dc-p'+i,c);});
@@ -2518,7 +2634,7 @@ function onMenuTap(){
 function grantRewards(xpN){
   var before=xp.get().level,lv=xp.add(xpN);
   if(lv.leveledUp)setTimeout(function(){BP.ui.toast(BP.say('levelUp',{n:lv.level}));},600);
-  var nu=flags.on('boardSkins')?SKINS.filter(function(x){return x.lvl>before&&x.lvl<=lv.level;}):[];
+  var nu=flags.on('boardSkins')?SKINS.filter(function(x){return !x.seasonal&&x.lvl>before&&x.lvl<=lv.level;}):[];
   if(nu.length)setTimeout(function(){BP.ui.toast('New board unlocked: '+nu[0].name);},3100);
 }
 function showResult(){
@@ -3583,15 +3699,16 @@ function buildSkinsCard(host){
     var open=skinUnlocked(sk);
     var sw=h('span',{class:'skin-sw'+(sk.id==='pegboard'?' bp-bg--peg':''),'data-skin':sk.id});
     var b=h('button',{type:'button',id:'skin-'+sk.id,class:'skin'+(open?'':' locked'),'aria-pressed':String(cur.id===sk.id),
-      'aria-label':sk.name+(open?'':', unlocks at level '+sk.lvl),on:{click:function(){
+      'aria-label':sk.name+(open?'':sk.seasonal?', '+(window.BPT?BPT.frostLockedText:'free each winter'):', unlocks at level '+sk.lvl),on:{click:function(){
         BP.sfx.play('tap');
         if(open){store.set('boardSkin',sk.id);applySkin();buildMenu();return;}
+        if(sk.seasonal){BP.ui.toast('Winter Frost is free to claim each winter, Dec to Feb');return;}
         if(flags.on('skinsShop')){
           BP.ui.unlockChoice({sku:'adgated:skin-'+sk.id,item:'the '+sk.name+' board',price:CONFIG.prices.skin,placement:'unlock:skin-'+sk.id,onUnlock:function(){
             var o=ownedSkins();if(o.indexOf(sk.id)<0)o.push(sk.id);store.set('boardOwned',o);
             store.set('boardSkin',sk.id);applySkin();buildMenu();}});
         }else BP.ui.toast('Reach level '+sk.lvl+' to unlock '+sk.name+'. You are level '+lv.level+'.');
-      }}},sw,h('span',{text:sk.name}),open?null:h('span',{class:'sl',text:'Lv '+sk.lvl}));
+      }}},sw,h('span',{text:sk.name}),open?null:h('span',{class:'sl',text:sk.seasonal?'Dec-Feb':'Lv '+sk.lvl}));
     row.append(b);
   });
   var bar=h('div',{class:'bp-bar'},h('i',{style:'width:'+Math.round(100*lv.into/lv.need)+'%'}));
@@ -3614,7 +3731,7 @@ window.PD_REFRESH=function(){
 };
 /* ---------- menu (kit parts) ---------- */
 function ownedSkins(){var o=store.get('boardOwned',[]);return Array.isArray(o)?o:[];}
-function skinUnlocked(sk){return sk.lvl<=xp.get().level||ownedSkins().indexOf(sk.id)>=0||BP.iap.owned('adgated:skin-'+sk.id);}   /* iap.owned also covers Restore purchases after a reinstall */
+function skinUnlocked(sk){if(sk.seasonal)return ownedSkins().indexOf(sk.id)>=0;return sk.lvl<=xp.get().level||ownedSkins().indexOf(sk.id)>=0||BP.iap.owned('adgated:skin-'+sk.id);}   /* iap.owned also covers Restore purchases after a reinstall */
 function curSkin(){
   var id=store.get('boardSkin','pegboard'),found=SKINS[0];
   if(flags.on('boardSkins'))SKINS.forEach(function(x){if(x.id===id&&skinUnlocked(x))found=x;});
@@ -3624,6 +3741,7 @@ function applySkin(){
   var sk=curSkin();
   wrap.setAttribute('data-skin',sk.id);
   wrap.classList.toggle('bp-bg--peg',sk.id==='pegboard');
+  if(window.BPT){BPT.applyVars(sk.easy?BPT.EASY.vars:sk.seasonal?BPT.FROST.vars:{});BPT.snow.set(!!sk.seasonal);}   /* shared themes restyle the whole page too */
   refreshPal();render();
 }
 function packOwned(){return CONFIG.beta||!!store.get('unlock.pack',false)||BP.iap.owned(CONFIG.packSku);}
@@ -3840,6 +3958,7 @@ try{
 try{new MutationObserver(onTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-bp-theme']});}catch(_){}
 try{if(document.fonts)document.fonts.ready.then(function(){render();});}catch(_){}
 
+if(window.BPT&&BPT.claimFrost(function(){return ownedSkins().indexOf('winter')>=0;},function(){var o=ownedSkins();o.push('winter');store.set('boardOwned',o);}))setTimeout(function(){BP.ui.toast('Winter Frost board added. It is yours to keep.');},1500);
 buildHero();buildPlayBar();syncSound();applySkin();
 /* back from the background on a new day: refresh the menu so the daily card and streaks are today's (waits while someone is typing) */
 try{document.addEventListener('visibilitychange',function(){

@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bitter:wght@600;700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@600;800&family=Orbitron:wght@600;800&display=swap">
 <!--BP:CSS--><style id="bp-ui-css">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.css  v1.2.2
+   Blue Pickles UI kit — bp-ui.css  v1.2.3
    The Workshop look: blueprint backgrounds, pegboard teal, sawdust tan,
    pickle green. Tokens first, components second. No external fonts/assets.
    ========================================================================== */
@@ -466,6 +466,52 @@ html.bp-app, body.bp-app {
   --bp-board: #22346f; --bp-hole: #0a1129; --bp-p1: #ff7a59; --bp-p2: #ffd166;
   --bp-accent: #ffd166; --bp-accent-dark: #b38a2a; --bp-accent-ink: #1a1400; --bp-glow: #ffffff; color-scheme: dark;
 }
+/* ===== New themes (v1.4.0, Ryan Dec 22). Easy to see and Winter Frost are the studio's shared themes (bp-kit/bp-themes.js). ===== */
+/* Easy to see: Okabe-Ito colours that most colour-blind players can tell apart; player 2 also carries stripes */
+[data-skin="easy"] {
+  --bp-font-display: 'Fredoka', 'Baloo 2', ui-rounded, system-ui, sans-serif;
+  --bp-bg: #0b0f14; --bp-bg-image: none; --bp-bg-size: auto;
+  --bp-surface: #1d2530; --bp-surface2: #283240; --bp-bg2: #141a22; --bp-text: #ffffff; --bp-muted: #d3dae3; --bp-line: #5a6675;
+  --bp-board: #1f3a5c; --bp-hole: #05080c; --bp-p1: #E69F00; --bp-p2: #56B4E9;
+  --bp-accent: #56B4E9; --bp-accent-dark: #0072B2; --bp-accent-ink: #00131f; --bp-glow: #F0E442;
+  --bp-gold: #F0E442; --bp-danger: #D55E00; --bp-pickle: #009E73; color-scheme: dark;
+}
+[data-skin="easy"] .tok.p2, [data-skin="easy"] .chip.p2 { background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--bp-shade) 34%, transparent) 0 4px, transparent 4px 9px), radial-gradient(circle at 34% 30%, color-mix(in srgb, var(--p2) 55%, var(--bp-shine)), var(--p2) 55%, color-mix(in srgb, var(--p2) 68%, var(--bp-ink))); }
+/* Winter Frost: icy blues, snowball and holly tokens, light snowfall (BPT.snow) */
+[data-skin="frost"] {
+  --bp-font-display: 'Fredoka', system-ui, sans-serif;
+  --bp-bg: #0e2a3f; --bp-bg-image: radial-gradient(circle at 80% -10%, rgba(220,240,255,.35) 0, transparent 55%), linear-gradient(180deg, #15405e 0%, #0e2a3f 100%); --bp-bg-size: auto;
+  --bp-surface: #1d5277; --bp-surface2: #26658f; --bp-bg2: #15405e; --bp-text: #f2fbff; --bp-muted: #bcd9ea; --bp-line: #3f7ea6;
+  --bp-board: #2f78a8; --bp-hole: #0a2235; --bp-p1: #f4fbff; --bp-p2: #e8364f;
+  --bp-accent: #9fe3ff; --bp-accent-dark: #4fb3dd; --bp-accent-ink: #062233; --bp-glow: #ffffff; color-scheme: dark;
+}
+/* Arcade: old arcade cabinet, blue board on black with scanlines */
+[data-skin="arcade"] {
+  --bp-font-display: 'Press Start 2P', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --bp-bg: #050505; --bp-bg-image: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px), radial-gradient(circle at 50% 0, #1a0f3a 0, transparent 60%); --bp-bg-size: auto;
+  --bp-surface: #111111; --bp-surface2: #1c1c1c; --bp-bg2: #1c1c1c; --bp-text: #ffffff; --bp-muted: #b8b8c8; --bp-line: #3a3a52;
+  --bp-board: #1b2cc4; --bp-hole: #000000; --bp-p1: #ffe600; --bp-p2: #ff2a6d;
+  --bp-accent: #00ff9c; --bp-accent-dark: #00a865; --bp-accent-ink: #001a0e; --bp-glow: #ffffff; color-scheme: dark;
+}
+/* Chalkboard: green slate, chalk tokens */
+[data-skin="chalk"] {
+  --bp-font-display: 'Fredoka', 'Comic Sans MS', system-ui, sans-serif;
+  --bp-bg: #23302a; --bp-bg-image: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.06) 0, transparent 60%), linear-gradient(#26342c, #1f2b24); --bp-bg-size: auto;
+  --bp-surface: #2d3d34; --bp-surface2: #36493e; --bp-bg2: #36493e; --bp-text: #f4f4ee; --bp-muted: #c8d0c8; --bp-line: #55695c;
+  --bp-board: #6b4a2b; --bp-hole: #1a241f; --bp-p1: #f7f7f2; --bp-p2: #ff8fb1;
+  --bp-accent: #ffe27a; --bp-accent-dark: #c9a93a; --bp-accent-ink: #2a2300; --bp-glow: #ffffff; color-scheme: dark;
+}
+/* Deep Sea: dark water, coral and aqua tokens */
+[data-skin="deepsea"] {
+  --bp-font-display: 'Fredoka', system-ui, sans-serif;
+  --bp-bg: #021a2e; --bp-bg-image: radial-gradient(circle at 50% -20%, rgba(120,220,255,.25) 0, transparent 60%), linear-gradient(180deg, #04304f 0%, #021a2e 70%, #01101d 100%); --bp-bg-size: auto;
+  --bp-surface: #0a3550; --bp-surface2: #0f4566; --bp-bg2: #0f4566; --bp-text: #eafaff; --bp-muted: #a9d4e6; --bp-line: #1f6688;
+  --bp-board: #0b4a6f; --bp-hole: #011220; --bp-p1: #ff9f1c; --bp-p2: #2ee6c5;
+  --bp-accent: #2ee6c5; --bp-accent-dark: #17a58c; --bp-accent-ink: #00241d; --bp-glow: #ffffff; color-scheme: dark;
+}
+[data-skin="arcade"] .hero h1 { font-size: clamp(1.3rem, 6.2vw, 2rem); }
+[data-skin="arcade"] .home-links .bp-btn { font-size: 11px; white-space: nowrap; padding: 0 6px; }
+[data-skin="arcade"] .topbar h2 { font-size: .9rem; }
 /* Short names used by the game's rules below. Set on every [data-skin] so theme previews (swatches) resolve their own colours. */
 :root, [data-skin] {
   --bg: var(--bp-bg); --bg-image: var(--bp-bg-image); --panel: var(--bp-surface); --panel-2: var(--bp-surface2);
@@ -915,7 +961,7 @@ h1, h2, h3 { letter-spacing: -.01em; }
 .empty { text-align: center; padding: 26px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .empty-ic .pwi { width: 54px; height: 54px; font-size: 1.2rem; }
 .linkdanger { align-self: flex-start; background: none; border: 0; padding: 6px 0; color: var(--bp-danger); font-size: .85rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-[data-skin="neon"] .linkdanger, [data-skin="filament"] .linkdanger, [data-skin="pitch"] .linkdanger, [data-skin="daynight"][data-phase="night"] .linkdanger { color: color-mix(in srgb, var(--bp-danger) 55%, var(--bp-shine)); }
+[data-skin="neon"] .linkdanger, [data-skin="easy"] .linkdanger, [data-skin="frost"] .linkdanger, [data-skin="arcade"] .linkdanger, [data-skin="chalk"] .linkdanger, [data-skin="deepsea"] .linkdanger, [data-skin="filament"] .linkdanger, [data-skin="pitch"] .linkdanger, [data-skin="daynight"][data-phase="night"] .linkdanger { color: color-mix(in srgb, var(--bp-danger) 55%, var(--bp-shine)); }
 
 /* 7. tour pictures */
 .tourpic { margin: -4px -4px 4px; background: var(--panel-2); border-radius: 14px; }
@@ -966,7 +1012,7 @@ h1, h2, h3 { letter-spacing: -.01em; }
 .stat b { font-size: 1.35rem; }
 .stat span { display: block; line-height: 1.25; font-size: .74rem; }
 /* 9. back and top-bar buttons stay visible on dark themes */
-[data-skin="pitch"] .btn:not(.primary):not(.drop), [data-skin="neon"] .btn:not(.primary):not(.drop), [data-skin="filament"] .btn:not(.primary):not(.drop), [data-skin="daynight"][data-phase="night"] .btn:not(.primary):not(.drop) { box-shadow: inset 0 0 0 2px var(--line), 0 2px 0 color-mix(in srgb, var(--bp-shade) 25%, transparent); }
+[data-skin="pitch"] .btn:not(.primary):not(.drop), [data-skin="neon"] .btn:not(.primary):not(.drop), [data-skin="easy"] .btn:not(.primary):not(.drop), [data-skin="frost"] .btn:not(.primary):not(.drop), [data-skin="arcade"] .btn:not(.primary):not(.drop), [data-skin="chalk"] .btn:not(.primary):not(.drop), [data-skin="deepsea"] .btn:not(.primary):not(.drop), [data-skin="filament"] .btn:not(.primary):not(.drop), [data-skin="daynight"][data-phase="night"] .btn:not(.primary):not(.drop) { box-shadow: inset 0 0 0 2px var(--line), 0 2px 0 color-mix(in srgb, var(--bp-shade) 25%, transparent); }
 [data-skin="pitch"] .btn:not(.primary):not(.drop) { background: color-mix(in srgb, var(--bp-surface) 70%, var(--bp-line)); }
 /* 11. last-move ring scales with token size */
 .tok.last { box-shadow: 0 0 0 max(3px, 8cqw) var(--bp-shine), 0 0 0 max(5px, 13cqw) var(--bp-ink), 0 0 12px 4px color-mix(in srgb, var(--bp-shine) 90%, transparent); }
@@ -1015,7 +1061,7 @@ h1, h2, h3 { letter-spacing: -.01em; }
 /* More options */
 .seg[data-key="preset"] [data-v="custom"] { display: none; }
 .moreopts { align-self: flex-start; background: none; border: 0; padding: 6px 0; color: var(--accent); font-weight: 700; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
-[data-skin="neon"] .moreopts, [data-skin="pitch"] .moreopts, [data-skin="filament"] .moreopts { color: var(--accent); }
+[data-skin="neon"] .moreopts, [data-skin="easy"] .moreopts, [data-skin="frost"] .moreopts, [data-skin="arcade"] .moreopts, [data-skin="chalk"] .moreopts, [data-skin="deepsea"] .moreopts, [data-skin="pitch"] .moreopts, [data-skin="filament"] .moreopts { color: var(--accent); }
 [data-skin="meadow"] .moreopts, :root:not([data-skin]) .moreopts { color: color-mix(in srgb, var(--accent) 80%, var(--bp-ink)); }
 #setup.no-hints .field .moreopts { display: block; }
 
@@ -1050,6 +1096,11 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 /* ===== theme review fixes ===== */
 /* 1. unlock prompt: in themes whose accent is yellow, Buy turns teal so it never looks like the gold Watch-ad button */
 [data-skin="neon"] .bp-modal .bp-btn--block:not(.bp-btn--reward):not(.bp-btn--ghost),
+[data-skin="easy"] .bp-modal .bp-btn--block:not(.bp-btn--reward):not(.bp-btn--ghost),
+[data-skin="frost"] .bp-modal .bp-btn--block:not(.bp-btn--reward):not(.bp-btn--ghost),
+[data-skin="arcade"] .bp-modal .bp-btn--block:not(.bp-btn--reward):not(.bp-btn--ghost),
+[data-skin="chalk"] .bp-modal .bp-btn--block:not(.bp-btn--reward):not(.bp-btn--ghost),
+[data-skin="deepsea"] .bp-modal .bp-btn--block:not(.bp-btn--reward):not(.bp-btn--ghost),
 [data-skin="filament"] .bp-modal .bp-btn--block:not(.bp-btn--reward):not(.bp-btn--ghost),
 [data-skin="pitch"] .bp-modal .bp-btn--block:not(.bp-btn--reward):not(.bp-btn--ghost),
 [data-skin="daynight"][data-phase="night"] .bp-modal .bp-btn--block:not(.bp-btn--reward):not(.bp-btn--ghost) {
@@ -1298,7 +1349,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 </div>
 <!--BP:JS--><script id="bp-ui-js">
 /* ==========================================================================
-   Blue Pickles UI kit — bp-ui.js  v1.2.2   (no dependencies, works offline)
+   Blue Pickles UI kit — bp-ui.js  v1.2.3   (no dependencies, works offline)
    Sections: palette · helpers · storage · flags · progress (wallet/xp/streak/
    badges/daily) · sfx · icons · mascot · ui · ads · skins · theme
    Game code talks to BP.*; BP never touches game rules.
@@ -1815,6 +1866,7 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
         var s = find(id || api.equipped()) || defs[0], el = root.document.documentElement;
         defs.forEach(function (d) { Object.keys(d.vars).forEach(function (k) { el.style.removeProperty(k); }); });
         Object.keys(s.vars).forEach(function (k) { el.style.setProperty(k, s.vars[k]); });
+        if (root.BPT && root.BPT.snow) root.BPT.snow.set(!!s.snow);   /* shared themes: Winter Frost snowfall */
       }
     };
     return api;
@@ -2113,6 +2165,108 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script><!--/BP:JS-->
+<!--BP:THEMES--><script id="bp-themes-js">
+/* ==========================================================================
+   Blue Pickles shared themes — bp-themes.js  v1.0.0   (no dependencies)
+   Two looks every Blue Pickles game offers, kept in ONE place:
+     - Easy to see: colour-blind friendly (Okabe-Ito colours), strong contrast. Always free.
+     - Winter Frost: icy blues with a light snowfall. Free to claim from Dec 1 to the end
+       of February; whoever claims it keeps it for good.
+   It only sets CSS tokens on <html> (like kit skins), so it works with every kit version.
+   Games add BPT.EASY / BPT.FROST to their own theme list and call BPT.snow.set(on).
+   Filled into a game by bp-kit/build.js between the BP:THEMES comment markers (see build-themes.js).
+   ========================================================================== */
+(function (root) {
+  'use strict';
+  var BPT = root.BPT = root.BPT || {};
+  BPT.version = '1.0.0';
+
+  /* Okabe-Ito: 8 colours most people with colour blindness can tell apart. */
+  BPT.OKABE = ['#E69F00', '#56B4E9', '#009E73', '#F0E442', '#0072B2', '#D55E00', '#CC79A7', '#ffffff'];
+
+  BPT.EASY = {
+    id: 'easy', name: 'Easy to see', note: 'Colour-blind friendly, strong contrast',
+    vars: {
+      '--bp-bg': '#0b0f14', '--bp-bg2': '#141a22', '--bp-surface': '#1d2530', '--bp-surface2': '#283240',
+      '--bp-text': '#ffffff', '--bp-muted': '#d3dae3', '--bp-line': 'rgba(255,255,255,.30)', '--bp-grid': 'rgba(255,255,255,.07)',
+      '--bp-accent': '#56B4E9', '--bp-accent-dark': '#0072B2', '--bp-accent-ink': '#00131f',
+      '--bp-pickle': '#009E73', '--bp-pickle-dark': '#006b4e', '--bp-pickle-light': '#5fd6b0',
+      '--bp-teal': '#56B4E9', '--bp-teal-dark': '#0072B2',
+      '--bp-gold': '#F0E442', '--bp-gold-dark': '#a89d12',
+      '--bp-danger': '#D55E00', '--bp-danger-dark': '#8c3d00',
+      '--bp-pip': '#56B4E9', '--bp-pip-dark': '#0072B2', '--bp-pip-light': '#bfe3f7',
+      '--bp-sawdust': '#E69F00', '--bp-wood': '#CC79A7', '--bp-wood-dark': '#8a4a70',
+      '--bp-blueprint': '#141a22', '--bp-blueprint-deep': '#0b0f14', '--bp-paper': '#ffffff', '--bp-ink': '#0b0f14'
+    }
+  };
+
+  BPT.FROST = {
+    id: 'frost', name: 'Winter Frost', note: 'Free to claim Dec to Feb, yours to keep', snow: true,
+    vars: {
+      '--bp-bg': '#0e2a3f', '--bp-bg2': '#15405e', '--bp-surface': '#1d5277', '--bp-surface2': '#26658f',
+      '--bp-text': '#f2fbff', '--bp-muted': '#bcd9ea', '--bp-line': 'rgba(220,240,255,.20)', '--bp-grid': 'rgba(220,240,255,.07)',
+      '--bp-accent': '#9fe3ff', '--bp-accent-dark': '#4fb3dd', '--bp-accent-ink': '#062233',
+      '--bp-blueprint': '#15405e', '--bp-blueprint-deep': '#0e2a3f'
+    }
+  };
+
+  /* Dec, Jan, Feb (local time). */
+  BPT.frostSeason = function (d) { var m = (d || new Date()).getMonth(); return m === 11 || m === 0 || m === 1; };
+  /* Call once at startup: in season, hands Winter Frost to the player for good.
+     isOwned()/unlock() are the game's own theme functions. Returns true when it was just given. */
+  BPT.claimFrost = function (isOwned, unlock, d) {
+    try { if (BPT.frostSeason(d) && !isOwned()) { unlock(); return true; } } catch (e) {}
+    return false;
+  };
+  BPT.frostLockedText = 'Free each winter, Dec to Feb';
+
+  /* Apply a token set to <html>; remove every token any listed set uses first. */
+  BPT.applyVars = function (vars, allSets) {
+    var el = root.document && root.document.documentElement; if (!el) return;
+    (allSets || [BPT.EASY, BPT.FROST]).forEach(function (s) { Object.keys((s && (s.vars || s)) || {}).forEach(function (k) { el.style.removeProperty(k); }); });
+    Object.keys(vars || {}).forEach(function (k) { el.style.setProperty(k, vars[k]); });
+  };
+
+  /* ---------- light snowfall: a see-through layer that never takes taps ---------- */
+  BPT.snow = (function () {
+    var cv = null, ctx = null, flakes = [], raf = 0, on = false, last = 0;
+    function reduced() { try { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+    function size() { if (!cv) return; cv.width = root.innerWidth || 360; cv.height = root.innerHeight || 640; }
+    function make() {
+      flakes = [];
+      for (var i = 0; i < 34; i++) flakes.push({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 1.8, s: 0.012 + Math.random() * 0.03, w: Math.random() * 6.28 });
+    }
+    function frame(t) {
+      raf = 0; if (!on || !cv) return;
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016; last = t;
+      var w = cv.width, h = cv.height; ctx.clearRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.55)';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i]; f.y += f.s * dt * 3; f.w += dt; if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        ctx.beginPath(); ctx.arc((f.x + Math.sin(f.w) * 0.01) * w, f.y * h, f.r, 0, 6.2832); ctx.fill();
+      }
+      raf = root.requestAnimationFrame(frame);
+    }
+    function vis() { if (root.document.hidden) { if (raf) { root.cancelAnimationFrame(raf); raf = 0; } } else if (on && !raf) { last = 0; raf = root.requestAnimationFrame(frame); } }
+    function start() {
+      if (!root.document || !root.document.body || !root.requestAnimationFrame || reduced()) return;
+      if (!cv) {
+        cv = root.document.createElement('canvas'); cv.className = 'bpt-snow'; cv.setAttribute('aria-hidden', 'true');
+        cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147480000';
+        ctx = cv.getContext ? cv.getContext('2d') : null; if (!ctx) { cv = null; return; }
+        root.addEventListener('resize', size); root.document.addEventListener('visibilitychange', vis);
+      }
+      if (!cv.parentNode) root.document.body.appendChild(cv);
+      size(); make(); last = 0; if (!raf) raf = root.requestAnimationFrame(frame);
+    }
+    function stop() { if (raf) { root.cancelAnimationFrame(raf); raf = 0; } if (cv && cv.parentNode) cv.parentNode.removeChild(cv); }
+    return {
+      set: function (v) { on = !!v; try { if (on) start(); else stop(); } catch (e) {} },
+      isOn: function () { return on; }
+    };
+  })();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><!--/BP:THEMES-->
 <script>
 'use strict';
 /* ===== Triple Four engine: board, power-ups, scoring ===== */
@@ -2482,7 +2636,7 @@ function makeDaily(dateStr) {
 /* ===== UI part 1: settings, stats, setup screen, help/stats/unlock sheets ===== */
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
-const SKINS = [['blueprint', 'Blueprint'], ['meadow', 'Meadow'], ['daynight', 'Day & Night'], ['workshop', 'Woodgrain'], ['neon', 'Neon'], ['filament', 'Filament'], ['pitch', 'Pitch']];
+const SKINS = [['blueprint', 'Blueprint'], ['easy', 'Easy to see'], ['meadow', 'Meadow'], ['daynight', 'Day & Night'], ['frost', 'Winter Frost'], ['workshop', 'Woodgrain'], ['neon', 'Neon'], ['filament', 'Filament'], ['pitch', 'Pitch'], ['arcade', 'Arcade'], ['chalk', 'Chalkboard'], ['deepsea', 'Deep Sea']];
 const STORE = 'triple-four-v1';
 const DIFFS = ['easy', 'medium', 'hard', 'expert'];
 
@@ -2570,6 +2724,7 @@ function setSkin(id) {
   settings.skin = id;
   document.documentElement.dataset.skin = id;
   applyPhase();
+  if (window.BPT) BPT.snow.set(id === 'frost');   /* shared Winter Frost theme snows lightly */
   $$('.swatch').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skin === id)));
   const sel = $('#skinSel'); if (sel) sel.value = id;
   save();
@@ -3275,7 +3430,7 @@ function initHome() {
    The kit (bp-ui.js) is inlined before this file by build.sh. Game saves are untouched: settings and stats stay in
    'triple-four-v1', the saved game in 'tf-game' and feature switches in 'tf-features'. The kit store ('bp.triple-4.*')
    only holds kit data: purchases, themes unlocked with an ad, and the kit's own schema number. */
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.4.0';
 const KIT_INFO = { id: 'triple-4', name: 'Triple 4-in-a-Row', version: APP_VERSION, pkg: '' };
 const kitStore = BP.Store('triple-4');
 /* kit v1.2.1: a full or blocked phone store tells the player once (storageWarn lives in ui1.js) */
@@ -3294,7 +3449,8 @@ BP.copy.removeAdsBody = 'One purchase unlocks every theme and turns off the opti
 })();
 /* placeholder prices: the real ones come from Google Play once BP.iap has a billing provider */
 const PRICES = { theme: '$0.99', removeAds: '$2.99' };
-const FREE_THEMES = ['blueprint', 'meadow', 'daynight'];
+const FREE_THEMES = ['blueprint', 'meadow', 'daynight', 'easy'];
+const SEASONAL_THEMES = ['frost']; /* Winter Frost: free to claim Dec to Feb (BPT.claimFrost), kept after; never sold */
 const themeSku = id => 'adgated:theme-' + id; /* 'adgated:' items are also unlocked by Remove ads (see BP.iap.owned) */
 
 /* Ads and purchases only make sense when something can serve them: the web build has the kit's test stand-ins,
@@ -3303,6 +3459,7 @@ const themeSku = id => 'adgated:theme-' + id; /* 'adgated:' items are also unloc
 function moneyReady() { return BP.ads.devFallback || !!BP.ads.provider || !!BP.iap.provider; }
 function themesGated() { return !!(FEATURES.purchases && FEATURES.themeUnlocks && moneyReady()); }
 function themeOwned(id) {
+  if (SEASONAL_THEMES.includes(id)) return kitStore.get('themesOwned', []).includes(id);
   return !themesGated() || FREE_THEMES.includes(id) || BP.iap.owned(themeSku(id)) || kitStore.get('themesOwned', []).includes(id);
 }
 function grantTheme(id) { kitStore.update('themesOwned', a => (a.includes(id) ? a : a.concat(id)), []); }
@@ -3311,6 +3468,7 @@ function themeName(id) { const s = SKINS.find(x => x[0] === id); return s ? s[1]
 /* tapping a theme card: owned themes apply at once, locked ones offer "watch an ad" or "buy" */
 function pickTheme(id) {
   if (themeOwned(id)) { setSkin(id); return; }
+  if (SEASONAL_THEMES.includes(id)) { BP.ui.toast('Winter Frost is free to claim each winter, Dec to Feb'); return; }
   BP.ui.unlockChoice({
     sku: themeSku(id), item: themeName(id) + ' theme', price: PRICES.theme, placement: 'theme',
     onUnlock: how => { if (how === 'ad') grantTheme(id); refreshThemes(); setSkin(id); }
@@ -3323,7 +3481,7 @@ function refreshThemes() {
     let ic = b.querySelector('.swlock');
     if (locked && !ic) { ic = document.createElement('span'); ic.className = 'swlock'; ic.innerHTML = BP.icons.lock; b.appendChild(ic); }
     if (!locked && ic) ic.remove();
-    b.setAttribute('aria-label', themeName(b.dataset.skin) + (locked ? ', locked: watch an ad or buy to unlock' : ''));
+    b.setAttribute('aria-label', themeName(b.dataset.skin) + (locked ? (SEASONAL_THEMES.includes(b.dataset.skin) ? ', locked: ' + (window.BPT ? BPT.frostLockedText : 'free each winter') : ', locked: watch an ad or buy to unlock') : ''));
   });
 }
 
@@ -3369,12 +3527,13 @@ function renderGames() {
 function migrateKit() {
   const hadSave = (() => { try { return !!localStorage.getItem(STORE); } catch (e) { return false; } })();
   kitStore.migrate({
-    2: s => { if (hadSave) s.set('themesOwned', SKINS.map(x => x[0]).filter(id => !FREE_THEMES.includes(id))); }
+    2: s => { if (hadSave) s.set('themesOwned', ['workshop', 'neon', 'filament', 'pitch']); } /* the paid themes that existed then */
   });
 }
 
 function initKit() {
   BP.init(kitStore, KIT_INFO);
+  if (window.BPT && BPT.claimFrost(() => kitStore.get('themesOwned', []).includes('frost'), () => grantTheme('frost'))) setTimeout(() => BP.ui.toast('Winter Frost theme added. It is yours to keep.'), 1500);
   BP.sfx.enable(settings.sound !== 'off');
   renderFooter(); renderShop(); refreshThemes();
 }
