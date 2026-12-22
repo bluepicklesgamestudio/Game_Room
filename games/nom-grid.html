@@ -601,6 +601,9 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
 /* v0.4.10 */
 .bp-chip.ng-over { color: var(--bp-danger); }
 .ng-report .ng-rep-l { margin-top: 8px; }
+.ng-ex { margin-top: 10px; font-size: 15px; }
+.ng-ex.good b { color: var(--bp-teal); }
+.ng-ex.bad b { color: var(--bp-danger); }
 
 </style>
 </head>
@@ -1590,6 +1593,19 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     [10, 15, 20].forEach(function (n) { out.push({ key: 'e' + n, group: 'Make a number', label: 'Make ' + n, rule: { type: 'equals', n: n } }); });
     return out;
   })();
+  /* v0.4.11: the practice choice that matches the number missed most often (null if none fits) */
+  NG.practiceFor = function (facts) {
+    if (!Array.isArray(facts)) return null;
+    var list = facts.filter(function (f) { return f && typeof f === 'object' && typeof f.type === 'string'; })
+      .slice().sort(function (a, b) { return (+b.misses || 0) - (+a.misses || 0); });
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i], k = null;
+      if (f.type === 'multiple') k = 'm' + f.n; else if (f.type === 'factor') k = 'f' + f.n; else if (f.type === 'equals') k = 'e' + f.n;
+      else if (f.type === 'prime') k = (+f.v || 0) <= 50 ? 'p50' : 'p99'; else if (f.type === 'square') k = 'sq';
+      if (k && NG.practiceItem(k)) return { key: k, label: f.label };
+    }
+    return null;
+  };
   NG.practiceItem = function (key) { return NG.PRACTICE.filter(function (p) { return p.key === key; })[0] || null; };
   NG.practiceSpec = function (key, seed, glitch) {
     var p = NG.practiceItem(key) || NG.PRACTICE[0], r = p.rule, maxv = p.maxv || 60;
@@ -2275,7 +2291,7 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
   var h = BP.h, NG = window.NG;
 
   /* ---------- CONFIG: every feature sits behind a flag so releases can be gradual ---------- */
-  var APP_VERSION = '0.4.10';
+  var APP_VERSION = '0.4.11';
   var CONFIG = {
     id: 'nom-grid', name: 'Nom Grid', version: APP_VERSION, pkg: '',
     flags: {
@@ -2414,6 +2430,10 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     if (isObj(ps)) NG.PRACTICE.forEach(function (p) { if (Object.prototype.hasOwnProperty.call(ps, p.key)) cps[p.key] = num(ps[p.key], 0, 0, 3); });
     store.set('pstars', cps);
     store.set('practiceG', store.get('practiceG', false) === true);
+    var TY = ['multiple', 'factor', 'prime', 'equals', 'notequal', 'range', 'square'], sr = store.get('seenRules', null), st1 = store.get('stats', {});
+    sr = Array.isArray(sr) ? sr.filter(function (t, i, a) { return TY.indexOf(t) >= 0 && a.indexOf(t) === i; }) : [];
+    if (isObj(st1)) Object.keys(st1).forEach(function (t) { if (TY.indexOf(t) >= 0 && sr.indexOf(t) < 0) sr.push(t); });   // rules already played need no card
+    store.set('seenRules', sr);
     var lp = store.get('lossPaid', {}), clp = {};
     if (isObj(lp)) Object.keys(lp).slice(0, 400).forEach(function (k) { if (k.length < 40 && typeof lp[k] === 'string' && DAY_RE.test(lp[k])) clp[k] = lp[k]; });
     store.set('lossPaid', clp);
@@ -2632,6 +2652,9 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
     var s = screen(BP.ui.topbar({ title: 'Practice', onBack: menu })), sc = h('div', { class: 'ng-scroll' }); s.appendChild(sc);
     var ps = store.get('pstars', {}), groups = [];
     sc.appendChild(h('div', { class: 'ng-note', style: 'padding-top:10px' }, ['Pick what to practise. Every board is new.']));
+    var sug = flags.on('review') ? NG.practiceFor(store.get('facts', [])) : null;      // v0.4.11: start from what this player misses most
+    if (sug) { var si = NG.practiceItem(sug.key);
+      sc.appendChild(h('div', { class: 'ng-pad' }, [BP.ui.button('Try next: ' + (si.group === 'Factors' ? 'factors ' : '') + si.label + ' (you missed ' + sug.label + ')', { kind: 'teal', block: true, onClick: function () { startPractice(sug.key); } })])); }
     if (flags.on('glitchlings')) sc.appendChild(h('div', { class: 'ng-pad' }, [BP.ui.switchRow({ label: 'Glitchlings', checked: store.get('practiceG', false), onChange: function (v) { store.set('practiceG', v); } })]));
     NG.PRACTICE.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
     groups.forEach(function (g) {
@@ -2955,7 +2978,22 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
   /* ====================================================================
      RUN SCREEN (campaign, daily, tutorial)
      ==================================================================== */
-  function startLevel(L) { startRun(NG.levelSpec(L), 'level', { L: L }); }
+  function startLevel(L) {
+    var spec = NG.levelSpec(L); startRun(spec, 'level', { L: L });
+    /* v0.4.11: the first time a player meets a rule on a level, a short card explains it with two examples */
+    var t = spec.rule.type, sr = store.get('seenRules', []);
+    if (sr.indexOf(t) < 0) { sr.push(t); store.set('seenRules', sr); if (t !== 'multiple') newRuleCard(RUN); }
+  }
+  function newRuleCard(R) {
+    var G = R.G, yes = G.cells.filter(function (c) { return c.ok; })[0], no = G.cells.filter(function (c) { return !c.ok; })[0];
+    var body = h('div', { class: 'bp-col', style: 'align-items:center;text-align:center' }, [
+      h('div', { class: 'bp-h3' }, [NG.ruleText(G.rule)]), h('div', { class: 'bp-sub' }, [NG.ruleHelp(G.rule)])]);
+    [[yes, '\u2714 Munch', 'good'], [no, '\u2716 Skip', 'bad']].forEach(function (x) {
+      if (x[0]) body.appendChild(h('div', { class: 'ng-ex ' + x[2] }, [h('b', null, [x[1] + ' ' + x[0].label]), h('span', null, [' ' + NG.explain(G.rule, x[0])])]));
+    });
+    BP.sfx.play('unlock');
+    BP.ui.modal({ title: 'New rule!', body: body, buttons: [{ label: "Let's munch", size: 'lg' }] });
+  }
   function startTutorial(i) { startRun(NG.tutorialSpec(i), 'tutorial', { i: i, tip: NG.TUTORIAL[i].text }); }
 
   function buildBoardDOM(G, state) {
@@ -3420,7 +3458,14 @@ body.ng-padmode .bp-toast-wrap { bottom: auto; top: calc(64px + var(--bp-safe-t)
       if (R.overShown) return; R.overShown = true;                 // a pending game over and a Quit can both land here
       if (R.quitModal && !quitting) { R.quitModal.close(); R.quitModal = null; }
       var newBoards = G.boards - (R.xpBoards || 0); R.xpBoards = G.boards;
-      var gain = (R.xpGiven ? 0 : (G.score > 0 ? 10 : 0)) + 8 * newBoards; R.xpGiven = true;
+      /* the 10 base XP: any game that clears a board earns it; a game that only scored (munch once, then
+         Quit) earns it once per category a day, like a lost board (v0.4.11) */
+      var baseXP = 0;
+      if (!R.xpGiven && G.score > 0) {
+        if (G.boards > 0) baseXP = 10;
+        else { var lx = NG.lossXP(1, 'classic:' + cat, store.get('lossPaid', {}), BP.dayKey(), 10); store.set('lossPaid', lx.paid); baseXP = lx.gain; }
+      }
+      var gain = baseXP + 8 * newBoards; R.xpGiven = true;
       var body = h('div', { class: 'bp-col', style: 'align-items:center' }, [
         h('div', { class: 'bp-num', style: 'font-size:28px;color:var(--bp-text)' }, ['Score ' + G.score]),
         h('div', { class: 'bp-sub' }, ['Reached level ' + G.b + ' · ' + G.boards + ' boards cleared']),

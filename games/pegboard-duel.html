@@ -1373,7 +1373,7 @@ var SHAPES=[{l:'Square',n:'Classic'},{l:'L shape',n:'Corner cut out'},{l:'Holes'
 var LEVEL_NAME={0:'Easy',3:'Learner',1:'Normal',2:'Hard'};
 var CPU_NAMES=['CPU','BOT','AI','HAL'];
 /* 1) CONFIG: every feature sits behind a flag. Flip it here, or call flags.set(name, bool). */
-var GAME_ID='dot-claim',VERSION='0.11.0';
+var GAME_ID='dot-claim',VERSION='0.11.1';
 var CONFIG={
   flags:{
     gold:true,stars:true,eraser:true,slash:true,ghost:true,      /* game features */
@@ -1389,6 +1389,7 @@ var CONFIG={
     quickPlay:true,familyNight:true,boardShapes:true,   /* 0.10.0: one-tap game vs the computer; a family night round with a trophy; L-shaped and holed boards */
     dailyOneTry:true,   /* 0.10.1: studio rule, the first finished daily try each day is the scored one; later tries are practice */
     puzzlePack2:true,clearRules:true,   /* 0.11.0: puzzles 31 to 60 in the pack; the power-up rules as a short list on the menu */
+    packJump:true,   /* 0.11.1: the puzzle pack opens at your next puzzle */
     unlockAll:false   /* hidden 'Unlock everything' purchase: keep off until release */                           /* skinsShop: ad/buy shortcut for locked boards (off in beta); rewardedHints: daily puzzle hint (free in beta, rewarded ad or buy later) */
   },
   /* closed-test build: no ads or purchases shown, Power-up pack free. Set false (and purchases true) once AdMob and Play Billing are live. */
@@ -3366,8 +3367,12 @@ function startPack(n){
 }
 function openPack(){
   var stars=packStars(),got=stars.reduce(function(a,b){return a+b;},0),box=h('div',{class:'pack-grid',style:'max-height:50vh;overflow-y:auto'}),m;
-  BP.ui.levelGrid(box,{count:PACK_N,state:function(i){return {stars:stars[i],locked:!packUnlocked(i+1,stars)};},onPick:function(i){m.close();startPack(i+1);}});
+  var lg=BP.ui.levelGrid(box,{count:PACK_N,state:function(i){return {stars:stars[i],locked:!packUnlocked(i+1,stars)};},onPick:function(i){m.close();startPack(i+1);}});
+  var nx=-1;for(var q=0;q<PACK_N;q++)if(!stars[q]&&packUnlocked(q+1,stars)){nx=q;break;}   /* the first open puzzle not yet cleared */
+  var cell=flags.on('packJump')&&nx>=0&&lg&&lg.el&&lg.el.children[nx];
+  if(cell){cell.id='pack-next';cell.setAttribute('aria-current','step');cell.setAttribute('aria-label','Level '+(nx+1)+', your next puzzle');}
   m=gm({title:'Puzzle pack',body:h('div',null,h('p',{class:'note',text:packDone()+' of '+PACK_N+' cleared · '+got+' of '+(PACK_N*3)+' stars. Reach par for three stars. A new twist arrives every 4 puzzles.'+(PACK_N>30?' Puzzles 31 to 60 use bigger boards.':'')}),box),dismissable:true,buttons:[{label:'Close',kind:'ghost'}]});
+  if(cell&&nx>=8)setTimeout(function(){try{cell.scrollIntoView({block:'center'});}catch(_){box.scrollTop=cell.offsetTop-box.clientHeight/2;}},0);   /* far down the list: scroll to it */
 }
 /* result card for past dailies and pack levels: stars and a little XP, nothing that touches streaks */
 function practiceResult(){
@@ -3385,6 +3390,7 @@ function practiceResult(){
     checkAch();
   }
   nextOk=pack&&d.lv<PACK_N&&stars>=1;
+  var p2open=pack&&d.lv===30&&PACK_N>30&&prev===0&&stars>=1;   /* first clear of puzzle 30: say that pack 2 is open */
   if(nextOk&&!packCached(d.lv+1))buildKey(packKey(d.lv+1),packOpts(d.lv+1),function(pz){if(pz){packMem[pz.key]=pz;packSaveCache(pz);}});   /* build the next level while the card is up */
   var key=d.key,lv=d.lv;
   var retry=function(){if(pack)startPack(lv);else startPast(key);};
@@ -3398,6 +3404,7 @@ function practiceResult(){
       BP.ui.stars(stars,{size:'lg',pop:true}),
       h('div',{class:'bp-num',style:'font-size:20px;color:var(--bp-text)',text:'You '+S+'  ·  Par '+d.par+'  ·  of '+T}),
       stars<3?h('p',{class:'note',style:'margin-top:8px',text:d.hinted&&S>=d.par?'You reached par, but a hint was used, so two stars is the most.':'Perfect play scores '+d.par+'. Try a different first line.'}):null,
+      p2open?h('p',{class:'note tip',id:'pack2-open',style:'margin-top:8px',text:'Puzzles 31 to 60 are open: bigger boards, more gold and jackpot boxes.'}):null,
       (function(){var row=rewardChips(xpN),box=h('div',null,row),bb=xpBoostBtn(xpN,row);if(bb)box.append(bb);return box;})()),
     buttons:btns});
 }

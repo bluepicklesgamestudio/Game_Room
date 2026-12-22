@@ -1074,6 +1074,9 @@ button.game-item { appearance: none; width: 100%; text-align: left; color: inher
 @media (max-width: 360px) { #ladderGrid .bp-levels { grid-template-columns: repeat(3, 1fr); } }
 #ladderGrid { padding-bottom: 16px; }
 .ladder-band { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 14px 0 0; font-size: 1rem; }
+#ladderGrid .bp-lv.lv-next { outline: 3px solid var(--accent); outline-offset: 2px; animation: lvNext 1.6s ease-in-out 2; }
+@keyframes lvNext { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { #ladderGrid .bp-lv.lv-next { animation: none; } }
 .ladder-band span { font-size: .8rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
 #ladderSum { margin: 4px 0 0; }
 .result .res-stars { align-self: center; }
@@ -2865,7 +2868,7 @@ const FEATURES = {
 const REMOTE_FEATURES_URL = ''; // e.g. 'https://yourname.github.io/triple4/features.json' (empty = off)
 const FEATURES_KEY = 'tf-features';
 /* What's new banner: change the id each release so returning players see it once. */
-const WHATS_NEW = { id: 'news-5', title: "What's new", body: 'The puzzle list is now grouped by power-up, each new power-up is explained when you meet it, and badges show how close you are.' };
+const WHATS_NEW = { id: 'news-6', title: "What's new", body: 'The puzzle list is grouped by power-up and jumps to your next puzzle, each new power-up is explained when you meet it, and badges show how close you are.' };
 const ERR_KEY = 'triple-four-errors';
 /* a failed write (full or blocked storage) tells the player once; the game keeps going */
 const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : (localStorage.setItem(k, v), v); } catch (e) { if (v !== undefined) storageWarn(); return null; } };
@@ -3272,7 +3275,7 @@ function initHome() {
    The kit (bp-ui.js) is inlined before this file by build.sh. Game saves are untouched: settings and stats stay in
    'triple-four-v1', the saved game in 'tf-game' and feature switches in 'tf-features'. The kit store ('bp.triple-4.*')
    only holds kit data: purchases, themes unlocked with an ad, and the kit's own schema number. */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 const KIT_INFO = { id: 'triple-4', name: 'Triple 4-in-a-Row', version: APP_VERSION, pkg: '' };
 const kitStore = BP.Store('triple-4');
 /* kit v1.2.1: a full or blocked phone store tells the player once (storageWarn lives in ui1.js) */
@@ -3508,11 +3511,17 @@ function renderLadder() {
     [...box.lastElementChild.children].forEach((el, i) => {
       const n = b.from + i, t = [...el.childNodes].find(x => x.nodeType === 3);
       if (t) t.textContent = String(n);
-      el.setAttribute('aria-label', 'Puzzle ' + n + (ladderOpen(n) ? (S.ladder[n] ? ', ' + S.ladder[n] + ' star' + (S.ladder[n] > 1 ? 's' : '') : '') : ' locked'));
+      el.setAttribute('aria-label', 'Puzzle ' + n + (ladderOpen(n) ? (S.ladder[n] ? ', ' + S.ladder[n] + ' star' + (S.ladder[n] > 1 ? 's' : '') : '') : ' locked') + (n === ladderNext() ? ', up next' : ''));
+      if (n === ladderNext()) el.classList.add('lv-next');
     });
   });
 }
-function showPuzzles() { show('puzzles'); renderLadder(); }
+/* v1.3.1: opening the list scrolls to the next puzzle to solve, so a player on puzzle 40 doesn't have to hunt for it */
+function scrollToNext() {
+  const el = $('#ladderGrid .lv-next');
+  if (el && ladderNext() > 6) try { el.scrollIntoView({ block: 'center' }); } catch (e) { /* old browsers: stay at the top */ }
+}
+function showPuzzles() { show('puzzles'); renderLadder(); scrollToNext(); }
 
 /* ---------- Hint ---------- */
 const HINTS_PER_DAY = 5;
@@ -3539,7 +3548,8 @@ function findHint() {
   if (G.ladder) {
     const pz = G.daily;
     if (G.movesLeft === pz.moves && G.g.join('') === pz.grid.join('')) return pz.first; /* stored with the puzzle */
-    for (let k = 1; k <= Math.min(G.movesLeft, 3); k++) { const a = winningAct(G.g, p, G.inv[p], k); if (a) return a; }
+    /* up to 4 moves ahead: after one wasted move, the hardest puzzles (55-60) can still need 4 (v1.3.1) */
+    for (let k = 1; k <= Math.min(G.movesLeft, 4); k++) { const a = winningAct(G.g, p, G.inv[p], k); if (a) return a; }
   }
   return chooseAct(G.g.slice(), G.inv, p, 'hard', G.gifts); /* the Hard computer's choice */
 }
